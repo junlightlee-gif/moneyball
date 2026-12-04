@@ -305,10 +305,48 @@
     });
   }
 
+  /* 1M 누적 쏠림 — 지속 수급 테마 + 대장주 */
+  function cumMemberTable(mem, mkt) {
+    if (!mem || !mem.length) return "<span class='mini'>구성종목 상세 없음</span>";
+    if (mkt === "kr") {
+      return `<div class="scrollx"><table class="g"><tr><th>종목</th><th>1M 등락</th><th>거래대금 비중</th><th>20D</th></tr>` + mem.map((m) =>
+        `<tr><td class="nm">${m.lead ? "👑 " : ""}${esc(m.n)} <span class="mini mono">${esc(m.t)}</span></td>
+          <td class="${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</td><td>${m.share}%</td>
+          <td class="mspark ${pctCls(m.chg / 100)}">${spark(m.spark, 64, 22, { fill: false })}</td></tr>`).join("") + `</table></div>`;
+    }
+    return `<div class="scrollx"><table class="g"><tr><th>종목</th><th>랭킹 등장</th><th>1M 등락</th><th>20D</th></tr>` + mem.map((m) =>
+      `<tr><td class="nm">${m.lead ? "👑 " : ""}${esc(m.n)} <span class="mini mono">${esc(m.t)}</span></td>
+        <td>${m.days}일</td>
+        <td class="${m.chg == null ? "" : pctCls(m.chg / 100)}">${m.chg == null ? "—" : pct(m.chg / 100)}</td>
+        <td class="mspark ${m.chg == null ? "" : pctCls(m.chg / 100)}">${m.spark ? spark(m.spark, 64, 22, { fill: false }) : ""}</td></tr>`).join("") + `</table></div>`;
+  }
+
+  function cumRow(r, i, mkt) {
+    const lead = (r.mem || []).find((m) => m.lead);
+    const hs = (r.hspark || []).map((h) => h == null ? 1 : h);
+    return `<div class="frow" data-i="${i}">
+      <div class="fhead">
+        <span class="rank">${String(i + 1).padStart(2, "0")}</span>
+        <span class="fname">${esc(r.name)} <span class="heat">${Math.round(r.score)}pt</span>
+          <span class="mono ${pctCls(r.cum_chg / 100)}">${pct(r.cum_chg / 100)}</span>
+          ${lead ? `<span class="crown">👑 ${esc(lead.n)} <span class="mono ${pctCls(lead.chg / 100)}">${pct(lead.chg / 100)}</span></span>` : ""}</span>
+        <span class="fspark ${pctCls(r.cum_chg / 100)}">${spark(hs, 110, 36)}</span>
+        <span class="fcaret">▼</span>
+        <span class="fstats"><span>지속 <b>${r.persist}/${r.win}일</b></span>
+          <span>일평균 <b>${fmtVal(mkt, r.val_avg)}</b></span></span>
+      </div>
+      <div class="fdet">${cumMemberTable(r.mem, mkt)}</div>
+    </div>`;
+  }
+
   function renderFlow(mkt) {
     if (!F) { $("flowin").innerHTML = "<div class='panel mini'>데이터 준비 중</div>"; return; }
     const side = F[mkt];
     $("flowin").innerHTML = side.in.map((r, i) => flowRow(r, i, mkt)).join("");
+    const cum = F.cum && F.cum[mkt];
+    $("flowcum").innerHTML = cum && cum.rows && cum.rows.length
+      ? cum.rows.map((r, i) => cumRow(r, i, mkt)).join("")
+      : "<div class='panel mini'>이력 적립 중 — 20거래일 쌓이면 표시</div>";
     $("flowout").innerHTML = side.out.length ? side.out.map((r) =>
       `<div class="outrow"><span class="fname">${esc(r.name)}</span>
         <span class="heat cool">${r.heat == null ? "—" : r.heat.toFixed(1) + "×"}</span>
@@ -334,6 +372,7 @@
     renderFlow(b.dataset.m);
   }));
   bindExpand($("flowin"));
+  bindExpand($("flowcum"));
   bindExpand($("highlights"));
 
   /* ── TODAY: 하이라이트 + 최근 체결 ── */
