@@ -441,3 +441,9 @@ footer .manifesto { font-family: var(--mono); font-size: 11.5px; color: var(--am
 /* KR 인터랙티브 차트 (SKETCH) */
 .kcchart { margin: 0 10px 10px; height: 320px; }
 .sklink a { margin-left: 12px; }
+
+/* 보유 종목 상세: 링크 버튼 + 인터랙티브 차트 */
+.xdet .sklink { display: flex; justify-content: flex-end; padding: 7px 10px 0; }
+.xdet .sklink a { color: var(--amb); text-decoration: none; margin-left: 12px; }
+.pchart { min-width: 320px; }
+.pchart .kcchart { margin: 0; }

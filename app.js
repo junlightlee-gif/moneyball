@@ -391,9 +391,18 @@
     : "<span class='mini'>최근 체결 없음</span>";
 
   /* ── PORTFOLIO ── */
+  const TRACK_TAG = {
+    kr: "본대. 시장의 주도 흐름에 올라탄다", us: "본대. 시장의 주도 흐름에 올라탄다",
+    krs: "같은 본대, 군중의 소리로 순서를 바꾼다", uss: "같은 본대, 군중의 소리로 순서를 바꾼다",
+    krc: "불붙은 날의 잔열을 쫓는다",
+    krd: "첫 파동이 남긴 메아리를 기다린다",
+    krp: "식은 재 속에서 아직 따뜻한 불씨를 줍는다", usp: "식은 재 속에서 아직 따뜻한 불씨를 줍는다",
+    krh: "불씨 중 바람이 부는 쪽만 고른다", ush: "불씨 중 바람이 부는 쪽만 고른다",
+    us2: "긴 밤의 끝, 동이 트는 순간을 산다",
+  };
   let selTrack = P.length ? P[0].id : null;
   $("tchips").innerHTML = P.map((t) =>
-    `<button data-t="${t.id}" class="${t.id === selTrack ? "on" : ""}">${esc(t.label)}</button>`).join("");
+    `<button data-t="${t.id}" class="${t.id === selTrack ? "on" : ""}">${t.mkt.toUpperCase()}·${esc(t.label)}</button>`).join("");
   document.querySelectorAll("#tchips button").forEach((b) => b.addEventListener("click", () => {
     selTrack = b.dataset.t; renderPaper();
   }));
@@ -424,6 +433,8 @@
     document.querySelectorAll("#tchips button").forEach((b) => b.classList.toggle("on", b.dataset.t === t.id));
     const vals = t.series.map((r) => r[1]);
     const [stTxt, stCls] = STATUS[t.status];
+    const psub = $("paper-sub");
+    if (psub) psub.textContent = (TRACK_TAG[t.id] ? TRACK_TAG[t.id] + " · " : "") + "시가 체결 · 슬리피지 미반영";
     $("tstats").innerHTML = [
       [fmtEq(t.mkt, t.equity), "Equity"],
       [`<span class="${pctCls(t.cum)}">${pct(t.cum)}</span>`, "Cum Return"],
@@ -437,11 +448,18 @@
       <tr><th>종목</th><th>진입일</th><th>보유일</th><th>진입가</th><th>현재가</th><th>수익률</th></tr>` +
       pos.map((p) => {
         const det = stockDetail(p, t.mkt);
-        return `<tr class="xrow"><td class="nm">${esc(p.n)} <span class="mini mono">${esc(p.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</td>
+        const tv = t.mkt === "kr" ? "https://kr.tradingview.com/chart/?symbol=KRX%3A" + p.t
+                                  : "https://www.tradingview.com/chart/?symbol=" + p.t.replace(/-/g, ".");
+        const ext = t.mkt === "kr"
+          ? `<a href="https://m.stock.naver.com/domestic/stock/${p.t}/total" target="_blank" rel="noopener">네이버 증권 ↗</a>`
+          : `<a href="https://finance.yahoo.com/quote/${p.t}" target="_blank" rel="noopener">Yahoo Finance ↗</a>`;
+        return `<tr class="xrow"><td class="nm">${esc(p.n)} <span class="mini mono">${esc(p.t)}</span><span class="rcaret">▾</span></td>
         <td>${mdDate(p.ed)}</td><td>${p.bars}</td>
         <td>${fmtPx(t.mkt, p.ep)}</td><td>${fmtPx(t.mkt, p.px)}</td>
         <td class="${pctCls(p.ret || 0)}" style="font-weight:600">${p.ret == null ? "—" : pct(p.ret)}</td></tr>
-        <tr class="xdet"><td colspan="6">${det}</td></tr>`;
+        <tr class="xdet"><td colspan="6">${det}
+          <div class="sklink">${ext} <a href="${tv}" target="_blank" rel="noopener">TradingView ↗</a></div>
+          <div class="pchart" data-m="${t.mkt}" data-tk="${esc(p.t)}"></div></td></tr>`;
       }).join("") + "</table>"
       : "<span class='mini'>보유 종목 없음 (현금 100%)</span>";
 
@@ -640,10 +658,20 @@
   }
 
   /* 보유·후보·저널·시그널 종목 상세 토글 */
-  ["positions", "journal"].forEach((id) => $(id).addEventListener("click", (e) => {
+  $("journal").addEventListener("click", (e) => {
     const r = e.target.closest("tr.xrow");
     if (r) r.classList.toggle("open");
-  }));
+  });
+  $("positions").addEventListener("click", (e) => {
+    if (e.target.closest("a") || e.target.closest(".pchart")) return;
+    const r = e.target.closest("tr.xrow");
+    if (!r) return;
+    r.classList.toggle("open");
+    if (r.classList.contains("open")) {
+      const box = r.nextElementSibling ? r.nextElementSibling.querySelector(".pchart") : null;
+      if (box && !box.firstChild) kcChart(box, box.dataset.m, box.dataset.tk, "D");
+    }
+  });
   ["cands", "pulsebody", "nz-div"].forEach((id) => $(id).addEventListener("click", (e) => {
     const r = e.target.closest(".crow");
     if (r && !r.classList.contains("nodet")) r.classList.toggle("open");
