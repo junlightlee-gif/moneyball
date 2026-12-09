@@ -400,6 +400,18 @@
     krh: "불씨 중 바람이 부는 쪽만 고른다", ush: "불씨 중 바람이 부는 쪽만 고른다",
     us2: "긴 밤의 끝, 동이 트는 순간을 산다",
   };
+  /* 전략 설명 — 지표명·설정치·데이터 출처는 비공개, 개념만 */
+  const TRACK_DESC = {
+    kr: "시장 전체가 상승 국면일 때만 움직인다. 신고가 부근까지 올라온 주도주가 잠시 쉬어가는 자리에서 들어가고, 추세가 꺾였다는 신호가 나오면 기계적으로 나온다. 실적이 받쳐주는 종목만 고른다.",
+    krs: "FLAGSHIP과 같은 종목군을 보되, 투자자들 사이에서 화제가 되는 정도를 측정해 매수 우선순위를 바꾼다. 같은 재료라면 군중이 몰리기 시작한 쪽을 먼저 잡는 실험 트랙.",
+    krc: "거래가 폭발하며 강하게 불붙은 날을 포착해 바로 다음 날 올라탄다. 짧게 들고, 힘이 식으면 미련 없이 던진다. 속도가 생명인 단기 추격 전략.",
+    krd: "한 번 크게 분출한 종목이 조정받는 구간을 기다린다. 파는 사람이 줄어든 채 가격만 내려와 있으면 두 번째 파동을 노리고 줍는 눌림목 전략.",
+    krp: "시장이 약세일 때만 가동된다. 가격은 조용한데 돈이 꾸준히 들어오는 매집의 발자국이 보이는 종목을 미리 사서 기다리는 선취매 전략.",
+    krh: "EMBER와 같은 매집 신호를 보되, 지금 수급이 몰리는 업종·테마에 속한 종목만 고른다. 불씨에 바람까지 부는 자리를 노린다.",
+    us2: "약세장에서 매집 흔적이 보인 종목을 감시 목록에 올려두고, 추세가 실제로 위로 돌아서며 거래가 붙는 것을 확인한 뒤에야 산다. 바닥을 예측하지 않고 전환을 확인하고 진입한다.",
+  };
+  TRACK_DESC.us = TRACK_DESC.kr; TRACK_DESC.uss = TRACK_DESC.krs;
+  TRACK_DESC.usp = TRACK_DESC.krp; TRACK_DESC.ush = TRACK_DESC.krh;
   let selTrack = P.length ? P[0].id : null;
   $("tchips").innerHTML = P.map((t) =>
     `<button data-t="${t.id}" class="${t.id === selTrack ? "on" : ""}">${t.mkt.toUpperCase()}·${esc(t.label)}</button>`).join("");
@@ -435,6 +447,8 @@
     const [stTxt, stCls] = STATUS[t.status];
     const psub = $("paper-sub");
     if (psub) psub.textContent = (TRACK_TAG[t.id] ? TRACK_TAG[t.id] + " · " : "") + "시가 체결 · 슬리피지 미반영";
+    const tde = $("tdesc");
+    if (tde) tde.textContent = TRACK_DESC[t.id] || "";
     $("tstats").innerHTML = [
       [fmtEq(t.mkt, t.equity), "Equity"],
       [`<span class="${pctCls(t.cum)}">${pct(t.cum)}</span>`, "Cum Return"],
