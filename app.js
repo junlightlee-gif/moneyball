@@ -582,10 +582,19 @@
   }
 
   /* ── SIGNALS ── */
+  function extLinks(mkt, tk) {
+    const tv = mkt === "kr" ? "https://kr.tradingview.com/chart/?symbol=KRX%3A" + tk
+                            : "https://www.tradingview.com/chart/?symbol=" + tk.replace(/-/g, ".");
+    const ext = mkt === "kr"
+      ? `<a href="https://m.stock.naver.com/domestic/stock/${tk}/total" target="_blank" rel="noopener">네이버 증권 ↗</a>`
+      : `<a href="https://finance.yahoo.com/quote/${tk}" target="_blank" rel="noopener">Yahoo Finance ↗</a>`;
+    return `<div class="sklink">${ext} <a href="${tv}" target="_blank" rel="noopener">TradingView ↗</a></div>`;
+  }
   function pulseDet(r, mkt) {
-    return (r.spk || r.fin)
+    const sd = (r.spk || r.fin)
       ? stockDetail({ spark: r.spk, hi52: r.hi52, lo52: r.lo52, fin: r.fin, chg: r.chg }, mkt)
       : "";
+    return sd + extLinks(mkt, r.t) + `<div class="pchart" data-m="${mkt}" data-tk="${esc(r.t)}"></div>`;
   }
   function pulseRows(rows, mkt) {
     return rows.slice(0, 25).map((r) => {
@@ -689,8 +698,14 @@
     }
   });
   ["cands", "pulsebody", "nz-div"].forEach((id) => $(id).addEventListener("click", (e) => {
+    if (e.target.closest("a") || e.target.closest(".pchart")) return;
     const r = e.target.closest(".crow");
-    if (r && !r.classList.contains("nodet")) r.classList.toggle("open");
+    if (!r || r.classList.contains("nodet")) return;
+    r.classList.toggle("open");
+    if (r.classList.contains("open")) {
+      const box = r.querySelector(".pchart");
+      if (box && !box.firstChild) kcChart(box, box.dataset.m, box.dataset.tk, "D");
+    }
   }));
 
   /* ── SKETCH: 손그림 패턴 검색 ── */
