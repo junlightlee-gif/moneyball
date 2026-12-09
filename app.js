@@ -724,16 +724,8 @@
       det.classList.add("on");
       const box = det.querySelector(".skifr");
       if (box && !box.firstChild) {
-        if (row.dataset.kr) {  // KR: 자체 OHLCV + lightweight-charts (KRX는 TV 위젯·iframe·CORS 모두 차단)
-          krChart(box, row.dataset.kr, row.dataset.iv);
-        } else {  // US: TradingView 임베드 (15분 지연)
-          const f = document.createElement("iframe");
-          f.src = "https://s.tradingview.com/widgetembed/?symbol=" + encodeURIComponent(row.dataset.sym)
-            + "&interval=" + row.dataset.iv
-            + "&theme=dark&style=1&locale=kr&hide_side_toolbar=1&allow_symbol_change=0&save_image=0&withdateranges=1";
-          f.loading = "lazy";
-          box.appendChild(f);
-        }
+        // KR·US 공통: 자체 OHLCV + lightweight-charts (TV 위젯은 KRX 미제공, API는 CORS 차단)
+        kcChart(box, row.dataset.m, row.dataset.tk, row.dataset.iv);
       }
       det.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
@@ -741,7 +733,7 @@
 
   /* ── KR 인터랙티브 차트: 자체 OHLCV 샤드(chartdata 브랜치) + lightweight-charts ── */
   const KC = { lib: null, shards: {} };
-  const KC_RAW = "https://raw.githubusercontent.com/junlightlee-gif/moneyball/chartdata/kr/";
+  const KC_RAW = "https://raw.githubusercontent.com/junlightlee-gif/moneyball/chartdata/";
   function kcShard(tk) { let h = 0; for (const ch of tk) h = (h * 31 + ch.charCodeAt(0)) % 997; return h % 40; }
   function kcLib() {
     if (window.LightweightCharts) return Promise.resolve();
@@ -752,12 +744,12 @@
     });
     return KC.lib;
   }
-  function kcData(tk) {
-    const sh = kcShard(tk);
-    if (!KC.shards[sh]) KC.shards[sh] = fetch(KC_RAW + "s" + sh + ".json")
+  function kcData(mkt, tk) {
+    const key = mkt + kcShard(tk);
+    if (!KC.shards[key]) KC.shards[key] = fetch(KC_RAW + mkt + "/s" + kcShard(tk) + ".json")
       .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .catch((e) => { delete KC.shards[sh]; throw e; });
-    return KC.shards[sh];
+      .catch((e) => { delete KC.shards[key]; throw e; });
+    return KC.shards[key];
   }
   function kcAgg(bars, unit) {  /* 일봉 → 주/월봉 합성 */
     if (unit === "D") return bars;
@@ -782,10 +774,12 @@
       grid: { vertLines: { color: "rgba(255,255,255,.05)" }, horzLines: { color: "rgba(255,255,255,.05)" } },
       timeScale: { borderColor: "rgba(255,255,255,.15)" },
       rightPriceScale: { borderColor: "rgba(255,255,255,.15)" },
-      localization: { priceFormatter: (p) => Math.round(p).toLocaleString() },
     });
     const cs = chart.addCandlestickSeries({ upColor: "#e8504a", downColor: "#4a7de8",
-      borderVisible: false, wickUpColor: "#e8504a", wickDownColor: "#4a7de8" });
+      borderVisible: false, wickUpColor: "#e8504a", wickDownColor: "#4a7de8",
+      priceFormat: box._kcMkt === "kr"
+        ? { type: "custom", minMove: 1, formatter: (p) => Math.round(p).toLocaleString() }
+        : { type: "price", precision: 2, minMove: 0.01 } });
     cs.setData(agg.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
     const vs = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "" });
     chart.priceScale("").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
@@ -794,9 +788,10 @@
     chart.timeScale().fitContent();
     box._kc = chart;
   }
-  function krChart(box, tk, iv) {
+  function kcChart(box, mkt, tk, iv) {
+    box._kcMkt = mkt;
     box.innerHTML = "<div class='mini' style='padding:8px'>차트 로딩 중…</div>";
-    Promise.all([kcLib(), kcData(tk)]).then(([, data]) => {
+    Promise.all([kcLib(), kcData(mkt, tk)]).then(([, data]) => {
       const st = data.stocks[tk];
       if (!st) { box.innerHTML = "<div class='mini' style='padding:8px'>차트 데이터 없음</div>"; return; }
       const dates = st.d || data.cal.slice(st.s, st.s + st.c.length);
@@ -949,9 +944,10 @@
       const links = m === "kr"
         ? `<a href="https://m.stock.naver.com/domestic/stock/${S.t[i]}/total" target="_blank" rel="noopener">네이버 증권 ↗</a>
            <a href="https://kr.tradingview.com/chart/?symbol=KRX%3A${S.t[i]}" target="_blank" rel="noopener">TradingView ↗</a>`
-        : `<a href="https://finance.yahoo.com/quote/${S.t[i]}" target="_blank" rel="noopener">Yahoo Finance ↗</a>`;
-      const sym = m === "kr" ? "" : S.t[i].replace(/-/g, ".");
-      return `<div class="skrow" data-sym="${esc(sym)}" data-kr="${m === "kr" ? esc(S.t[i]) : ""}" data-iv="${iv}">
+        : `<a href="https://finance.yahoo.com/quote/${S.t[i]}" target="_blank" rel="noopener">Yahoo Finance ↗</a>
+           <a href="https://www.tradingview.com/chart/?symbol=${S.t[i].replace(/-/g, ".")}" target="_blank" rel="noopener">TradingView ↗</a>`;
+
+      return `<div class="skrow" data-m="${m}" data-tk="${esc(S.t[i])}" data-iv="${iv}">
         <span class="rank">${String(rank + 1).padStart(2, "0")}</span>
         <span class="nm"><span class="chip ${m}">${m.toUpperCase()}</span> ${esc(S.n[i])} <span class="tk">${esc(S.t[i])}</span></span>
         <span class="sim">${(r * 100).toFixed(1)}%</span>
