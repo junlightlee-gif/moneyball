@@ -259,7 +259,7 @@
         ? `<td>${fmtVal("kr", m.value)}</td><td>${m.share}%</td>
            <td>${esc(f.cap || "—")}</td><td>${esc(f.per || "—")}</td><td>${esc(f.pbr || "—")}</td>`
         : ``;
-      return `<tr><td class="nm">${esc(m.n)} <span class="mini mono">${esc(m.t)}</span></td>
+      return `<tr><td class="nm">${m.lead ? "👑 " : ""}${esc(m.n)} <span class="mini mono">${esc(m.t)}</span></td>
         <td>${fmtPx(mkt, m.px)}</td>
         <td class="${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</td>${cells}
         <td class="mspark ${pctCls(m.chg / 100)}">${spark(m.spark, 64, 22, { fill: false })}</td></tr>`;
@@ -269,6 +269,7 @@
   function flowRow(r, i, mkt) {
     const hot = r.heat != null && r.heat >= 1;
     const heat = r.heat == null ? "—" : r.heat.toFixed(1) + "×";
+    const lead = (r.mem || []).find((m) => m.lead);
     const drv = mkt === "kr" ? drvMap[r.name] : null;
     let drvHtml = "";
     if (drv && drv.length) {
@@ -284,7 +285,8 @@
       <div class="fhead">
         <span class="rank">${String(i + 1).padStart(2, "0")}</span>
         <span class="fname">${esc(r.name)} <span class="heat ${hot ? "" : "cool"}">${heat}</span>
-          <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span></span>
+          <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
+          ${lead ? `<span class="crown">👑 ${esc(lead.n)} <span class="mono ${pctCls(lead.chg / 100)}">${pct(lead.chg / 100)}</span></span>` : ""}</span>
         <span class="fspark ${pctCls(r.chg / 100)}">${spark(r.spark, 110, 36)}</span>
         <span class="fcaret">▼</span>
         <span class="fstats"><span>VAL <b>${fmtVal(mkt, r.value)}</b></span>
