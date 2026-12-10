@@ -792,13 +792,15 @@
     const note = lead.avg_talk != null
       ? `<div class="note">첫 등재 후 평균 수익률: 언급 종목 ${lead.avg_talk > 0 ? "+" : ""}${lead.avg_talk}% (${lead.n_talk}개)` +
         (lead.avg_zero != null ? ` vs 무언급 ${lead.avg_zero > 0 ? "+" : ""}${lead.avg_zero}% (${lead.n_zero}개)` : "") + `</div>` : "";
-    return `<h2>Leaderboard</h2><div class="sub">역시 스크리너 통과 종목만 대상으로, 전 기간 언급 횟수를 누적한 순위와 첫 등재일 이후 수익률입니다.</div>${note}<div class="panel">` +
+    return `<h2>Leaderboard</h2><div class="sub">역시 스크리너 통과 종목만 대상으로, 전 기간 언급 횟수를 누적한 순위입니다. 수익률은 각 종목의 첫 등재일 종가 기준이며, 첫 등재일을 함께 표기합니다.</div>${note}<div class="panel">` +
       lead.rows.slice(0, 15).map((r) => {
         const det = pulseDet(r, mkt);
+        const fd = r.first ? String(r.first).slice(5) : null;   // MM-DD
         return `<div class="crow${det ? "" : " nodet"}"><div class="prow">
-          <span class="nm">${stkSpan(mkt, r.t, r.n, `리더보드 · 언급 누적 ${r.cum}점 · ${r.days}일 등재`)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
+          <span class="nm">${stkSpan(mkt, r.t, r.n, `리더보드 · 언급 누적 ${r.cum}점 · ${r.days}일 등재 · 첫 등재 ${r.first || "—"}`)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
+          ${fd ? `<span class="mini mono" style="white-space:nowrap" title="첫 등재일 ${r.first}">${fd}~</span>` : ""}
           <span class="mini mono">${r.days}일</span><span class="score">${r.cum}</span>
-          <span class="mono ${r.ret == null ? "flat" : pctCls(r.ret)}" style="width:62px;text-align:right">${r.ret == null ? "—" : (r.ret > 0 ? "+" : "") + r.ret + "%"}</span></div>
+          <span class="mono ${r.ret == null ? "flat" : pctCls(r.ret)}" style="width:62px;text-align:right" title="첫 등재일(${r.first || "—"}) 종가 대비">${r.ret == null ? "—" : (r.ret > 0 ? "+" : "") + r.ret + "%"}</span></div>
           ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
       }).join("") + "</div>";
   }
@@ -827,18 +829,30 @@
     }
     const tone = (v) => v == null ? "" :
       `<span class="mini mono ${v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat"}" style="width:58px;text-align:right">${v >= 0.05 ? "강세톤" : v <= -0.05 ? "약세톤" : "중립"}</span>`;
-    const row = (r, i, right) => `<div class="crow nodet"><div class="prow">
+    const both = new Set((B.md1 || []).map((r) => r.t).filter((t) => (B.d1 || []).some((x) => x.t === t)));
+    const bChip = (t) => both.has(t) ? ' <span class="chip ok" style="font-size:9px;padding:1px 6px">개미×미디어</span>' : "";
+    const row = (r, i, kind) => `<div class="crow nodet"><div class="prow">
       <span class="mini mono" style="width:22px">${i + 1}</span>
-      <span class="nm">${stkSpan("us", r.t, r.n, right ? `레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계` : `레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`, null, r.t)} <span class="tk">${esc(r.n)}</span></span>
-      ${right
-        ? `<span class="mini mono" style="width:60px;text-align:right">${r.days}일</span><span class="score" title="누적 언급">${r.m.toLocaleString()}</span>`
-        : `${tone(r.tst)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="전일 대비 증감">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`}
+      <span class="nm">${stkSpan("us", r.t, r.n,
+        kind === "d1" ? `레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`
+        : kind === "cum" ? `레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계`
+        : kind === "md1" ? `오늘 미디어 헤드라인 언급 ${r.m}건`
+        : `미디어 누적 언급 ${r.m}건 · ${r.days}일 집계`, null, r.t)} <span class="tk">${esc(r.n)}</span>${(kind === "d1" || kind === "md1") ? bChip(r.t) : ""}</span>
+      ${kind === "d1"
+        ? `${tone(r.tst)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="전일 대비 증감">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`
+        : kind === "md1"
+        ? `<span class="score" title="오늘 헤드라인 언급">${r.m}</span>`
+        : `<span class="mini mono" style="width:60px;text-align:right">${r.days}일</span><span class="score" title="누적 언급">${r.m.toLocaleString()}</span>`}
       </div></div>`;
+    const panel = (title, list, kind, empty) =>
+      `<div class="panel"><div class="note">${title}</div>` +
+      ((list && list.length) ? list.map((r, i) => row(r, i, kind)).join("")
+        : `<div class="mini" style="padding:8px 0">${empty}</div>`) + `</div>`;
     el.innerHTML =
-      `<div class="panel"><div class="note"><b>오늘 TOP 20</b> · 최근 24시간 언급량 (${B.updated})</div>` +
-      B.d1.map((r, i) => row(r, i, false)).join("") + `</div>` +
-      `<div class="panel"><div class="note"><b>누적 TOP 20</b> · 일별 스냅샷 합산 (${B.since}부터)</div>` +
-      B.cum.map((r, i) => row(r, i, true)).join("") + `</div>`;
+      panel(`<b>개미 · 오늘 TOP 20</b> · 레딧 24시간 언급 (${B.updated})`, B.d1, "d1", "") +
+      panel(`<b>개미 · 누적 TOP 20</b> · 일별 합산 (${B.since}부터)`, B.cum, "cum", "") +
+      panel(`<b>미디어 · 오늘 TOP 20</b> · WSJ·MarketWatch 헤드라인 (${B.updated})`, B.md1, "md1", "오늘 헤드라인에서 매칭된 종목이 없습니다.") +
+      panel(`<b>미디어 · 누적 TOP 20</b> · 일별 합산 (${B.msince || B.updated}부터)`, B.mcum, "mcum", "다음 집계부터 적립됩니다.");
   }
   document.querySelectorAll("#pulseseg button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#pulseseg button").forEach((x) => x.classList.toggle("on", x === b));
