@@ -65,6 +65,32 @@
     `<span>${esc(t.label)} <b>${fmtEq(t.mkt, t.equity)}</b> <b class="${pctCls(t.day)}">${pct(t.day)}</b></span>`
   ).join("");
 
+  /* ── 테마 토글 (라이트/다크) ── */
+  const themeBtn = $("themeBtn");
+  if (themeBtn) themeBtn.onclick = () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("mb-theme", next); } catch (e) {}
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", next === "dark" ? "#0E1013" : "#F7F7F8");
+    window.dispatchEvent(new CustomEvent("mb-theme", { detail: next }));
+  };
+  window.addEventListener("mb-theme", () => {
+    kcLive.forEach((box) => {
+      if (document.contains(box) && box._kcBars) kcRender(box, box._kcUnit || "D");
+      else kcLive.delete(box);
+    });
+  });
+
+  /* ── 히어로 스탯 바 ── */
+  const hs = $("herostats");
+  if (hs) hs.innerHTML = [
+    [String(P.length || 11), "페이퍼 트랙"],
+    ["7,900+", "추적 종목"],
+    ["264", "KR 테마"],
+    ["35,520", "딜 스크리너 기업"],
+  ].map(([b, s]) => `<div class="st"><b>${b}</b><span>${s}</span></div>`).join("");
+
   /* ── 헤더 우측: 장 상태 램프 (클라이언트 시계, 휴장일 미반영) ── */
   function mktClock(tz, oh, om, ch, cm) {
     const parts = new Intl.DateTimeFormat("en-US", {
@@ -728,7 +754,8 @@
     const css = getComputedStyle(document.documentElement);
     const draw = () => {
       ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.strokeStyle = "rgba(138,148,166,.13)";
+      ctx.strokeStyle = document.documentElement.getAttribute("data-theme") === "dark"
+        ? "rgba(236,238,242,.08)" : "rgba(17,19,24,.08)";
       ctx.lineWidth = 1;
       for (let x = 0; x <= cv.width; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
       for (let y = 0; y <= cv.height; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
@@ -822,28 +849,43 @@
     }
     return out;
   }
+  const kcLive = new Set();
+  function hexA(hex, a) {
+    const h = hex.replace("#", "");
+    return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`;
+  }
   function kcRender(box, unit) {
     const el = box.querySelector(".kcchart");
     if (box._kc) { try { box._kc.remove(); } catch (e) {} box._kc = null; }
     el.innerHTML = "";
+    box._kcUnit = unit;
+    kcLive.add(box);
+    const cssv = getComputedStyle(document.documentElement);
+    const V = (n, f) => (cssv.getPropertyValue(n).trim() || f);
+    const up = V("--up", "#119C5B"), dn = V("--dn", "#D93025");
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    const gl = dark ? "rgba(255,255,255,.06)" : "rgba(17,19,24,.05)";
+    const bd = dark ? "rgba(255,255,255,.16)" : "rgba(17,19,24,.16)";
     const agg = kcAgg(box._kcBars, unit);
     const chart = LightweightCharts.createChart(el, {
       autoSize: true,
-      layout: { background: { type: "solid", color: "transparent" }, textColor: "#9a9a9a", fontSize: 10 },
-      grid: { vertLines: { color: "rgba(255,255,255,.05)" }, horzLines: { color: "rgba(255,255,255,.05)" } },
-      timeScale: { borderColor: "rgba(255,255,255,.15)" },
-      rightPriceScale: { borderColor: "rgba(255,255,255,.15)" },
+      layout: { background: { type: "solid", color: "transparent" },
+        textColor: V("--mut", "#6B7380"), fontSize: 10 },
+      grid: { vertLines: { color: gl }, horzLines: { color: gl } },
+      timeScale: { borderColor: bd },
+      rightPriceScale: { borderColor: bd },
     });
-    const cs = chart.addCandlestickSeries({ upColor: "#e8504a", downColor: "#4a7de8",
-      borderVisible: false, wickUpColor: "#e8504a", wickDownColor: "#4a7de8",
+    const cs = chart.addCandlestickSeries({ upColor: up, downColor: dn,
+      borderVisible: false, wickUpColor: up, wickDownColor: dn,
       priceFormat: box._kcMkt === "kr"
         ? { type: "custom", minMove: 1, formatter: (p) => Math.round(p).toLocaleString() }
         : { type: "price", precision: 2, minMove: 0.01 } });
     cs.setData(agg.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
     const vs = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "" });
     chart.priceScale("").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+    const upA = hexA(up, 0.4), dnA = hexA(dn, 0.4);
     vs.setData(agg.map((b, i) => ({ time: b.time, value: b.v,
-      color: i && b.close < agg[i - 1].close ? "rgba(74,125,232,.45)" : "rgba(232,80,74,.45)" })));
+      color: i && b.close < agg[i - 1].close ? dnA : upA })));
     chart.timeScale().fitContent();
     box._kc = chart;
   }

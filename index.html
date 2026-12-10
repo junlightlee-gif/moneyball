@@ -1,45 +1,68 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MØNEYBALL</title>
-<meta name="description" content="모멘텀 스크리너 · 테마 자금흐름 · 4트랙 페이퍼트레이딩 터미널">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#05070a">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2305070a'/><text x='50' y='76' font-size='76' text-anchor='middle' fill='%23ffa028' font-family='monospace' font-weight='bold'>Ø</text></svg>">
+<meta name="description" content="모멘텀 스크리너 · 테마 자금흐름 · 페이퍼트레이딩 터미널 · 딜 스크리너">
+<meta name="theme-color" content="#F7F7F8">
+<link rel="icon" href="img/logo-mark.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("mb-theme");
+    if (!t) t = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", t === "dark" ? "#0E1013" : "#F7F7F8");
+  } catch (e) {}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
-<div id="boot" aria-hidden="true"><pre id="bootlog"></pre></div>
 <header>
   <div class="hrow">
-    <div class="brand">
-      <div class="logo" data-text="MØNEYBALL">M<span class="o">Ø</span>NEYBALL</div>
-      <div class="tag">SIGNAL&gt;NOISE&nbsp;//&nbsp;기성 호가를 의심하라</div>
-    </div>
-    <div class="hstat">
+    <a class="logo" href="#home">
+      <img class="lg-l" src="img/logo.svg" alt="MØNEYBALL">
+      <img class="lg-d" src="img/logo-white.svg" alt="MØNEYBALL">
+    </a>
+    <nav id="nav">
+      <a href="#home" data-p="home" class="on">TODAY</a>
+      <a href="#flow" data-p="flow">FLOWS</a>
+      <a href="#news" data-p="news">NEWS</a>
+      <a href="#paper" data-p="paper">PORTFOLIO</a>
+      <a href="#pulse" data-p="pulse">SIGNALS</a>
+      <a href="#sketch" data-p="sketch">SKETCH</a>
+      <a href="#deals" data-p="deals">DEALS</a>
+    </nav>
+    <div class="hutil">
       <div class="lamps" id="lamps"></div>
-      <div id="hline"></div>
+      <button id="themeBtn" aria-label="테마 전환">◐</button>
     </div>
   </div>
   <div class="tape" id="tape"></div>
-  <nav id="nav">
-    <a href="#home" data-p="home" class="on">TODAY</a>
-    <a href="#flow" data-p="flow">FLOWS</a>
-    <a href="#news" data-p="news">NEWS</a>
-    <a href="#paper" data-p="paper">PORTFOLIO</a>
-    <a href="#pulse" data-p="pulse">SIGNALS</a>
-    <a href="#sketch" data-p="sketch">SKETCH</a>
-    <a href="#deals" data-p="deals">DEALS</a>
-  </nav>
 </header>
 
 <main class="wrap">
   <section class="page on" id="p-home">
+    <div class="hero">
+      <canvas class="hero-canvas" data-bg="ticks"></canvas>
+      <div class="hero-in">
+        <h1>시장이 합의한 가격보다<br><em>한 발 먼저 움직인다</em></h1>
+        <div class="herotag">Signal &gt; noise.</div>
+        <div id="hline"></div>
+        <div class="hcta">
+          <a class="pri" href="#flow">오늘의 자금 흐름 →</a>
+          <a class="sec" href="#deals">딜 스크리너</a>
+        </div>
+      </div>
+    </div>
+    <div class="statbar" id="herostats"></div>
     <h2>Consensus Check</h2>
     <div class="sub">합의(언급량)가 수익을 설명하는가? 스크린 통과 종목의 첫 등재 후 평균 수익률을 언급군 vs 무언급군으로 매일 검증.</div>
     <div class="grid2" id="noise"></div>
@@ -145,16 +168,16 @@
     <h2>Deal Screener</h2>
     <div class="sub">DART 공시 → 정규화 → 조건 스크리닝. 예비심사 · 주관계약 · 펀드만기 Exit 신호. 아래는 실데이터 일부 샘플이며, 전체 검색은 무료 가입 계정으로 이용할 수 있습니다.</div>
     <div id="dsearch"></div>
-    <div class="dlhead">// LIVE SAMPLE <span class="mini" id="dl-asof"></span></div>
+    <div class="dlhead">LIVE SAMPLE <span class="mini" id="dl-asof"></span></div>
     <div class="panel" id="dl-rows"><div class="mini" style="padding:10px">샘플 로딩 중…</div></div>
     <div id="dlock"></div>
     <div class="panel gate" id="dcta">
-      <div class="glock">▮ FULL ACCESS // FREE SIGN-UP</div>
+      <div class="glock">FULL ACCESS · 무료 가입</div>
       <p class="gdesc">전체 스크리너 · 기업 검색 · 재무 팩트는 무료 가입 후 바로 이용할 수 있습니다.<br>
       펀드만기 · 구주매물 데이터는 추정 정보 보호를 위해 별도 문의 기반(월 2만원)으로 제공됩니다.</p>
       <div class="wlrow gjoinrow">
-        <a class="gjoin" href="https://deals.moneyballx.com/signup" target="_blank" rel="noopener">무료 가입 ▸</a>
-        <a class="gjoin ghost" href="https://deals.moneyballx.com/login" target="_blank" rel="noopener">로그인 ▸</a>
+        <a class="gjoin" href="https://deals.moneyballx.com/signup" target="_blank" rel="noopener">무료 가입 →</a>
+        <a class="gjoin ghost" href="https://deals.moneyballx.com/login" target="_blank" rel="noopener">로그인</a>
       </div>
       <div class="gstats">
         <span>COMPANIES <b>35,520</b></span>
@@ -163,7 +186,7 @@
         <span>KIND REVIEWS <b>2,753</b></span>
         <span>FUND WATCH <b>832</b></span>
       </div>
-      <div class="gfoot">// if you know, you know. &nbsp;<a href="https://deals.moneyballx.com/login" target="_blank" rel="noopener" class="dlogin">회원 로그인 ›</a></div>
+      <div class="gfoot">if you know, you know. &nbsp;<a href="https://deals.moneyballx.com/login" target="_blank" rel="noopener" class="dlogin">회원 로그인 ›</a></div>
     </div>
   </section>
 
@@ -184,6 +207,7 @@
 </main>
 
 <script src="data.js"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
+<script src="hero-bg.js"></script>
 </body>
 </html>
