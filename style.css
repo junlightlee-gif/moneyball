@@ -218,6 +218,10 @@ table.g tr:last-child td { border-bottom: 0; }
 table.g tr:hover td { background: var(--row-hover); }
 .scrollx { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
 .why { font-size: 10px; font-weight: 600; padding: .22em .65em; border-radius: 999px; }
+.rg { font-family: var(--mono); font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
+  padding: .18em .55em; border-radius: 999px; }
+.rg.bull { color: var(--up-ink); background: var(--up-soft); }
+.rg.bear { color: var(--dn-ink); background: var(--dn-soft); }
 .why.hard_stop { color: var(--dn-ink); background: var(--dn-soft); }
 .why.take_profit { color: var(--up-ink); background: var(--up-soft); }
 .why.trail_ema60, .why.other { color: var(--ink2); background: var(--tint2); }

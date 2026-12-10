@@ -555,16 +555,27 @@
     }).join("") : "<span class='mini'>—</span>";
     }
 
+    /* 보유기간 매크로(지수 레짐): 진입→청산, 중간에 바뀌었으면 화살표로 표시 */
+    const rgTag = (v) => v == null ? null
+      : `<span class="rg ${v ? "bull" : "bear"}">${v ? "BULL" : "BEAR"}</span>`;
+    const rgCell = (j) => {
+      const a = rgTag(j.rge), b = rgTag(j.rgx);
+      if (!a && !b) return "<span class='mini'>—</span>";
+      if (!a) return b;
+      if (!b || j.rge === j.rgx) return a;
+      return `${a}<span class="mini">→</span>${b}`;
+    };
     const jr = t.journal.slice().reverse();
     $("journal").innerHTML = jr.length ? `<table class="g">
-      <tr><th>종목</th><th>진입</th><th>청산</th><th>수익률</th><th>사유</th></tr>` +
+      <tr><th>종목</th><th>진입</th><th>청산</th><th>수익률</th><th>매크로</th><th>사유</th></tr>` +
       jr.map((j) => {
         const det = j.spk ? stockDetail({ spark: j.spk, hi52: j.hi52, lo52: j.lo52, fin: j.fin, ret: j.ret }, t.mkt) : "";
         return `<tr${det ? ' class="xrow"' : ""}><td class="nm">${esc(j.n)} <span class="mini mono">${esc(j.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</td>
         <td>${mdDate(j.ed)}</td><td>${mdDate(j.xd)}</td>
         <td class="${pctCls(j.ret)}" style="font-weight:600">${pct(j.ret)}</td>
+        <td>${rgCell(j)}</td>
         <td><span class="why ${esc(j.why)}">${esc(j.why)}</span></td></tr>
-        ${det ? `<tr class="xdet"><td colspan="5">${det}</td></tr>` : ""}`;
+        ${det ? `<tr class="xdet"><td colspan="6">${det}</td></tr>` : ""}`;
       }).join("") + "</table>"
       : "<span class='mini'>아직 체결 없음</span>";
   }
