@@ -437,6 +437,58 @@
   live("live-sketch", "일·주·월봉 × 전 종목 <b>7,900+</b> 스캔 · 결과는 인터랙티브 차트로");
   live("live-deals", "기업 <b>35,520</b> · 예비심사 <b>2,753</b> · 주관계약 <b>10,585</b> 건 수록");
 
+  /* ── TODAY: 서비스 카드 미니 샘플 그래픽 (실데이터 윈도) ── */
+  const vzWin = (title, right, body) =>
+    `<div class="vzwin"><div class="vzhead"><span>${title}</span><span class="sp"></span>${right || ""}</div><div class="vzbody">${body}</div></div>`;
+  const vz = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+  try {
+    const fin = (F && F.kr && F.kr.in || []).slice(0, 4);
+    if (fin.length) {
+      const mxh = Math.max(...fin.map((r) => r.heat || 1));
+      vz("viz-flow", vzWin(`테마 쏠림 TOP · KR ${F.kr.day ? F.kr.day.slice(5) : ""}`,
+        `<span class="vzchip live">LIVE</span>`,
+        fin.map((r, i) => `<div class="vzbar-row"><span class="nm">${esc(r.name)}</span>
+          <span class="bar ${i === 0 ? "hot" : ""}" style="width:${Math.max(8, (r.heat || 1) / mxh * 56).toFixed(0)}%;animation-delay:${(i * 0.12).toFixed(2)}s"></span>
+          <b>${r.heat != null ? r.heat.toFixed(1) + "×" : ""}</b></div>`).join("")) +
+        (fin[0].heat != null ? `<span class="vztip" style="right:16px;top:30px">평소의 <b>${fin[0].heat.toFixed(1)}×</b></span>` : ""));
+    }
+    const mv = (D.news && D.news.movers || []).slice(0, 3);
+    if (mv.length) {
+      vz("viz-news", vzWin("MARKET MOVERS", `<span class="vzchip">${mv.length} PICKS</span>`,
+        mv.map((it, i) => `<div class="vzrow${i === 0 ? " hl" : ""}">${it.mkt ? `<span class="tg ${it.mkt === "us" ? "t3" : "t2"}">${it.mkt.toUpperCase()}</span>` : ""}<span class="tt2">${esc(it.t)}</span><span class="mono">${esc(it.src || "")}</span></div>`).join("")));
+    }
+    const bt2 = P.slice().sort((a, b) => b.cum - a.cum)[0];
+    if (bt2) {
+      const vals = bt2.series.slice(-70).map((r) => r[1]);
+      const mn2 = Math.min(...vals), mx2 = Math.max(...vals), sp2 = mx2 - mn2 || 1;
+      const W2 = 300, H2 = 86;
+      const pts = vals.map((v, i) => `${(i / (vals.length - 1) * W2).toFixed(1)},${(8 + (1 - (v - mn2) / sp2) * (H2 - 18)).toFixed(1)}`).join(" ");
+      const col = bt2.cum >= 0 ? "var(--up)" : "var(--dn)";
+      const lastY = (8 + (1 - (vals[vals.length - 1] - mn2) / sp2) * (H2 - 18)).toFixed(1);
+      vz("viz-paper", vzWin(`${bt2.mkt.toUpperCase()}·${esc(bt2.label)} EQUITY`,
+        `<span class="vzchip live">PAPER</span>`,
+        `<svg class="vzeq" viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="none">
+          <polygon class="ar" points="0,${H2} ${pts} ${W2},${H2}" fill="${col}"/>
+          <polyline class="ln" points="${pts}" stroke="${col}"/>
+          <circle cx="${W2 - 2}" cy="${lastY}" r="3" fill="${col}"/></svg>`) +
+        `<span class="vztip" style="right:24px;top:28px">${esc(bt2.label)} <b>${pct(bt2.cum)}</b> · ${fmtEq(bt2.mkt, bt2.equity)}</span>`);
+    }
+    const tp = (D.today || []).slice(0, 3);
+    if (tp.length) {
+      vz("viz-pulse", vzWin("SOCIAL MENTIONS · US", `<span class="vzchip live">DAILY</span>`,
+        tp.map((r) => `<div class="vzsig"><span class="nm">${esc(r.n)}</span>
+          ${r.hist ? `<span class="spk2">${spark(r.hist, 46, 14, { fill: false })}</span>` : ""}
+          <span class="sc">${r.s}</span><span class="mono" style="font-size:8.5px;color:var(--mut)">${r.streak}일째</span></div>`).join("")));
+    }
+  } catch (e) {}
+  vz("viz-sketch", vzWin("PATTERN SCAN", `<span class="vzchip">7,900+ 종목</span>`,
+    `<div class="vzsk"><div class="pad"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="vzpath" d="M10,64 C38,20 60,74 92,46 S150,16 190,36"/></svg></div>
+     <div class="res"><div class="pct2">0.91</div>지금 이 모양을 만드는<br>종목 매치 <b>12</b>건</div></div>`));
+  vz("viz-deals", vzWin("DEAL PIPELINE · DART", `<span class="vzchip live">D+1</span>`,
+    `<div class="vzrow hl"><span class="tg">예비심사</span><span class="tt2">윈프레딕트</span><span class="mono">12-02 · 코스닥</span></div>
+     <div class="vzrow"><span class="tg t2">주관계약</span><span class="tt2">로보아이</span><span class="mono">11-04 · 교보증권</span></div>
+     <div class="vzrow"><span class="tg t3">펀드만기</span><span class="tt2">제니스월드</span><span class="mono">12-12 · 조합 1개</span></div>`));
+
   /* ── PORTFOLIO ── */
   const TRACK_TAG = {
     kr: "본대. 시장의 주도 흐름에 올라탄다", us: "본대. 시장의 주도 흐름에 올라탄다",
