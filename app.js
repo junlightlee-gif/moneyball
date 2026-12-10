@@ -85,10 +85,10 @@
   /* ── 히어로 스탯 바 ── */
   const hs = $("herostats");
   if (hs) hs.innerHTML = [
-    [String(P.length || 11), "페이퍼 트랙"],
+    [String(P.length || 11), "모의투자 트랙"],
     ["7,900+", "추적 종목"],
     ["264", "KR 테마"],
-    ["35,520", "딜 스크리너 기업"],
+    ["35,520", "딜 검색 대상 기업"],
   ].map(([b, s]) => `<div class="st"><b>${b}</b><span>${s}</span></div>`).join("");
 
   /* ── 헤더 우측: 장 상태 램프 (클라이언트 시계, 휴장일 미반영) ── */
@@ -131,13 +131,13 @@
   const HL = [];
   const kLead = D.kr && D.kr.lead, uLead = D.lead;
   if (kLead && kLead.avg_talk != null && kLead.avg_zero != null)
-    HL.push(`KR 언급군 ${sgnp(kLead.avg_talk)} vs 무언급 ${sgnp(kLead.avg_zero)} · 합의 ${kLead.avg_talk >= kLead.avg_zero ? "우위" : "열위"}`);
+    HL.push(`KR 언급군 ${sgnp(kLead.avg_talk)} vs 무언급 ${sgnp(kLead.avg_zero)} · 언급군 ${kLead.avg_talk >= kLead.avg_zero ? "우위" : "열위"}`);
   if (uLead && uLead.avg_talk != null && uLead.avg_zero != null)
-    HL.push(`US 언급군 ${sgnp(uLead.avg_talk)} vs 무언급 ${sgnp(uLead.avg_zero)} · 합의 ${uLead.avg_talk >= uLead.avg_zero ? "우위" : "열위"}`);
+    HL.push(`US 언급군 ${sgnp(uLead.avg_talk)} vs 무언급 ${sgnp(uLead.avg_zero)} · 언급군 ${uLead.avg_talk >= uLead.avg_zero ? "우위" : "열위"}`);
   const RG = D.regime || {};
   ["kr", "us"].forEach((m) => {
     const r = RG[m];
-    if (r && r.bull === false) HL.push(`REGIME ${r.idx} < 200일선, 신규 진입 중단(현금 모드)`);
+    if (r && r.bull === false) HL.push(`REGIME ${r.idx} < 200일선, 모의투자 신규 진입 중단(현금 모드)`);
   });
   if (D.flow && D.flow.kr && D.flow.kr.in && D.flow.kr.in[0]) {
     const f0 = D.flow.kr.in[0];
@@ -169,7 +169,7 @@
     return `<div class="panel nz">
       <div class="thead"><span class="chip ${mkt}">${mkt.toUpperCase()}</span>
         <span class="tname">언급군 vs 무언급군</span>
-        ${win == null ? "" : `<span class="chip ${win ? "ok" : "halt"}" style="margin-left:auto">합의 ${win ? "승" : "패"}</span>`}</div>
+        ${win == null ? "" : `<span class="chip ${win ? "ok" : "halt"}" style="margin-left:auto">언급군 ${win ? "승" : "패"}</span>`}</div>
       <div class="nzrow">
         <div class="nzv"><b class="${pctCls(lead.avg_talk)}">${sgnp(lead.avg_talk)}</b><span>언급 ${lead.n_talk}종목</span></div>
         <div class="nzvs">vs</div>
@@ -219,7 +219,7 @@
     if (!nzEl.innerHTML) nzEl.innerHTML = "<div class='panel mini'>집계 준비 중(리더보드 데이터 누적 대기)</div>";
     const dv = nzDiv("kr", D.kr && D.kr.today) + nzDiv("us", D.today);
     $("nz-div").innerHTML = dv
-      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">오늘 스크린 통과 종목 중 최다 언급 vs 최고 수익. 둘이 다르면 소음과 신호가 갈라진 날.</div></div>` : "";
+      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">오늘 스크리너 통과 종목 중 최다 언급 vs 최고 수익. 둘이 다르면 소음과 신호가 갈라진 날입니다.</div></div>` : "";
   }
 
   /* ── TODAY: 트랙 한 줄 요약 (홈 개편 후 섹션 없으면 생략) ── */
@@ -264,9 +264,10 @@
     if (bears.length) {
       regEl.innerHTML = `<div class="callout">⚠ REGIME ${chips} ·
         ${bears.map((r) => `${r.idx} 200일선 아래 (기준 ${r.asof})`).join(" · ")}.
-        사전등록 규칙에 따라 해당 시장은 신규 진입·스캔을 멈추고 현금 모드로 대기합니다. 보유 종목 관리는 계속됩니다.</div>`;
+        미리 등록한 규칙에 따라 해당 시장의 모의투자는 신규 진입·스캔을 멈추고 현금 모드로 대기합니다.
+        보유 종목 관리는 계속됩니다. 모의투자 운용 상태 표시이며 매매 권유가 아닙니다.</div>`;
     } else if (regs.length) {
-      regEl.innerHTML = `<div class="note">REGIME ${chips} · 지수 200일선 위, 신규 진입 스캔 가동 중.</div>`;
+      regEl.innerHTML = `<div class="note">REGIME ${chips} · 지수 200일선 위, 모의투자 신규 진입 스캔 가동 중입니다.</div>`;
     }
   }
 
@@ -428,7 +429,7 @@
     const F0 = F && F.kr && F.kr.in && F.kr.in[0];
     if (F0) live("live-flow", `오늘 쏠림 1위 <b>${esc(F0.name)}</b>${F0.heat != null ? ` · 평소의 <b>${F0.heat.toFixed(1)}×</b>` : ""}`);
     const N0 = D.news && D.news.movers && D.news.movers[0];
-    if (N0) live("live-news", `오늘 픽 <b>${esc(N0.t)}</b>`);
+    if (N0) live("live-news", `오늘의 헤드라인 <b>${esc(N0.t)}</b>`);
     const bt = P.slice().sort((a, b) => b.cum - a.cum)[0];
     if (bt) live("live-paper", `최고 트랙 <b>${esc(bt.label)}</b> 누적 <b class="${pctCls(bt.cum)}">${pct(bt.cum)}</b>`);
     const T0 = (D.today || [])[0] || (D.kr && D.kr.today || [])[0];
@@ -450,7 +451,7 @@
         fin.map((r, i) => `<div class="vzbar-row"><span class="nm">${esc(r.name)}</span>
           <span class="bar ${i === 0 ? "hot" : ""}" style="width:${Math.max(8, (r.heat || 1) / mxh * 56).toFixed(0)}%;animation-delay:${(i * 0.12).toFixed(2)}s"></span>
           <b>${r.heat != null ? r.heat.toFixed(1) + "×" : ""}</b></div>`).join("")) +
-        (fin[0].heat != null ? `<span class="vztip" style="right:16px;top:30px">평소의 <b>${fin[0].heat.toFixed(1)}×</b></span>` : ""));
+        (fin[0].heat != null ? `<span class="vztip" style="right:16px;top:52px">평소의 <b>${fin[0].heat.toFixed(1)}×</b></span>` : ""));
     }
     const mv = (D.news && D.news.movers || []).slice(0, 3);
     if (mv.length) {
@@ -471,7 +472,7 @@
           <polygon class="ar" points="0,${H2} ${pts} ${W2},${H2}" fill="${col}"/>
           <polyline class="ln" points="${pts}" stroke="${col}"/>
           <circle cx="${W2 - 2}" cy="${lastY}" r="3" fill="${col}"/></svg>`) +
-        `<span class="vztip" style="right:24px;top:28px">${esc(bt2.label)} <b>${pct(bt2.cum)}</b> · ${fmtEq(bt2.mkt, bt2.equity)}</span>`);
+        `<span class="vztip" style="right:24px;top:50px">${esc(bt2.label)} <b>${pct(bt2.cum)}</b> · ${fmtEq(bt2.mkt, bt2.equity)}</span>`);
     }
     const tp = (D.today || []).slice(0, 3);
     if (tp.length) {
@@ -520,9 +521,9 @@
     const MASTERS = [
       { k: "liv", init: "L", en: "LIVERMORE", n: "제시 리버모어", s: "테이프 리딩 · 피라미딩 · 1877–1940", q: "큰돈은 생각이 아니라, 버티고 앉아 있는 데서 나온다" },
       { k: "dar", init: "D", en: "DARVAS", n: "니콜라스 다바스", s: "박스이론 · 트레일링 스탑 · 1920–1977", q: "비싸게 사서, 더 비싸게 판다" },
-      { k: "wei", init: "W", en: "WEINSTEIN", n: "스탠 와인스타인", s: "스테이지 분석 · 30주 이동평균", q: "가장 강한 종목은 눌림을 주지 않는다" },
+      { k: "wei", init: "W", en: "WEINSTEIN", n: "스탠 와인스타인", s: "스테이지 분석 · 30주 이동평균", q: "끝내 눌림을 주지 않는 종목이 가장 강한 추진력을 보여준다" },
       { k: "min", init: "M", en: "MINERVINI", n: "마크 미너비니", s: "SEPA · VCP · 전미 투자 챔피언", q: "틀리는 것은 불가피하다. 틀린 채로 머무는 것은 선택이다" },
-      { k: "gra", init: "G", en: "GRANVILLE", n: "조셉 그랜빌", s: "OBV · 거래량 선행 분석 · 1923–2013", q: "주가가 약한 이유를 알게 됐을 때, 천장은 이미 지났다" },
+      { k: "gra", init: "G", en: "GRANVILLE", n: "조셉 그랜빌", s: "OBV · 거래량 선행 분석 · 1923–2013", q: "열에 아홉, 주가가 약한 이유를 알게 됐을 때 천장은 이미 한참 지나 있다" },
     ];
     el.innerHTML = MASTERS.map((m, i) => `<div class="mcard${i === 0 ? " on" : ""}" data-i="${i}">
       <span class="minit">${m.init}</span>
@@ -659,10 +660,10 @@
     const cand = t.mkt === "kr" ? (D.kr && D.kr.today || []) : (D.today || []);
     const cdate = t.mkt === "kr" ? (D.kr && D.kr.updated) : D.updated;
     const bearNote = rgT && rgT.bull === false
-      ? ` · 약세장 현금 모드(${rgT.idx} < 200일선), 신규 후보 스캔 중단` : "";
+      ? ` · 약세장 현금 모드(${rgT.idx} < 200일선), 모의투자 신규 후보 스캔 중단` : "";
     $("cand-sub").textContent = cand.length
-      ? `스크린 통과 종목 ${cand.length}개 (${cdate} 기준)${bearNote} · ★ = 매수 예약`
-      : `스크린 통과 종목 없음${bearNote} (마지막 ${cdate || "—"})`;
+      ? `스크리너 통과 종목 ${cand.length}개 (${cdate} 기준)${bearNote} · ★ = 매수 예약`
+      : `스크리너 통과 종목 없음${bearNote} (마지막 ${cdate || "—"})`;
     const pendSet = new Set(pend.filter((o) => o.type === "buy").map((o) => o.t));
     $("cands").innerHTML = cand.length ? cand.slice(0, 15).map((r) => {
       const chg = r.chg == null ? "" : `<span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>`;
@@ -788,13 +789,13 @@
     const bear = (m) => RG[m] && RG[m].bull === false;
     if (mkt === "us") {
       $("pulse-sub").textContent = `미국 · 전략 통과 종목의 소셜 언급 집계` + (bear("us")
-        ? ` · 약세장 현금 모드(S&P500 < 200일선), 신규 스캔 대기, 마지막 후보 ${D.updated}`
+        ? ` · 약세장 현금 모드(S&P500 < 200일선), 모의투자 신규 스캔 대기, 마지막 후보 ${D.updated}`
         : ` (마지막 수집 ${D.updated})`);
       body.innerHTML = `<div class="panel">${pulseRows(D.today || [], "us")}</div>` + pulseLead(D.lead, "us");
     } else {
       const K = D.kr || {};
       $("pulse-sub").textContent = `한국 · 뉴스·커뮤니티 언급 집계 (${K.updated || "—"})` + (bear("kr")
-        ? ` · 약세장 현금 모드(KOSPI < 200일선), 신규 진입은 중단하고 언급 집계는 계속` : "");
+        ? ` · 약세장 현금 모드(KOSPI < 200일선), 모의투자 신규 진입은 중단하고 언급 집계는 계속` : "");
       body.innerHTML = `<div class="panel">${pulseRows(K.today || [], "kr")}</div>` + pulseLead(K.lead, "kr");
     }
   }

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <header>
@@ -56,10 +56,10 @@
       <canvas class="hero-canvas" data-bg="ticks"></canvas>
       <div class="hero-in hero-grid">
         <div class="hero-copy">
-          <h1>가격은 결과다,<br><em>거래량이 원인이다</em></h1>
-          <div class="heroattr">— 조셉 그랜빌, 『New Key to Stock Market Profits』</div>
-          <div class="herosub">소음이 뉴스가 될 때쯤, 돈은 이미 다녀갔다.<br>
-          기술적 지표·수급·펀더멘털·센티멘트, 모든 전략은 공개 페이퍼트레이딩으로 검증한다.</div>
+          <h1>주가는 결과다,<br><em>수급이 원인이다</em></h1>
+          <div class="heroattr">조셉 그랜빌, 『New Key to Stock Market Profits』</div>
+          <div class="herosub">테마 자금흐름·시장 뉴스·모의투자 성과·소셜 신호를 하나의 공개 대시보드에 모았습니다.<br>
+          여기 올리는 전략은 전부 실계좌 전 단계의 공개 모의투자로 검증합니다.</div>
           <div id="hline"></div>
           <div class="hcta">
             <a class="pri" href="#flow">오늘의 자금 흐름 →</a>
@@ -85,9 +85,9 @@
         <div class="svcviz" id="viz-news"></div>
         <span class="svctag">NEWS</span>
         <h3>소음을 걷어낸 헤드라인</h3>
-        <p>지수를 움직인 핵심 기사만 키워드 스코어로 선별하고, 테마 급등의 이유를 주도주의 당일 기사로 연결합니다.</p>
+        <p>시장을 움직인 기사를 키워드 스코어로 선별하고, 급등 테마의 배경 기사를 주도주 뉴스에서 찾아 연결합니다.</p>
         <div class="svclive" id="live-news"></div>
-        <span class="svcgo">오늘의 무버 보기 →</span>
+        <span class="svcgo">시장 뉴스 보기 →</span>
       </a>
     </div>
 
@@ -96,23 +96,23 @@
       <a class="svcard" href="#paper">
         <div class="svcviz" id="viz-paper"></div>
         <span class="svctag">PORTFOLIO</span>
-        <h3>전략은 공개로 증명한다</h3>
-        <p>11개 전략 트랙의 페이퍼트레이딩. 체결·손익·사전등록 개입선까지 전부 공개합니다.</p>
+        <h3>전략을 모의투자로 검증한다</h3>
+        <p>11개 전략의 모의투자 운용 기록입니다. 체결·손익은 물론 미리 정해 둔 리스크 기준선까지 그대로 공개합니다.</p>
         <div class="svclive" id="live-paper"></div>
-        <span class="svcgo">트랙 성과 보기 →</span>
+        <span class="svcgo">운용 성과 보기 →</span>
       </a>
       <a class="svcard" href="#pulse">
         <div class="svcviz" id="viz-pulse"></div>
         <span class="svctag">SIGNALS</span>
-        <h3>합의가 틀리는 지점</h3>
-        <p>스크린 통과 종목의 소셜 언급을 집계해 합의(언급량)와 실제 수익의 괴리를 추적합니다.</p>
+        <h3>언급량은 수익이 아니다</h3>
+        <p>스크리너를 통과한 종목의 소셜 언급량을 매일 집계해, 많이 언급된 종목이 실제로 더 오르는지 추적합니다.</p>
         <div class="svclive" id="live-pulse"></div>
         <span class="svcgo">시그널 보기 →</span>
       </a>
       <a class="svcard" href="#sketch">
         <div class="svcviz" id="viz-sketch"></div>
         <span class="svctag">SKETCH</span>
-        <h3>그리면 찾아준다</h3>
+        <h3>차트 모양으로 검색한다</h3>
         <p>원하는 차트 모양을 손으로 그리면, 지금 그 모양을 만들고 있는 종목을 전 종목에서 스캔합니다.</p>
         <div class="svclive" id="live-sketch"></div>
         <span class="svcgo">패턴 그리러 가기 →</span>
@@ -123,8 +123,8 @@
     <a class="svcard wide" href="#deals">
       <div>
         <span class="svctag">DEALS</span>
-        <h3>상장 전 딜의 뒷단까지</h3>
-        <p>DART 공시를 정규화해 예비심사·주관계약·펀드만기 Exit 신호를 한 화면에서 검색합니다. 전체 검색은 무료 가입으로 열립니다.</p>
+        <h3>상장 전 기업의 신호를 한 화면에서</h3>
+        <p>DART 공시를 정규화해 예비심사·주관계약·펀드만기 신호를 한 화면에서 검색합니다. 전체 검색은 무료 가입으로 열립니다.</p>
         <div class="svclive" id="live-deals"></div>
         <span class="svcgo">딜 스크리너 열기 →</span>
       </div>
@@ -134,7 +134,7 @@
 
   <section class="page" id="p-flow">
     <h2>Money Flows</h2>
-    <div class="sub">쏠림 배율 = 당일 거래대금 ÷ 직전 20일 평균 · 행을 누르면 구성종목 상세 · 👑 = 당일 대장주(거래대금 비중 60% + 등락 40%). 주도주 헤드라인이 테마명과 무관하면 수급 오귀속 가능성.</div>
+    <div class="sub">쏠림 배율 = 당일 거래대금 ÷ 직전 20일 평균 · 행을 누르면 구성종목 상세 · 👑 = 당일 대장주(거래대금 비중 60% + 등락 40%). 주도주 헤드라인이 테마명과 무관하면 수급이 엉뚱한 테마로 집계됐을 가능성이 있습니다.</div>
     <div class="seg" id="flowseg">
       <button data-m="kr" class="on">KR 테마</button>
       <button data-m="us">US 섹터</button>
@@ -142,19 +142,19 @@
     <div id="magnet"></div>
     <div id="flowin"></div>
     <h2>1M Persistent Flows</h2>
-    <div class="sub">한 달(20거래일) 내내 수급이 머문 테마. 점수 = 평상시 대비 초과 거래대금 배율의 합, 지속 = 평소 1.5배 이상이었던 날수. 하루 터지고 식은 테마는 뒤로 밀린다. 👑 = 대장주(누적 거래대금 비중 60% + 누적 수익률 40%).</div>
+    <div class="sub">한 달(20거래일) 내내 수급이 머문 테마입니다. 점수 = 평상시 대비 초과 거래대금 배율의 합, 지속 = 평소 1.5배 이상이었던 날수. 하루 터지고 식은 테마는 뒤로 밀립니다. 👑 = 대장주(누적 거래대금 비중 60% + 누적 수익률 40%).</div>
     <div id="flowcum"></div>
     <h2>Outflows</h2>
-    <div class="sub">평소(20일 평균) 거래대금 대비 급감.</div>
+    <div class="sub">평소(20일 평균) 거래대금 대비 급감한 테마입니다.</div>
     <div class="panel" id="flowout"></div>
   </section>
 
   <section class="page" id="p-news">
     <h2>Market Movers</h2>
-    <div class="sub">지수를 움직인 핵심 뉴스만 자동 선별. 키워드 가중치 스코어 + 유사 기사 제거, WSJ·MarketWatch·네이버 증권 출처. 제목 클릭 시 원문.</div>
+    <div class="sub">시장 전체와 관련된 뉴스를 자동 선별합니다. 키워드 가중치 스코어와 유사·동일 토픽 기사 제거를 거치며, 출처는 WSJ·MarketWatch·네이버 증권입니다. 제목을 누르면 원문으로 이동합니다.</div>
     <div class="panel" id="news-movers"></div>
     <h2>Theme Pulse 해설</h2>
-    <div class="sub">오늘 쏠림 상위 테마가 움직인 이유를 주도주의 당일·최근(2일 내) 기사로 풀이. 맞는 기사가 없으면 종목 헤드라인만 표시. 기사가 테마와 무관하면 수급 오귀속 신호.</div>
+    <div class="sub">오늘 쏠림 상위 테마가 움직인 배경을 주도주의 당일·최근(2일 내) 기사로 풀이합니다. 맞는 기사가 없으면 종목 헤드라인만 표시합니다.</div>
     <div id="news-theme"></div>
     <h2>Tech Briefs</h2>
     <div class="panel" id="news-tech"></div>
@@ -177,10 +177,10 @@
     <div id="pendbox"></div>
     <div class="panel" id="cands"></div>
     <h2>Trade Log</h2>
-    <div class="sub">매크로 = 보유기간의 지수 레짐(KR KOSPI · US S&amp;P500, 200일선 기준). 진입→청산 사이에 레짐이 바뀐 거래는 화살표로 표시.</div>
+    <div class="sub">매크로 = 보유기간의 지수 레짐(KR KOSPI · US S&amp;P500, 200일선 기준). 진입→청산 사이에 레짐이 바뀐 거래는 화살표로 표시합니다.</div>
     <div class="panel scrollx" id="journal"></div>
     <h2>Risk Baseline</h2>
-    <div class="sub">롤링 21영업일 수익률 기준 사전등록 개입선. 발동 시 과정 점검만, 파라미터 변경 금지.</div>
+    <div class="sub">모의투자 운용에 미리 등록해 둔 리스크 점검선입니다(롤링 21영업일 수익률 기준). 점검선에 닿으면 과정만 점검하고 전략 파라미터는 바꾸지 않습니다.</div>
     <div id="regbox"></div>
     <div class="panel scrollx"><table class="g" id="basetab"></table></div>
   </section>
@@ -194,7 +194,7 @@
     </div>
     <div id="pulsebody"></div>
     <h2>Consensus Check</h2>
-    <div class="sub">합의(언급량)가 수익을 설명하는가? 스크린 통과 종목의 첫 등재 후 평균 수익률을 언급군 vs 무언급군으로 매일 검증.</div>
+    <div class="sub">소셜 언급량이 수익을 설명하는지 확인합니다. 스크리너 통과 종목의 첫 등재 후 평균 수익률을 언급군과 무언급군으로 나눠 매일 비교합니다.</div>
     <div class="grid2" id="noise"></div>
     <div id="nz-div"></div>
   </section>
@@ -270,7 +270,7 @@
 </main>
 
 <script src="data.js"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 <script src="hero-bg.js"></script>
 </body>
 </html>

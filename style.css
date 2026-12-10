@@ -139,7 +139,7 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
   height: 54%; opacity: .45; transition: opacity .4s; }
 .mcard.on .mart svg { opacity: 1; }
 .mcard .mtxt { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 18px;
-  opacity: 0; transform: translateY(10px);
+  z-index: 2; opacity: 0; transform: translateY(10px);
   transition: opacity .4s .18s, transform .4s .18s;
   background: linear-gradient(180deg, transparent, rgba(9, 10, 13, .94) 42%); }
 .mcard.on .mtxt { opacity: 1; transform: none; }
@@ -147,7 +147,7 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
   color: #ECEEF2; line-height: 1.45; word-break: keep-all; }
 .mcard .mn { margin-top: 9px; font-size: 12.5px; font-weight: 800; color: #FF8A5C; }
 .mcard .ms { font-size: 10px; color: #8A93A2; margin-top: 2px; }
-.mcard .mvert { position: absolute; left: 50%; bottom: 14px;
+.mcard .mvert { position: absolute; left: 50%; bottom: 14px; z-index: 1;
   transform: translateX(-50%); writing-mode: vertical-rl;
   font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .22em;
   color: #9AA3B2; transition: opacity .3s; }
