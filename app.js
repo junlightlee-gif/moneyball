@@ -827,8 +827,15 @@
       el.innerHTML = `<div class="panel"><div class="note">레딧 언급 랭킹은 다음 집계부터 표시됩니다.</div></div>`;
       return;
     }
-    const tone = (v) => v == null ? "" :
-      `<span class="mini mono ${v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat"}" style="width:58px;text-align:right">${v >= 0.05 ? "강세톤" : v <= -0.05 ? "약세톤" : "중립"}</span>`;
+    const tone = (r) => {
+      if (r.tb != null) {
+        const cls = r.tb >= 60 ? "pos" : r.tb <= 40 ? "neg" : "flat";
+        return `<span class="mini mono ${cls}" style="width:62px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율">강세 ${r.tb}%</span>`;
+      }
+      const v = r.tst;
+      if (v == null) return `<span class="mini mono flat" style="width:62px;text-align:right" title="긍부정 태그 표본 부족(5건 미만)">톤 —</span>`;
+      return `<span class="mini mono ${v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat"}" style="width:62px;text-align:right" title="레딧 WSB 댓글 톤(Tradestie VADER)">${v >= 0.05 ? "강세톤" : v <= -0.05 ? "약세톤" : "중립"}</span>`;
+    };
     const both = new Set((B.md1 || []).map((r) => r.t).filter((t) => (B.d1 || []).some((x) => x.t === t)));
     const bChip = (t) => both.has(t) ? ' <span class="chip ok" style="font-size:9px;padding:1px 6px">개미×미디어</span>' : "";
     const row = (r, i, kind) => `<div class="crow nodet"><div class="prow">
@@ -839,7 +846,7 @@
         : kind === "md1" ? `오늘 미디어 헤드라인 언급 ${r.m}건`
         : `미디어 누적 언급 ${r.m}건 · ${r.days}일 집계`, null, r.t)} <span class="tk">${esc(r.n)}</span>${(kind === "d1" || kind === "md1") ? bChip(r.t) : ""}</span>
       ${kind === "d1"
-        ? `${tone(r.tst)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="전일 대비 증감">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`
+        ? `${tone(r)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="전일 대비 증감">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`
         : kind === "md1"
         ? `<span class="score" title="오늘 헤드라인 언급">${r.m}</span>`
         : `<span class="mini mono" style="width:60px;text-align:right">${r.days}일</span><span class="score" title="누적 언급">${r.m.toLocaleString()}</span>`}
