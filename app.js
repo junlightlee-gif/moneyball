@@ -489,6 +489,58 @@
      <div class="vzrow"><span class="tg t2">주관계약</span><span class="tt2">로보아이</span><span class="mono">11-04 · 교보증권</span></div>
      <div class="vzrow"><span class="tg t3">펀드만기</span><span class="tt2">제니스월드</span><span class="mono">12-12 · 조합 1개</span></div>`));
 
+  /* ── 히어로: 추세추종 대가 아트 스트립 (어록 출처: books_digest) ── */
+  (function masters() {
+    const el = $("mstrip");
+    if (!el) return;
+    const O = "#FF5A1F", G = "#717A89";
+    const bars = Array.from({ length: 15 }, (_, i) =>
+      `<rect x="${14 + i * 13}" y="102" width="6" height="${6 + (i % 4) * 3}" fill="${G}" opacity=".55"/>`).join("");
+    const ART = {
+      liv: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+        <polyline points="12,95 55,95 55,75 100,75 100,55 150,55 150,30 206,30" fill="none" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>${bars}</svg>`,
+      dar: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+        <rect x="16" y="80" width="52" height="30" fill="none" stroke="${G}" stroke-width="1.6"/>
+        <rect x="80" y="52" width="52" height="30" fill="none" stroke="${G}" stroke-width="1.6"/>
+        <rect x="144" y="24" width="52" height="30" fill="none" stroke="${O}" stroke-width="2.2"/>
+        <path d="M170,18 L170,4 M163,11 L170,4 L177,11" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>
+        <polyline points="30,96 55,88 68,80 95,70 112,62 128,56 158,44 170,36" fill="none" stroke="${O}" stroke-width="1.4" opacity=".55"/></svg>`,
+      wei: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+        <path d="M12,90 C38,88 48,86 58,78 C80,58 100,40 126,33 C152,27 166,29 182,38 C196,46 202,56 210,64" fill="none" stroke="${O}" stroke-width="2.4"/>
+        <path d="M12,97 C46,95 76,74 126,47 C162,36 190,46 212,60" fill="none" stroke="${G}" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <circle cx="58" cy="78" r="3.4" fill="${O}"/><circle cx="126" cy="33" r="3.4" fill="${O}"/></svg>`,
+      min: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+        <line x1="60" y1="50" x2="178" y2="50" stroke="${G}" stroke-width="1.3" stroke-dasharray="5 4"/>
+        <polyline points="12,38 36,88 62,34 88,76 112,44 132,66 150,52 164,60 176,54 206,16" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></svg>`,
+      gra: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
+        <polyline points="12,42 60,39 110,44 160,40 206,43" fill="none" stroke="${G}" stroke-width="2"/>
+        <polyline points="12,100 60,88 110,74 160,58 206,42" fill="none" stroke="${O}" stroke-width="2.4" stroke-dasharray="7 5"/>
+        <path d="M196,52 L206,42 L196,38" fill="none" stroke="${O}" stroke-width="2"/></svg>`,
+    };
+    const MASTERS = [
+      { k: "liv", init: "L", en: "LIVERMORE", n: "제시 리버모어", s: "테이프 리딩 · 피라미딩 · 1877–1940", q: "큰돈은 생각이 아니라, 버티고 앉아 있는 데서 나온다" },
+      { k: "dar", init: "D", en: "DARVAS", n: "니콜라스 다바스", s: "박스이론 · 트레일링 스탑 · 1920–1977", q: "비싸게 사서, 더 비싸게 판다" },
+      { k: "wei", init: "W", en: "WEINSTEIN", n: "스탠 와인스타인", s: "스테이지 분석 · 30주 이동평균", q: "가장 강한 종목은 눌림을 주지 않는다" },
+      { k: "min", init: "M", en: "MINERVINI", n: "마크 미너비니", s: "SEPA · VCP · 전미 투자 챔피언", q: "틀리는 것은 불가피하다. 틀린 채로 머무는 것은 선택이다" },
+      { k: "gra", init: "G", en: "GRANVILLE", n: "조셉 그랜빌", s: "OBV · 거래량 선행 분석 · 1923–2013", q: "주가가 약한 이유를 알게 됐을 때, 천장은 이미 지났다" },
+    ];
+    el.innerHTML = MASTERS.map((m, i) => `<div class="mcard${i === 0 ? " on" : ""}" data-i="${i}">
+      <span class="minit">${m.init}</span>
+      <div class="mart">${ART[m.k]}</div>
+      <div class="mtxt"><div class="mq">“${m.q}”</div><div class="mn">${m.n}</div><div class="ms">${m.s}</div></div>
+      <span class="mvert">${m.en}</span></div>`).join("");
+    let mi = 0, mTimer = null;
+    const mSet = (i) => { mi = i; el.querySelectorAll(".mcard").forEach((c, j) => c.classList.toggle("on", j === i)); };
+    const noAuto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mStart = () => { if (!noAuto && !mTimer) mTimer = setInterval(() => mSet((mi + 1) % MASTERS.length), 3800); };
+    const mStop = () => { if (mTimer) { clearInterval(mTimer); mTimer = null; } };
+    mStart();
+    el.addEventListener("mouseenter", mStop);
+    el.addEventListener("mouseleave", mStart);
+    el.addEventListener("mouseover", (e) => { const c = e.target.closest(".mcard"); if (c) mSet(+c.dataset.i); });
+    el.addEventListener("click", (e) => { const c = e.target.closest(".mcard"); if (c) mSet(+c.dataset.i); });
+  })();
+
   /* ── PORTFOLIO ── */
   const TRACK_TAG = {
     kr: "본대. 시장의 주도 흐름에 올라탄다", us: "본대. 시장의 주도 흐름에 올라탄다",

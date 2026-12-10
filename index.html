@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <header>
@@ -54,16 +54,19 @@
   <section class="page on" id="p-home">
     <div class="hero">
       <canvas class="hero-canvas" data-bg="ticks"></canvas>
-      <div class="hero-in">
-        <h1>시장이 소음에 흔들리는 동안,<br><em>돈은 조용히 먼저 움직인다.</em><br>우리는 그 흐름을 데이터로 추적한다</h1>
-        <div class="herotag">Signal &gt; noise.</div>
-        <div class="herosub">높게 사고 낮게 파는 반복은 소음을 따라간 대가다.<br>
-        기술적 지표·수급·펀더멘털·센티멘트, 모든 전략은 공개 페이퍼트레이딩으로 검증한다.</div>
-        <div id="hline"></div>
-        <div class="hcta">
-          <a class="pri" href="#flow">오늘의 자금 흐름 →</a>
-          <a class="sec" href="#deals">딜 스크리너</a>
+      <div class="hero-in hero-grid">
+        <div class="hero-copy">
+          <h1>가격은 결과다,<br><em>거래량이 원인이다</em></h1>
+          <div class="heroattr">— 조셉 그랜빌, 『New Key to Stock Market Profits』</div>
+          <div class="herosub">소음이 뉴스가 될 때쯤, 돈은 이미 다녀갔다.<br>
+          기술적 지표·수급·펀더멘털·센티멘트, 모든 전략은 공개 페이퍼트레이딩으로 검증한다.</div>
+          <div id="hline"></div>
+          <div class="hcta">
+            <a class="pri" href="#flow">오늘의 자금 흐름 →</a>
+            <a class="sec" href="#deals">딜 스크리너</a>
+          </div>
         </div>
+        <div class="mstrip" id="mstrip" aria-label="추세추종 대가들"></div>
       </div>
     </div>
     <div class="statbar" id="herostats"></div>
@@ -264,7 +267,7 @@
 </main>
 
 <script src="data.js"></script>
-<script src="app.js?v=36"></script>
+<script src="app.js?v=37"></script>
 <script src="hero-bg.js"></script>
 </body>
 </html>
