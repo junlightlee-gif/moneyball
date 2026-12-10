@@ -1,101 +1,101 @@
 ﻿date,ticker,name,mentions,upvotes
-2026-12-10,NVDA,NVIDIA,1155,10983
+2026-12-10,NVDA,NVIDIA,1155,10981
 2026-12-10,SPY,SPDR S&P 500 ETF Trust,271,541
 2026-12-10,AVGO,Broadcom,219,465
 2026-12-10,MU,Micron Technology,218,422
 2026-12-10,QQQ,Invesco QQQ ETF,124,301
 2026-12-10,DTE,DTE Energy,70,190
 2026-12-10,ET,Energy Transfer Partners,68,177
-2026-12-10,MSFT,Microsoft,59,109
 2026-12-10,GOOGL,Alphabet (Google),59,133
-2026-12-10,AMD,AMD,57,82
+2026-12-10,MSFT,Microsoft,59,109
 2026-12-10,ADBE,Adobe,57,86
-2026-12-10,GOOG,Alphabet (Google),45,80
+2026-12-10,AMD,AMD,57,82
 2026-12-10,TSLA,Tesla,45,72
-2026-12-10,GME,GameStop,41,1670
+2026-12-10,GOOG,Alphabet (Google),45,80
 2026-12-10,SNDK,Sandisk,41,92
+2026-12-10,GME,GameStop,41,1670
 2026-12-10,LULU,lululemon athletica,40,70
 2026-12-10,VOO,Vanguard S&P 500 ETF,39,4754
 2026-12-10,AM,Antero Midstream,38,74
-2026-12-10,IT,Gartner,35,102
 2026-12-10,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,35,218
+2026-12-10,IT,Gartner,35,102
 2026-12-10,YOU,CLEAR Secure,34,114
 2026-12-10,MSTR,MicroStrategy,26,72
 2026-12-10,AMZN,Amazon,24,39
-2026-12-10,ALL,Allstate,21,50
 2026-12-10,IQ,iQIYI,21,91
+2026-12-10,ALL,Allstate,21,50
 2026-12-10,META,Meta Platforms (Facebook),20,29
-2026-12-10,AAPL,Apple,19,27
-2026-12-10,SPCX,SpaceX,19,27
 2026-12-10,TLT,BlackRock Institutional Trust Company N.A. - BTC iShares 20+ Year Trea,19,26
+2026-12-10,SPCX,SpaceX,19,27
+2026-12-10,AAPL,Apple,19,27
 2026-12-10,SO,Southern Company,18,57
-2026-12-10,ORCL,Oracle,17,34
-2026-12-10,ON,ON Semiconductor,17,45
 2026-12-10,NET,Cloudflare,17,25
+2026-12-10,ON,ON Semiconductor,17,45
+2026-12-10,ORCL,Oracle,17,34
 2026-12-10,FOR,Forestar Group,15,31
-2026-12-10,CHWY,Chewy,14,71
 2026-12-10,CD,Chindata,14,30
-2026-12-10,NOW,ServiceNow,13,17
-2026-12-10,TQQQ,ProShares Trust - ProShares UltraPro QQQ,13,16
-2026-12-10,PWC,Invesco Capital Management LLC - Invesco Dynamic Market ETF,13,26
+2026-12-10,CHWY,Chewy,14,71
 2026-12-10,NBIS,Nebius Group,13,30
-2026-12-10,ES,Eversource Energy,12,14
+2026-12-10,PWC,Invesco Capital Management LLC - Invesco Dynamic Market ETF,13,26
+2026-12-10,TQQQ,ProShares Trust - ProShares UltraPro QQQ,13,16
+2026-12-10,NOW,ServiceNow,13,17
 2026-12-10,ASTS,AST SpaceMobile,12,128
-2026-12-10,NYT,New York Times,11,77
-2026-12-10,BYND,Beyond Meat,11,14
-2026-12-10,SCHD,Schwab Strategic Trust - CSIM Schwab US Dividend Equity ETF,11,18
+2026-12-10,ES,Eversource Energy,12,14
 2026-12-10,PUMP,ProPetro,11,17
-2026-12-10,SMCI,Supermicro,10,17
-2026-12-10,CC,Chemours,10,69
-2026-12-10,MAGA,ETF Series Solutions Trust - Point Bridge GOP Stock Tracker ETF,10,33
-2026-12-10,UP,Wheels Up,10,36
-2026-12-10,RDDT,Reddit,10,28
-2026-12-10,DJT,Trump Media & Technology Group,10,429
+2026-12-10,SCHD,Schwab Strategic Trust - CSIM Schwab US Dividend Equity ETF,11,17
+2026-12-10,BYND,Beyond Meat,11,14
+2026-12-10,NYT,New York Times,11,76
 2026-12-10,CRWV,CoreWeave,10,18
-2026-12-10,INTC,Intel,9,25
-2026-12-10,WH,Wyndham Hotels & Resorts,9,21
-2026-12-10,PLTR,Palantir,9,20
-2026-12-10,SMH,VanEck Vectors ETF Trust - VanEck Vectors Semiconductor ETF,9,18
-2026-12-10,GLD,SSgA SPDR Gold Shares,9,19
-2026-12-10,VTI,Vanguard Total Stock Market ETF,9,14
-2026-12-10,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,9,61
-2026-12-10,KW,Kennedy Wilson,9,10
+2026-12-10,DJT,Trump Media & Technology Group,10,429
+2026-12-10,RDDT,Reddit,10,29
+2026-12-10,UP,Wheels Up,10,36
+2026-12-10,MAGA,ETF Series Solutions Trust - Point Bridge GOP Stock Tracker ETF,10,37
+2026-12-10,CC,Chemours,10,69
+2026-12-10,SMCI,Supermicro,10,17
 2026-12-10,ARM,Arm Holdings,9,17
+2026-12-10,KW,Kennedy Wilson,9,10
+2026-12-10,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,9,61
+2026-12-10,VTI,Vanguard Total Stock Market ETF,9,14
+2026-12-10,GLD,SSgA SPDR Gold Shares,9,19
+2026-12-10,SMH,VanEck Vectors ETF Trust - VanEck Vectors Semiconductor ETF,9,18
+2026-12-10,PLTR,Palantir,9,20
+2026-12-10,WH,Wyndham Hotels & Resorts,9,21
+2026-12-10,INTC,Intel,9,26
 2026-12-10,ICE,Intercontinental Exchange,8,335
-2026-12-10,GO,Grocery Outlet,7,14
-2026-12-10,OR,Osisko Gold Royalties,7,24
-2026-12-10,JUST,Goldman Sachs ETF Trust - Goldman Sachs Just Us Large Cap Equity ETF,7,25
-2026-12-10,RKLB,Rocket Lab USA,7,25
 2026-12-10,RIVN,Rivian,7,10
-2026-12-10,HAS,Hasbro,6,92
-2026-12-10,PLAB,Photronics,6,7
-2026-12-10,AVAV,AeroVironment,6,6
-2026-12-10,IBKR,Interactive Brokers,6,11
-2026-12-10,CRWD,CrowdStrike,6,9
-2026-12-10,SOXX,BlackRock Institutional Trust Company N.A. - BTC iShares PHLX Semicond,6,8
-2026-12-10,IWM,BlackRock Institutional Trust Company N.A. - BTC iShares Russell 2000,6,11
-2026-12-10,HOOD,Robinhood,6,11
-2026-12-10,OUT,Outfront Media,6,27
-2026-12-10,ANY,Sphere 3D,6,14
+2026-12-10,RKLB,Rocket Lab USA,7,25
+2026-12-10,JUST,Goldman Sachs ETF Trust - Goldman Sachs Just Us Large Cap Equity ETF,7,25
+2026-12-10,OR,Osisko Gold Royalties,7,24
+2026-12-10,GO,Grocery Outlet,7,14
 2026-12-10,EU,enCore Energy,6,9
-2026-12-10,TSM,TSMC,5,11
-2026-12-10,REAL,The RealReal,5,10
-2026-12-10,HE,Hawaiian Electric Industries,5,50
-2026-12-10,AGI,Alamos Gold,5,10
-2026-12-10,CORP,Pimco Exchange Traded Fund - PIMCO Investment Grade Corporate Bond Ind,5,10
-2026-12-10,SOXS,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bear 3X Share,5,5
-2026-12-10,DC,Dakota Gold,5,5
-2026-12-10,DAY,Dayforce,5,10
-2026-12-10,WAY,Waystar,5,18
+2026-12-10,ANY,Sphere 3D,6,14
+2026-12-10,OUT,Outfront Media,6,27
+2026-12-10,HOOD,Robinhood,6,11
+2026-12-10,IWM,BlackRock Institutional Trust Company N.A. - BTC iShares Russell 2000,6,11
+2026-12-10,SOXX,BlackRock Institutional Trust Company N.A. - BTC iShares PHLX Semicond,6,8
+2026-12-10,CRWD,CrowdStrike,6,9
+2026-12-10,IBKR,Interactive Brokers,6,11
+2026-12-10,AVAV,AeroVironment,6,6
+2026-12-10,PLAB,Photronics,6,7
+2026-12-10,HAS,Hasbro,6,92
 2026-12-10,GROW,U.S. Global Investors,5,6
-2026-12-10,COST,Costco,4,5
-2026-12-10,IBM,IBM,4,16
-2026-12-10,CME,CME Group,4,11
-2026-12-10,PS,Pluralsight,4,25
-2026-12-10,BE,Bloom Energy,4,3
-2026-12-10,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",4,15
-2026-12-10,PST,Invesco Capital Management LLC - PowerShares UltraShort Lehman 7-10 +,4,8
-2026-12-10,VGT,"Vanguard Group, Inc. - Vanguard Information Technology ETF",4,9
-2026-12-10,GEO,Geo Group,4,7
-2026-12-10,CIA,Citizens Inc,4,9
+2026-12-10,WAY,Waystar,5,18
+2026-12-10,DAY,Dayforce,5,10
+2026-12-10,DC,Dakota Gold,5,5
+2026-12-10,SOXS,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bear 3X Share,5,5
+2026-12-10,CORP,Pimco Exchange Traded Fund - PIMCO Investment Grade Corporate Bond Ind,5,10
+2026-12-10,AGI,Alamos Gold,5,10
+2026-12-10,HE,Hawaiian Electric Industries,5,50
+2026-12-10,REAL,The RealReal,5,10
+2026-12-10,TSM,TSMC,5,11
+2026-12-10,LAES,SEALSQ,4,8
+2026-12-10,MOBX,Mobix Labs,4,8
+2026-12-10,LOT,Lotus Technology,4,14
+2026-12-10,AUID,authID,4,21
 2026-12-10,PR,Permian Resources,4,4
+2026-12-10,CIA,Citizens Inc,4,9
+2026-12-10,GEO,Geo Group,4,7
+2026-12-10,VGT,"Vanguard Group, Inc. - Vanguard Information Technology ETF",4,9
+2026-12-10,PST,Invesco Capital Management LLC - PowerShares UltraShort Lehman 7-10 +,4,8
+2026-12-10,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",4,15
+2026-12-10,BE,Bloom Energy,4,3
