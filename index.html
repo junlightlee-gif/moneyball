@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <header>
@@ -41,11 +41,13 @@
       <a href="#deals" data-p="deals">DEALS</a>
     </nav>
     <div class="hutil">
-      <div class="lamps" id="lamps"></div>
       <button id="themeBtn" aria-label="테마 전환">◐</button>
     </div>
   </div>
-  <div class="tape" id="tape"></div>
+  <div class="subbar">
+    <div class="lamps" id="lamps"></div>
+    <div class="tape" id="tape"></div>
+  </div>
 </header>
 
 <main class="wrap">
@@ -63,22 +65,66 @@
       </div>
     </div>
     <div class="statbar" id="herostats"></div>
-    <h2>Consensus Check</h2>
-    <div class="sub">합의(언급량)가 수익을 설명하는가? 스크린 통과 종목의 첫 등재 후 평균 수익률을 언급군 vs 무언급군으로 매일 검증.</div>
-    <div class="grid2" id="noise"></div>
-    <div id="nz-div"></div>
-    <h2>Paper Tracks</h2>
-    <div class="sub" id="home-sub"></div>
-    <div class="panel tlist" id="tracks"></div>
-    <h2>Risk Baseline</h2>
-    <div class="sub">롤링 21영업일 수익률 기준 사전등록 개입선. 발동 시 과정 점검만, 파라미터 변경 금지.</div>
-    <div id="regbox"></div>
-    <div class="panel scrollx"><table class="g" id="basetab"></table></div>
-    <h2>Top Flows</h2>
-    <div class="sub" id="hl-sub"></div>
-    <div id="highlights"></div>
-    <h2>Recent Fills</h2>
-    <div class="panel" id="recent"></div>
+
+    <div class="svccap"><span class="mono">01</span>시장을 읽는다</div>
+    <div class="svcgrid g2">
+      <a class="svcard" href="#flow">
+        <div class="svcviz vz-flow"><i></i><i></i><i class="a"></i><i></i><i></i></div>
+        <span class="svctag">FLOWS</span>
+        <h3>돈이 몰리는 곳을 먼저 본다</h3>
+        <p>전 종목 거래대금을 테마·섹터로 묶어 당일 쏠림 배율과 1개월 지속 수급, 그리고 각 테마의 대장주를 매일 집계합니다.</p>
+        <div class="svclive" id="live-flow"></div>
+        <span class="svcgo">자금 흐름 보기 →</span>
+      </a>
+      <a class="svcard" href="#news">
+        <div class="svcviz vz-news"><i></i><i></i><i></i></div>
+        <span class="svctag">NEWS</span>
+        <h3>소음을 걷어낸 헤드라인</h3>
+        <p>지수를 움직인 핵심 기사만 키워드 스코어로 선별하고, 테마 급등의 이유를 주도주의 당일 기사로 연결합니다.</p>
+        <div class="svclive" id="live-news"></div>
+        <span class="svcgo">오늘의 무버 보기 →</span>
+      </a>
+    </div>
+
+    <div class="svccap"><span class="mono">02</span>전략을 검증한다</div>
+    <div class="svcgrid g3">
+      <a class="svcard" href="#paper">
+        <div class="svcviz vz-paper"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><polyline class="vzline" points="6,72 24,66 42,70 60,54 78,58 96,44 114,50 132,36 150,40 168,26 194,30"/></svg></div>
+        <span class="svctag">PORTFOLIO</span>
+        <h3>전략은 공개로 증명한다</h3>
+        <p>11개 전략 트랙의 페이퍼트레이딩. 체결·손익·사전등록 개입선까지 전부 공개합니다.</p>
+        <div class="svclive" id="live-paper"></div>
+        <span class="svcgo">트랙 성과 보기 →</span>
+      </a>
+      <a class="svcard" href="#pulse">
+        <div class="svcviz vz-pulse"><s style="left:24%;top:30%"></s><s style="left:70%;top:62%"></s><s style="left:38%;top:72%"></s><s style="left:78%;top:26%"></s><b></b></div>
+        <span class="svctag">SIGNALS</span>
+        <h3>합의가 틀리는 지점</h3>
+        <p>스크린 통과 종목의 소셜 언급을 집계해 합의(언급량)와 실제 수익의 괴리를 추적합니다.</p>
+        <div class="svclive" id="live-pulse"></div>
+        <span class="svcgo">시그널 보기 →</span>
+      </a>
+      <a class="svcard" href="#sketch">
+        <div class="svcviz vz-sketch"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="vzpath" d="M10,62 C40,18 62,74 92,48 S150,14 190,34"/></svg></div>
+        <span class="svctag">SKETCH</span>
+        <h3>그리면 찾아준다</h3>
+        <p>원하는 차트 모양을 손으로 그리면, 지금 그 모양을 만들고 있는 종목을 전 종목에서 스캔합니다.</p>
+        <div class="svclive" id="live-sketch"></div>
+        <span class="svcgo">패턴 그리러 가기 →</span>
+      </a>
+    </div>
+
+    <div class="svccap"><span class="mono">03</span>딜을 찾는다</div>
+    <a class="svcard wide" href="#deals">
+      <div>
+        <span class="svctag">DEALS</span>
+        <h3>상장 전 딜의 뒷단까지</h3>
+        <p>DART 공시를 정규화해 예비심사·주관계약·펀드만기 Exit 신호를 한 화면에서 검색합니다. 전체 검색은 무료 가입으로 열립니다.</p>
+        <div class="svclive" id="live-deals"></div>
+        <span class="svcgo">딜 스크리너 열기 →</span>
+      </div>
+      <div class="svcviz vz-deals"><u></u><u></u><u></u><em style="left:35%"></em><em style="left:62%"></em><em style="left:88%"></em></div>
+    </a>
   </section>
 
   <section class="page" id="p-flow">
@@ -128,6 +174,10 @@
     <h2>Trade Log</h2>
     <div class="sub">매크로 = 보유기간의 지수 레짐(KR KOSPI · US S&amp;P500, 200일선 기준). 진입→청산 사이에 레짐이 바뀐 거래는 화살표로 표시.</div>
     <div class="panel scrollx" id="journal"></div>
+    <h2>Risk Baseline</h2>
+    <div class="sub">롤링 21영업일 수익률 기준 사전등록 개입선. 발동 시 과정 점검만, 파라미터 변경 금지.</div>
+    <div id="regbox"></div>
+    <div class="panel scrollx"><table class="g" id="basetab"></table></div>
   </section>
 
   <section class="page" id="p-pulse">
@@ -138,6 +188,10 @@
       <button data-m="kr">KR</button>
     </div>
     <div id="pulsebody"></div>
+    <h2>Consensus Check</h2>
+    <div class="sub">합의(언급량)가 수익을 설명하는가? 스크린 통과 종목의 첫 등재 후 평균 수익률을 언급군 vs 무언급군으로 매일 검증.</div>
+    <div class="grid2" id="noise"></div>
+    <div id="nz-div"></div>
   </section>
 
   <section class="page" id="p-sketch">
@@ -208,7 +262,7 @@
 </main>
 
 <script src="data.js"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 <script src="hero-bg.js"></script>
 </body>
 </html>

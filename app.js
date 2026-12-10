@@ -222,7 +222,8 @@
       ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">오늘 스크린 통과 종목 중 최다 언급 vs 최고 수익. 둘이 다르면 소음과 신호가 갈라진 날.</div></div>` : "";
   }
 
-  /* ── TODAY: 트랙 한 줄 요약 ── */
+  /* ── TODAY: 트랙 한 줄 요약 (홈 개편 후 섹션 없으면 생략) ── */
+  if ($("tracks")) {
   $("home-sub").textContent = P.length ? `페이퍼 ${P.length}트랙 · KR ${krDay} / US ${usDay} 종가 기준 · 행 클릭 시 상세` : "데이터 준비 중";
   $("tracks").innerHTML = P.map((t) => {
     const [stTxt, stCls] = STATUS[t.status];
@@ -241,6 +242,7 @@
     const c = e.target.closest(".trow");
     if (c) { selTrack = c.dataset.t; location.hash = "#paper"; }
   });
+  }
 
   /* ── TODAY: 기준선 표 ── */
   $("basetab").innerHTML = `<tr><th>트랙</th><th>Roll 21D</th><th>재검토</th><th>중단검토</th><th>상태</th></tr>` +
@@ -401,22 +403,39 @@
   }));
   bindExpand($("flowin"));
   bindExpand($("flowcum"));
-  bindExpand($("highlights"));
+  if ($("highlights")) bindExpand($("highlights"));
 
-  /* ── TODAY: 하이라이트 + 최근 체결 ── */
-  if (F) {
+  /* ── TODAY: 구 하이라이트·최근 체결 (홈 개편 후 섹션 없으면 생략) ── */
+  if (F && $("highlights")) {
     $("hl-sub").textContent = `KR ${F.kr.day} 쏠림 상위 · 전체는 FLOWS 탭`;
     $("highlights").innerHTML = F.kr.in.slice(0, 3).map((r, i) => flowRow(r, i, "kr")).join("");
   }
-  const allJr = P.flatMap((t) => t.journal.map((j) => ({ ...j, label: t.label, mkt: t.mkt })))
-    .sort((a, b) => (a.xd < b.xd ? 1 : -1)).slice(0, 6);
-  $("recent").innerHTML = allJr.length ? allJr.map((j) =>
-    `<div class="jrow"><span class="chip ${j.mkt}">${esc(j.label)}</span>
-      <span class="nm">${esc(j.n)}</span>
-      <span class="mono ${pctCls(j.ret)}" style="font-weight:600">${pct(j.ret)}</span>
-      <span class="why ${esc(j.why)}">${esc(j.why)}</span>
-      <span class="mini mono">${mdDate(j.xd)}</span></div>`).join("")
-    : "<span class='mini'>최근 체결 없음</span>";
+  if ($("recent")) {
+    const allJr = P.flatMap((t) => t.journal.map((j) => ({ ...j, label: t.label, mkt: t.mkt })))
+      .sort((a, b) => (a.xd < b.xd ? 1 : -1)).slice(0, 6);
+    $("recent").innerHTML = allJr.length ? allJr.map((j) =>
+      `<div class="jrow"><span class="chip ${j.mkt}">${esc(j.label)}</span>
+        <span class="nm">${esc(j.n)}</span>
+        <span class="mono ${pctCls(j.ret)}" style="font-weight:600">${pct(j.ret)}</span>
+        <span class="why ${esc(j.why)}">${esc(j.why)}</span>
+        <span class="mini mono">${mdDate(j.xd)}</span></div>`).join("")
+      : "<span class='mini'>최근 체결 없음</span>";
+  }
+
+  /* ── TODAY: 서비스 카드 라이브 한 줄 ── */
+  const live = (id, html) => { const el = $(id); if (el && html) el.innerHTML = html; };
+  try {
+    const F0 = F && F.kr && F.kr.in && F.kr.in[0];
+    if (F0) live("live-flow", `오늘 쏠림 1위 <b>${esc(F0.name)}</b>${F0.heat != null ? ` · 평소의 <b>${F0.heat.toFixed(1)}×</b>` : ""}`);
+    const N0 = D.news && D.news.movers && D.news.movers[0];
+    if (N0) live("live-news", `오늘 픽 <b>${esc(N0.t)}</b>`);
+    const bt = P.slice().sort((a, b) => b.cum - a.cum)[0];
+    if (bt) live("live-paper", `최고 트랙 <b>${esc(bt.label)}</b> 누적 <b class="${pctCls(bt.cum)}">${pct(bt.cum)}</b>`);
+    const T0 = (D.today || [])[0] || (D.kr && D.kr.today || [])[0];
+    if (T0) live("live-pulse", `오늘 최다 언급 <b>${esc(T0.n)}</b> · ${T0.streak}일째`);
+  } catch (e) {}
+  live("live-sketch", "일·주·월봉 × 전 종목 <b>7,900+</b> 스캔 · 결과는 인터랙티브 차트로");
+  live("live-deals", "기업 <b>35,520</b> · 예비심사 <b>2,753</b> · 주관계약 <b>10,585</b> 건 수록");
 
   /* ── PORTFOLIO ── */
   const TRACK_TAG = {

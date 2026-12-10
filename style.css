@@ -90,15 +90,16 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
   display: flex; align-items: center; justify-content: center; font-size: 14px;
   line-height: 1; padding: 0; }
 #themeBtn:hover { background: var(--tint2); color: var(--ink); }
-@media (max-width: 1000px) { .lamp .cnt { display: none; } }
-@media (max-width: 860px) { .lamps { display: none; } }
+@media (max-width: 640px) { .lamp .cnt { display: none; } }
 @media (max-width: 480px) { .logo img { height: 17px; } nav a { padding: 0 9px; font-size: 12px; } }
 
-/* 시세 테이프 */
-.tape { max-width: 1020px; margin: 0 auto; padding: 5px 16px; display: flex; gap: 18px;
-  overflow-x: auto; scrollbar-width: none; font-family: var(--mono); font-size: 10.5px;
-  white-space: nowrap; border-top: 1px solid var(--line2); }
-.tape:empty { display: none; }
+/* 램프 + 시세 테이프 줄 */
+.subbar { max-width: 1020px; margin: 0 auto; padding: 5px 16px; display: flex;
+  gap: 18px; align-items: center; border-top: 1px solid var(--line2); }
+.subbar .lamps { flex: none; }
+.tape { flex: 1; min-width: 0; display: flex; gap: 18px; overflow-x: auto;
+  scrollbar-width: none; font-family: var(--mono); font-size: 10.5px;
+  white-space: nowrap; }
 .tape::-webkit-scrollbar { display: none; }
 .tape span { color: var(--mut); }
 .tape b { color: var(--ink); font-weight: 500; }
@@ -157,6 +158,119 @@ h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--in
 .callout { font-size: 12.5px; border-left: 3px solid var(--acc);
   background: var(--acc-soft); color: var(--acc-ink); padding: 10px 12px; margin: 8px 0;
   border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+
+/* ── 홈 서비스 쇼케이스 ───────────────── */
+.svccap { display: flex; align-items: center; gap: 10px; margin: 42px 0 14px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: .12em; color: var(--ink2); }
+.svccap .mono { color: var(--acc); font-size: 11px; }
+.svccap::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.svcgrid { display: grid; gap: 12px; }
+.svcgrid.g2 { grid-template-columns: 1fr 1fr; }
+.svcgrid.g3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .svcgrid.g2, .svcgrid.g3 { grid-template-columns: 1fr; } }
+.svcard { display: block; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 16px; text-decoration: none; color: inherit;
+  box-shadow: var(--shadow);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.svcard:hover { transform: translateY(-3px); border-color: var(--acc-line);
+  box-shadow: var(--shadow-lg); }
+.svcard h3 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em;
+  margin: 9px 0 6px; }
+.svcard p { font-size: 12.5px; color: var(--ink2); line-height: 1.65; margin: 0 0 12px; }
+.svctag { display: inline-block; font-family: var(--mono); font-size: 10px;
+  font-weight: 700; letter-spacing: .1em; color: var(--acc-ink);
+  background: var(--acc-soft); border-radius: 999px; padding: .28em .85em;
+  margin-top: 13px; }
+.svclive { font-size: 11.5px; color: var(--ink2); border-top: 1px solid var(--line2);
+  padding-top: 9px; }
+.svclive b { color: var(--ink); font-weight: 700; }
+.svclive:empty { display: none; }
+.svcgo { display: inline-block; font-size: 12px; font-weight: 700;
+  color: var(--acc-ink); margin-top: 9px; }
+.svcard:hover .svcgo { text-decoration: underline; }
+.svcard.wide { display: grid; grid-template-columns: 1fr 300px; gap: 22px;
+  align-items: center; }
+.svcard.wide .svctag { margin-top: 0; }
+@media (max-width: 760px) { .svcard.wide { grid-template-columns: 1fr; } }
+
+/* 카드 그래픽 공통 */
+.svcviz { position: relative; height: 112px; border-radius: var(--r-sm);
+  background: var(--tint); background-image: var(--dotgrid);
+  background-size: 18px 18px; border: 1px solid var(--line2); overflow: hidden; }
+/* FLOWS: 수급 막대 */
+.vz-flow { display: flex; align-items: flex-end; gap: 9px; padding: 16px 20px 0; }
+.vz-flow i { flex: 1; background: var(--line-strong); border-radius: 4px 4px 0 0;
+  height: 30%; animation: vzbar 2.8s ease-in-out infinite; }
+.vz-flow i:nth-child(1) { --h: 52%; }
+.vz-flow i:nth-child(2) { --h: 68%; animation-delay: .25s; }
+.vz-flow i:nth-child(3) { --h: 88%; animation-delay: .5s; }
+.vz-flow i:nth-child(4) { --h: 58%; animation-delay: .75s; }
+.vz-flow i:nth-child(5) { --h: 42%; animation-delay: 1s; }
+.vz-flow i.a { background: var(--acc); }
+@keyframes vzbar { 0%, 100% { height: 26%; } 50% { height: var(--h, 70%); } }
+/* NEWS: 헤드라인 스켈레톤 + 하이라이트 스윕 */
+.vz-news { display: flex; flex-direction: column; gap: 11px; justify-content: center;
+  padding: 0 20px; }
+.vz-news i { height: 8px; border-radius: 4px; background: var(--line); }
+.vz-news i:nth-child(1) { width: 78%; height: 11px; background: var(--acc); opacity: .9; }
+.vz-news i:nth-child(2) { width: 94%; }
+.vz-news i:nth-child(3) { width: 58%; }
+.vz-news::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 90, 31, .12) 50%, transparent 68%);
+  transform: translateX(-100%); animation: vzsweep 3.4s ease infinite; }
+@keyframes vzsweep { to { transform: translateX(100%); } }
+/* PORTFOLIO: 에쿼티 곡선 드로잉 */
+.vz-paper svg, .vz-sketch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vzline { fill: none; stroke: var(--up); stroke-width: 2.2; stroke-linejoin: round;
+  stroke-linecap: round; stroke-dasharray: 430; stroke-dashoffset: 430;
+  animation: vzdraw 4s ease-in-out infinite; }
+.vzpath { fill: none; stroke: var(--acc); stroke-width: 2.4; stroke-linejoin: round;
+  stroke-linecap: round; stroke-dasharray: 330; stroke-dashoffset: 330;
+  animation: vzdraw 3.6s ease-in-out infinite; }
+@keyframes vzdraw {
+  0% { stroke-dashoffset: 430; opacity: 1; }
+  55% { stroke-dashoffset: 0; opacity: 1; }
+  88% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.vzpath { animation-name: vzdraw2; }
+@keyframes vzdraw2 {
+  0% { stroke-dashoffset: 330; opacity: 1; }
+  55% { stroke-dashoffset: 0; opacity: 1; }
+  88% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+/* SIGNALS: 레이더 핑 */
+.vz-pulse b { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px;
+  margin: -5px 0 0 -5px; border-radius: 50%; background: var(--acc); }
+.vz-pulse b::before, .vz-pulse b::after { content: ""; position: absolute; inset: -3px;
+  border-radius: 50%; border: 1.5px solid var(--acc);
+  animation: vzping 2.6s ease-out infinite; }
+.vz-pulse b::after { animation-delay: 1.3s; }
+.vz-pulse s { position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--line-strong); text-decoration: none; }
+@keyframes vzping { 0% { transform: scale(1); opacity: .75; }
+  100% { transform: scale(7.5); opacity: 0; } }
+/* DEALS: 파이프라인 */
+.vz-deals::before { content: ""; position: absolute; left: 7%; right: 7%; top: 50%;
+  height: 1px; background: var(--line-strong); }
+.vz-deals u { position: absolute; top: 50%; left: 5%; width: 8px; height: 8px;
+  margin-top: -4px; border-radius: 50%; background: var(--acc);
+  animation: vzrun 4.2s linear infinite; }
+.vz-deals u:nth-child(2) { animation-delay: 1.4s; opacity: .7; }
+.vz-deals u:nth-child(3) { animation-delay: 2.8s; opacity: .45; }
+.vz-deals em { position: absolute; top: 50%; width: 5px; height: 5px;
+  margin-top: -2.5px; border-radius: 50%; background: var(--card);
+  border: 1.5px solid var(--line-strong); }
+@keyframes vzrun { 0% { left: 5%; opacity: 0; } 8% { opacity: 1; }
+  92% { opacity: 1; } 100% { left: 93%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .vz-flow i, .vz-news::after, .vzline, .vzpath, .vz-pulse b::before,
+  .vz-pulse b::after, .vz-deals u { animation: none; }
+  .vzline, .vzpath { stroke-dashoffset: 0; }
+  .vz-flow i { height: var(--h, 50%); }
+  .svcard, .svcard:hover { transition: none; transform: none; }
+}
 
 /* ── TODAY ────────────────────────────── */
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
