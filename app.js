@@ -276,7 +276,12 @@
   const drvMap = {};
   (F && F.drivers || []).forEach((d) => { drvMap[d.theme] = d.drivers; });
 
-  function memberTable(mem, mkt) {
+  function stkSpan(mkt, tk, name, ctx, chg) {
+    return `<span class="stk" data-mkt="${mkt}" data-tk="${esc(tk)}" data-n="${esc(name)}"
+      data-ctx="${esc(ctx || "")}"${chg != null ? ` data-chg="${chg}"` : ""}>${esc(name)}</span>`;
+  }
+
+  function memberTable(mem, mkt, theme) {
     if (!mem || !mem.length) return "";
     const fin = mkt === "kr";
     const head = fin
@@ -288,7 +293,10 @@
         ? `<td>${fmtVal("kr", m.value)}</td><td>${m.share}%</td>
            <td>${esc(f.cap || "—")}</td><td>${esc(f.per || "—")}</td><td>${esc(f.pbr || "—")}</td>`
         : ``;
-      return `<tr><td class="nm">${m.lead ? "👑 " : ""}${esc(m.n)} <span class="mini mono">${esc(m.t)}</span></td>
+      const ctx = (theme ? theme + (fin ? " 테마" : " 섹터") + " 구성종목" : "")
+        + (fin && m.share != null ? ` · 테마 내 비중 ${m.share}%` : "")
+        + (m.lead ? " · 당일 대장주 👑" : "");
+      return `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan(mkt, m.t, m.n, ctx, m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
         <td>${fmtPx(mkt, m.px)}</td>
         <td class="${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</td>${cells}
         <td class="mspark ${pctCls(m.chg / 100)}">${spark(m.spark, 64, 22, { fill: false })}</td></tr>`;
@@ -304,7 +312,7 @@
     if (drv && drv.length) {
       drvHtml = `<div class="fdrv">` + drv.map((v) => {
         const hd = v.head_date ? ` (${v.head_date.slice(4, 6)}/${v.head_date.slice(6, 8)})` : "";
-        return `<span class="mini">주도주</span> <span class="dname">${esc(v.name)}</span>
+        return `<span class="mini">주도주</span> <span class="dname">${stkSpan("kr", v.t, v.name, `${r.name} 테마 주도주${v.share != null ? ` · 테마 내 ${v.share}%` : ""}`, v.chg)}</span>
           <span class="mono ${pctCls(v.chg / 100)}">${pct(v.chg / 100)}</span>
           <span class="mini">테마 내 ${v.share}%</span>
           ${v.head ? `<span class="dhead">“${esc(v.head)}”${hd}</span>` : ""}`;
@@ -321,7 +329,7 @@
         <span class="fstats"><span>VAL <b>${fmtVal(mkt, r.value)}</b></span>
           <span>SHR ${r.share}%</span><span class="pos">▲${r.rise}</span><span class="neg">▼${r.fall}</span></span>
       </div>
-      <div class="fdet">${drvHtml}${memberTable(r.mem, mkt)}
+      <div class="fdet">${drvHtml}${memberTable(r.mem, mkt, r.name)}
         ${!r.mem || !r.mem.length ? "<span class='mini'>구성종목 상세 없음</span>" : ""}</div>
     </div>`;
   }
@@ -337,16 +345,18 @@
   }
 
   /* 1M 누적 쏠림 — 지속 수급 테마 + 대장주 */
-  function cumMemberTable(mem, mkt) {
+  function cumMemberTable(mem, mkt, theme) {
     if (!mem || !mem.length) return "<span class='mini'>구성종목 상세 없음</span>";
+    const cumCtx = (m) => (theme ? theme + " · 1M 지속 수급 구성종목" : "")
+      + (m.lead ? " · 1M 대장주 👑" : "");
     if (mkt === "kr") {
       return `<div class="scrollx"><table class="g"><tr><th>종목</th><th>1M 등락</th><th>거래대금 비중</th><th>20D</th></tr>` + mem.map((m) =>
-        `<tr><td class="nm">${m.lead ? "👑 " : ""}${esc(m.n)} <span class="mini mono">${esc(m.t)}</span></td>
+        `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan("kr", m.t, m.n, cumCtx(m), m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
           <td class="${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</td><td>${m.share}%</td>
           <td class="mspark ${pctCls(m.chg / 100)}">${spark(m.spark, 64, 22, { fill: false })}</td></tr>`).join("") + `</table></div>`;
     }
     return `<div class="scrollx"><table class="g"><tr><th>종목</th><th>랭킹 등장</th><th>1M 등락</th><th>20D</th></tr>` + mem.map((m) =>
-      `<tr><td class="nm">${m.lead ? "👑 " : ""}${esc(m.n)} <span class="mini mono">${esc(m.t)}</span></td>
+      `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan("us", m.t, m.n, cumCtx(m), m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
         <td>${m.days}일</td>
         <td class="${m.chg == null ? "" : pctCls(m.chg / 100)}">${m.chg == null ? "—" : pct(m.chg / 100)}</td>
         <td class="mspark ${m.chg == null ? "" : pctCls(m.chg / 100)}">${m.spark ? spark(m.spark, 64, 22, { fill: false }) : ""}</td></tr>`).join("") + `</table></div>`;
@@ -366,7 +376,7 @@
         <span class="fstats"><span>지속 <b>${r.persist}/${r.win}일</b></span>
           <span>일평균 <b>${fmtVal(mkt, r.val_avg)}</b></span></span>
       </div>
-      <div class="fdet">${cumMemberTable(r.mem, mkt)}</div>
+      <div class="fdet">${cumMemberTable(r.mem, mkt, r.name)}</div>
     </div>`;
   }
 
@@ -762,7 +772,7 @@
       const chg = r.chg == null ? "" : `<span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>`;
       const det = pulseDet(r, mkt);
       return `<div class="crow${det ? "" : " nodet"}"><div class="prow">${r.star ? '<span class="star">★</span>' : ""}
-        <span class="nm">${esc(r.n)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
+        <span class="nm">${stkSpan(mkt, r.t, r.n, `소셜 언급 ${r.s}점 · ${r.streak}일째 등재`, r.chg)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
         <span class="flat" style="width:52px">${spark(r.hist, 52, 20, { fill: false })}</span>
         ${chg}<span class="score" title="언급 점수">${r.s}</span>
         <span class="mini mono" style="width:38px;text-align:right">${r.streak}일째</span></div>
@@ -778,7 +788,7 @@
       lead.rows.slice(0, 15).map((r) => {
         const det = pulseDet(r, mkt);
         return `<div class="crow${det ? "" : " nodet"}"><div class="prow">
-          <span class="nm">${esc(r.n)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
+          <span class="nm">${stkSpan(mkt, r.t, r.n, `리더보드 · 언급 누적 ${r.cum}점 · ${r.days}일 등재`)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
           <span class="mini mono">${r.days}일</span><span class="score">${r.cum}</span>
           <span class="mono ${r.ret == null ? "flat" : pctCls(r.ret)}" style="width:62px;text-align:right">${r.ret == null ? "—" : (r.ret > 0 ? "+" : "") + r.ret + "%"}</span></div>
           ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
@@ -836,7 +846,7 @@
         <div class="fname"><span class="chip ${esc(x.mkt)}">${esc(x.mkt.toUpperCase())}</span>
           ${themes} ${heat}
           <span class="mono ${pctCls((x.chg || 0) / 100)}">${pct((x.chg || 0) / 100)}</span></div>
-        <div class="mini" style="margin-top:3px">주도주 <b style="color:var(--ink)">${esc(x.stock)}</b>
+        <div class="mini" style="margin-top:3px">주도주 <b style="color:var(--ink)">${x.t ? stkSpan(x.mkt || "kr", x.t, x.stock, `${(x.themes || []).join(" · ")} 주도주${x.share ? ` · 테마 내 ${x.share}%` : ""}`, x.schg) : esc(x.stock)}</b>
           <span class="mono ${pctCls((x.schg || 0) / 100)}">${pct((x.schg || 0) / 100)}</span>
           ${x.share ? `· 테마 내 ${x.share}%` : ""}${(x.themes || []).length >= 3 ? ` · <span style="color:var(--warn)">⚠ 테마 ${x.themes.length}곳 자석</span>` : ""}</div>
         ${body}</div>`;
@@ -1045,6 +1055,52 @@
       kcRender(box, init);
     }).catch(() => { box.innerHTML = "<div class='mini' style='padding:8px'>차트 로드 실패. 잠시 후 다시 열어보세요</div>"; });
   }
+
+  /* ── 종목 드릴다운 패널: .stk 클릭 → 인터랙티브 차트 + 맥락 + 외부 링크 ── */
+  (function stockPanel() {
+    const p = $("stkp");
+    if (!p) return;
+    const box = $("stkp-chart");
+    const closeP = () => {
+      p.hidden = true;
+      document.body.style.overflow = "";
+      if (box._kc) { try { box._kc.remove(); } catch (e) {} box._kc = null; }
+      kcLive.delete(box);
+      box.innerHTML = "";
+    };
+    const openP = (d) => {
+      $("stkp-nm").textContent = d.n || d.tk;
+      $("stkp-tk").textContent = d.tk;
+      const chgEl = $("stkp-chg");
+      if (d.chg != null && d.chg !== "") {
+        const c = parseFloat(d.chg);
+        chgEl.className = "mono " + pctCls(c / 100);
+        chgEl.textContent = pct(c / 100) + " 당일";
+      } else { chgEl.className = "mono"; chgEl.textContent = ""; }
+      $("stkp-ctx").textContent = d.ctx || "";
+      const links = d.mkt === "kr"
+        ? [["네이버 증권 ↗", `https://m.stock.naver.com/domestic/stock/${d.tk}/total`],
+           ["종목 뉴스 ↗", `https://m.stock.naver.com/domestic/stock/${d.tk}/news`],
+           ["TradingView ↗", "https://kr.tradingview.com/chart/?symbol=KRX%3A" + d.tk]]
+        : [["Yahoo Finance ↗", "https://finance.yahoo.com/quote/" + d.tk],
+           ["TradingView ↗", "https://www.tradingview.com/chart/?symbol=" + d.tk.replace(/-/g, ".")]];
+      $("stkp-links").innerHTML = links.map(([l, u]) =>
+        `<a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(" ");
+      p.hidden = false;
+      document.body.style.overflow = "hidden";
+      kcChart(box, d.mkt, d.tk, "D");
+    };
+    document.addEventListener("click", (e) => {
+      const s = e.target.closest(".stk");
+      if (!s) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openP(s.dataset);
+    }, true);
+    $("stkp-x").addEventListener("click", closeP);
+    $("stkp-bg").addEventListener("click", closeP);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !p.hidden) closeP(); });
+  })();
 
   function skBars(tf) {
     const inp = $("sk-n");

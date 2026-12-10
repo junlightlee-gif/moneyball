@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 <header>
@@ -269,8 +269,22 @@
   </footer>
 </main>
 
+<div class="stkp" id="stkp" hidden>
+  <div class="stkp-bg" id="stkp-bg"></div>
+  <div class="stkp-box">
+    <div class="stkp-head">
+      <div><b id="stkp-nm"></b> <span class="mini mono" id="stkp-tk"></span> <span class="mono" id="stkp-chg"></span></div>
+      <button id="stkp-x" aria-label="닫기">✕</button>
+    </div>
+    <div class="mini stkp-ctx" id="stkp-ctx"></div>
+    <div class="stkp-chart" id="stkp-chart"></div>
+    <div class="sklink" id="stkp-links"></div>
+    <div class="mini stkp-note">지연·집계 데이터이며 투자 권유가 아닙니다.</div>
+  </div>
+</div>
+
 <script src="data.js"></script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 <script src="hero-bg.js"></script>
 </body>
 </html>
