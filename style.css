@@ -127,10 +127,10 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
 .hcta a.sec:hover { background: var(--tint2); }
 
 /* 스탯 바 */
-.statbar { display: flex; gap: 38px; flex-wrap: wrap; padding: 22px 2px 4px;
+.statbar { display: flex; gap: 36px; flex-wrap: wrap; padding: 22px 2px 4px;
   background-image: var(--dotgrid); background-size: 22px 22px; }
-.statbar .st b { font-family: var(--serif); font-weight: 400;
-  font-size: clamp(32px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.01em; }
+.statbar .st b { font-weight: 800; font-size: clamp(32px, 4.5vw, 56px);
+  line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .statbar .st span { font-size: 11.5px; color: var(--mut); margin-left: 6px; }
 
 /* ── 섹션 공통 ─────────────────────────── */
@@ -164,8 +164,8 @@ h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--in
 .nz .thead { display: flex; align-items: center; gap: 8px; }
 .nz .tname { font-weight: 700; font-size: 13px; }
 .nz .nzrow { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
-.nz .nzv b { display: block; font-family: var(--serif); font-weight: 400; font-size: 34px;
-  line-height: 1.05; }
+.nz .nzv b { display: block; font-weight: 800; font-size: 30px; line-height: 1.05;
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .nz .nzv span { font-size: 10.5px; color: var(--mut); letter-spacing: .03em; }
 .nz .nzvs { font-size: 11px; color: var(--mut); }
 .nz .nzgap { margin-left: auto; font-size: 14px; font-weight: 700;
@@ -197,7 +197,8 @@ h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--in
   box-shadow: var(--shadow-lg); }
 .tcard .thead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .tcard .tname { font-weight: 700; font-size: 13px; }
-.tcard .eq { font-family: var(--serif); font-size: 26px; }
+.tcard .eq { font-weight: 800; font-size: 24px; letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums; }
 .tcard .drow { display: flex; gap: 14px; font-size: 12px; margin: 2px 0 6px; }
 .tcard .meta { display: flex; justify-content: space-between; font-size: 10.5px;
   color: var(--mut); margin-top: 6px; }
@@ -464,8 +465,8 @@ a.gjoin.ghost:hover { background: var(--tint2); }
   line-height: 1.8; }
 .gate .gstats { display: flex; justify-content: center; gap: 26px; flex-wrap: wrap;
   font-size: 10.5px; color: var(--mut); letter-spacing: .03em; }
-.gate .gstats b { color: var(--ink); display: block; font-family: var(--serif);
-  font-weight: 400; font-size: 22px; }
+.gate .gstats b { color: var(--ink); display: block; font-weight: 800;
+  font-size: 20px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .gate .gfoot { margin-top: 18px; font-size: 10.5px; color: var(--mut);
   letter-spacing: .06em; }
 
