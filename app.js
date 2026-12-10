@@ -221,7 +221,7 @@
     if (!nzEl.innerHTML) nzEl.innerHTML = "<div class='panel mini'>집계 준비 중(리더보드 데이터 누적 대기)</div>";
     const dv = nzDiv("kr", D.kr && D.kr.today) + nzDiv("us", D.today);
     $("nz-div").innerHTML = dv
-      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">오늘 스크리너 통과 종목 중 최다 언급 vs 최고 수익. 둘이 다르면 소음과 신호가 갈라진 날입니다.</div></div>` : "";
+      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">선정 기준: 오늘 스크리너 통과 리스트에서 "말" = 언급 점수 1위, "돈" = 당일 등락률 1위. 둘이 같은 종목이면 말과 돈이 일치한 날, 다르면 소음과 신호가 갈라진 날입니다. 통과 종목 전부 언급이 0이면 "언급 신호 없음"으로 표시하고 수익 1위만 보여줍니다.</div></div>` : "";
   }
 
   /* ── TODAY: 트랙 한 줄 요약 (홈 개편 후 섹션 없으면 생략) ── */
@@ -827,10 +827,13 @@
       el.innerHTML = `<div class="panel"><div class="note">레딧 언급 랭킹은 다음 집계부터 표시됩니다.</div></div>`;
       return;
     }
+    const tbs = (B.d1 || []).map((r) => r.tb).filter((v) => v != null).sort((a, b) => a - b);
+    const med = tbs.length ? tbs[Math.floor(tbs.length / 2)] : null;
     const tone = (r) => {
       if (r.tb != null) {
-        const cls = r.tb >= 60 ? "pos" : r.tb <= 40 ? "neg" : "flat";
-        return `<span class="mini mono ${cls}" style="width:62px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율">강세 ${r.tb}%</span>`;
+        const cls = med == null ? "flat" : r.tb >= med + 10 ? "pos" : r.tb <= med - 10 ? "neg" : "flat";
+        const rel = med == null ? "" : ` · 오늘 중앙값 ${med}% 대비 ${r.tb - med >= 0 ? "+" : ""}${r.tb - med}%p`;
+        return `<span class="mini mono ${cls}" style="width:62px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율${rel}">강세 ${r.tb}%</span>`;
       }
       const v = r.tst;
       if (v == null) return `<span class="mini mono flat" style="width:62px;text-align:right" title="긍부정 태그 표본 부족(5건 미만)">톤 —</span>`;
@@ -855,8 +858,10 @@
       `<div class="panel"><div class="note">${title}</div>` +
       ((list && list.length) ? list.map((r, i) => row(r, i, kind)).join("")
         : `<div class="mini" style="padding:8px 0">${empty}</div>`) + `</div>`;
+    const toneNote = med == null ? "" :
+      `<div class="mini" style="margin-top:4px;font-weight:400">톤 = StockTwits 유저가 태그한 긍부정 중 강세 비율. 태그는 보유자 위주라 수치가 강세 쪽으로 치우치므로(오늘 20종목 중앙값 <b>${med}%</b>), 색상은 중앙값 대비 ±10%p 기준입니다. 중앙값보다 크게 낮으면 비율이 50%를 넘어도 사실상 약세 신호입니다.</div>`;
     el.innerHTML =
-      panel(`<b>개미 · 오늘 TOP 20</b> · 레딧 24시간 언급 (${B.updated})`, B.d1, "d1", "") +
+      panel(`<b>개미 · 오늘 TOP 20</b> · 레딧 24시간 언급 (${B.updated})${toneNote}`, B.d1, "d1", "") +
       panel(`<b>개미 · 누적 TOP 20</b> · 일별 합산 (${B.since}부터)`, B.cum, "cum", "") +
       panel(`<b>미디어 · 오늘 TOP 20</b> · WSJ·MarketWatch 헤드라인 (${B.updated})`, B.md1, "md1", "오늘 헤드라인에서 매칭된 종목이 없습니다.") +
       panel(`<b>미디어 · 누적 TOP 20</b> · 일별 합산 (${B.msince || B.updated}부터)`, B.mcum, "mcum", "다음 집계부터 적립됩니다.");
