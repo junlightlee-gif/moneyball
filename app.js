@@ -278,9 +278,9 @@
   const drvMap = {};
   (F && F.drivers || []).forEach((d) => { drvMap[d.theme] = d.drivers; });
 
-  function stkSpan(mkt, tk, name, ctx, chg) {
+  function stkSpan(mkt, tk, name, ctx, chg, label) {
     return `<span class="stk" data-mkt="${mkt}" data-tk="${esc(tk)}" data-n="${esc(name)}"
-      data-ctx="${esc(ctx || "")}"${chg != null ? ` data-chg="${chg}"` : ""}>${esc(name)}</span>`;
+      data-ctx="${esc(ctx || "")}"${chg != null ? ` data-chg="${chg}"` : ""}>${esc(label || name)}</span>`;
   }
 
   function memberTable(mem, mkt, theme) {
@@ -829,7 +829,7 @@
       `<span class="mini mono ${v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat"}" style="width:58px;text-align:right">${v >= 0.05 ? "강세톤" : v <= -0.05 ? "약세톤" : "중립"}</span>`;
     const row = (r, i, right) => `<div class="crow nodet"><div class="prow">
       <span class="mini mono" style="width:22px">${i + 1}</span>
-      <span class="nm">${stkSpan("us", r.t, r.t, right ? `레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계` : `레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`)} <span class="tk">${esc(r.n)}</span></span>
+      <span class="nm">${stkSpan("us", r.t, r.n, right ? `레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계` : `레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`, null, r.t)} <span class="tk">${esc(r.n)}</span></span>
       ${right
         ? `<span class="mini mono" style="width:60px;text-align:right">${r.days}일</span><span class="score" title="누적 언급">${r.m.toLocaleString()}</span>`
         : `${tone(r.tst)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="전일 대비 증감">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`}
