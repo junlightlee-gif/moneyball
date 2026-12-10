@@ -1075,20 +1075,7 @@
       ["fund", "██████████████", "만기 D-··"], ["review", "████████████", "2026-10-··"],
       ["uw", "██████", "2026-10-··"], ["fund", "████████", "만기 D-··"]];
     $("dlock").innerHTML = dummy.map(([t, n, d]) => dRow({ type: t, name: n, date: d })).join("")
-      + `<div class="lockov">▮ LOCKED // SUBSCRIBERS ONLY<span class="mini">전체 리스트 · 검색 · Exit 신호는 구독 계정으로 열립니다</span></div>`;
-    // 구독 신청 (waitlist)
-    $("wl-btn").onclick = async () => {
-      const em = $("wl-email").value.trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $("wl-msg").textContent = "이메일 형식을 확인해주세요"; return; }
-      $("wl-btn").disabled = true;
-      const r = await dApi("/api/public/waitlist", { body: { email: em } });
-      $("wl-btn").disabled = false;
-      $("wl-msg").textContent = r.ok ? "신청 완료. 검토 후 이메일로 안내드립니다"
-        : r.status === 429 ? "요청이 너무 잦습니다. 잠시 후 다시 시도해주세요"
-        : "접수 실패. 잠시 후 다시 시도해주세요";
-      if (r.ok) $("wl-email").value = "";
-    };
-    $("d-login").onclick = (e) => { e.preventDefault(); renderAuth(true); };
+      + `<div class="lockov">▮ LOCKED // MEMBERS ONLY<span class="mini">전체 리스트 · 검색은 무료 가입 계정으로 열립니다</span></div>`;
     renderAuth(false);
     loadTeaser();
   }

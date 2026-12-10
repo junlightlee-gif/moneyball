@@ -392,6 +392,12 @@ tr.xdet > td { background: var(--panel2); text-align: left; white-space: normal;
 .dlog button.ghost, .dpg button, .dsbar select {
   background: var(--panel); color: var(--ink2); border-color: var(--line); }
 .dlogin { color: var(--amb); text-decoration: none; font-family: var(--mono); }
+.gjoinrow { margin: 4px 0 14px; }
+a.gjoin { display: inline-block; border: 1px solid var(--amb); background: var(--amb);
+  color: #0a0a05; font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+  padding: 9px 20px; border-radius: 2px; letter-spacing: .05em; text-decoration: none; }
+a.gjoin.ghost { background: var(--panel); color: var(--ink2); border-color: var(--line); }
+a.gjoin:hover { filter: brightness(1.1); }
 .dlog { border: 1px solid var(--amb-dim); border-radius: 3px; background: var(--panel);
   padding: 16px; margin-bottom: 14px; }
 .dlog .dlt { font-family: var(--mono); font-size: 12px; font-weight: 700;
