@@ -799,7 +799,7 @@
         return `<div class="crow${det ? "" : " nodet"}"><div class="prow">
           <span class="nm">${stkSpan(mkt, r.t, r.n, `리더보드 · 언급 누적 ${r.cum}점 · ${r.days}일 등재 · 첫 등재 ${r.first || "—"}`)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
           ${fd ? `<span class="mini mono" style="white-space:nowrap" title="첫 등재일 ${r.first}">${fd}~</span>` : ""}
-          <span class="mini mono">${r.days}일</span><span class="score">${r.cum}</span>
+          <span class="mini mono" style="white-space:nowrap" title="전 기간 중 스크리너 통과로 리스트에 오른 날수">등재 ${r.days}일</span><span class="score">${r.cum}</span>
           <span class="mono ${r.ret == null ? "flat" : pctCls(r.ret)}" style="width:62px;text-align:right" title="첫 등재일(${r.first || "—"}) 종가 대비">${r.ret == null ? "—" : (r.ret > 0 ? "+" : "") + r.ret + "%"}</span></div>
           ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
       }).join("") + "</div>";
