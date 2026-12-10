@@ -727,3 +727,9 @@ footer .manifesto { font-family: var(--serif); font-style: italic; font-size: 15
 #buzzgrid .panel { min-width: 0; }
 #buzzgrid .prow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #buzzgrid .prow .tk { overflow: hidden; text-overflow: ellipsis; }
+.tone { padding: 2px 8px; border-radius: 999px; }
+.tone.pos { background: color-mix(in srgb, var(--up) 13%, transparent); }
+.tone.neg { background: color-mix(in srgb, var(--dn) 13%, transparent); }
+.tone.flat { background: color-mix(in srgb, var(--mut, #888) 10%, transparent); }
+.tone.strong.pos { background: color-mix(in srgb, var(--up) 28%, transparent); }
+.tone.strong.neg { background: color-mix(in srgb, var(--dn) 28%, transparent); }

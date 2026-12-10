@@ -831,13 +831,16 @@
     const med = tbs.length ? tbs[Math.floor(tbs.length / 2)] : null;
     const tone = (r) => {
       if (r.tb != null) {
-        const cls = med == null ? "flat" : r.tb >= med + 10 ? "pos" : r.tb <= med - 10 ? "neg" : "flat";
-        const rel = med == null ? "" : ` · 오늘 중앙값 ${med}% 대비 ${r.tb - med >= 0 ? "+" : ""}${r.tb - med}%p`;
-        return `<span class="mini mono ${cls}" style="width:62px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율${rel}">강세 ${r.tb}%</span>`;
+        const diff = med == null ? 0 : r.tb - med;
+        const cls = med == null ? "flat" : diff >= 10 ? "pos" : diff <= -10 ? "neg" : "flat";
+        const strong = Math.abs(diff) >= 25 ? " strong" : "";
+        const rel = med == null ? "" : ` · 오늘 중앙값 ${med}% 대비 ${diff >= 0 ? "+" : ""}${diff}%p`;
+        return `<span class="mini mono tone ${cls}${strong}" style="min-width:64px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율${rel}">강세 ${r.tb}%</span>`;
       }
       const v = r.tst;
-      if (v == null) return `<span class="mini mono flat" style="width:62px;text-align:right" title="긍부정 태그 표본 부족(5건 미만)">톤 —</span>`;
-      return `<span class="mini mono ${v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat"}" style="width:62px;text-align:right" title="레딧 WSB 댓글 톤(Tradestie VADER)">${v >= 0.05 ? "강세톤" : v <= -0.05 ? "약세톤" : "중립"}</span>`;
+      if (v == null) return `<span class="mini mono tone flat" style="min-width:64px;text-align:right" title="긍부정 태그 표본 부족(5건 미만)">톤 —</span>`;
+      const c = v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat";
+      return `<span class="mini mono tone ${c}" style="min-width:64px;text-align:right" title="레딧 WSB 댓글 톤(Tradestie VADER)">${c === "pos" ? "강세톤" : c === "neg" ? "약세톤" : "중립"}</span>`;
     };
     const both = new Set((B.md1 || []).map((r) => r.t).filter((t) => (B.d1 || []).some((x) => x.t === t)));
     const bChip = (t) => both.has(t) ? ' <span class="chip ok" style="font-size:9px;padding:1px 6px">개미×미디어</span>' : "";
