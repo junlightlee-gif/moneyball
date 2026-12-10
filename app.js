@@ -792,7 +792,7 @@
     const note = lead.avg_talk != null
       ? `<div class="note">첫 등재 후 평균 수익률: 언급 종목 ${lead.avg_talk > 0 ? "+" : ""}${lead.avg_talk}% (${lead.n_talk}개)` +
         (lead.avg_zero != null ? ` vs 무언급 ${lead.avg_zero > 0 ? "+" : ""}${lead.avg_zero}% (${lead.n_zero}개)` : "") + `</div>` : "";
-    return `<h2>Leaderboard</h2>${note}<div class="panel">` +
+    return `<h2>Leaderboard</h2><div class="sub">역시 스크리너 통과 종목만 대상으로, 전 기간 언급 횟수를 누적한 순위와 첫 등재일 이후 수익률입니다.</div>${note}<div class="panel">` +
       lead.rows.slice(0, 15).map((r) => {
         const det = pulseDet(r, mkt);
         return `<div class="crow${det ? "" : " nodet"}"><div class="prow">
@@ -805,17 +805,40 @@
   function renderPulse(mkt) {
     const body = $("pulsebody");
     const bear = (m) => RG[m] && RG[m].bull === false;
+    const tit = (t) => `<h2 style="margin-top:4px">${t}</h2>`;
     if (mkt === "us") {
-      $("pulse-sub").textContent = `미국 · 스크리너 통과 종목의 개미(StockTwits·레딧 집계)와 미디어 헤드라인 언급을 분리 집계, 둘 다 뜨면 개미×미디어 표시` + (bear("us")
-        ? ` · 약세장 현금 모드(S&P500 < 200일선), 모의투자 신규 스캔 대기, 마지막 후보 ${D.updated}`
-        : ` (마지막 수집 ${D.updated})`);
-      body.innerHTML = `<div class="panel">${pulseRows(D.today || [], "us")}</div>` + pulseLead(D.lead, "us");
+      $("pulse-sub").textContent = `미국 · 모의투자 스크리너를 통과한 후보 종목만 대상으로, 개미 언급(StockTwits·레딧 집계)과 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시` + (bear("us")
+        ? ` · 지금은 약세장 현금 모드(S&P500 < 200일선)라 신규 후보가 없고, 마지막 후보는 ${D.updated} 기준` : ` (마지막 수집 ${D.updated})`);
+      body.innerHTML = tit("스크리너 통과 종목 · 오늘의 언급량") + `<div class="panel">${pulseRows(D.today || [], "us")}</div>` + pulseLead(D.lead, "us");
     } else {
       const K = D.kr || {};
-      $("pulse-sub").textContent = `한국 · 종목토론실(개미)과 글로벌 미디어 언급을 분리 집계, 둘 다 뜨면 개미×미디어 표시 (${K.updated || "—"})` + (bear("kr")
-        ? ` · 약세장 현금 모드(KOSPI < 200일선), 모의투자 신규 진입은 중단하고 언급 집계는 계속` : "");
-      body.innerHTML = `<div class="panel">${pulseRows(K.today || [], "kr")}</div>` + pulseLead(K.lead, "kr");
+      $("pulse-sub").textContent = `한국 · 모의투자 스크리너를 통과한 후보 종목만 대상으로, 네이버 종목토론실(개미)과 글로벌 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시 (${K.updated || "—"})` + (bear("kr")
+        ? ` · 지금은 약세장 현금 모드(KOSPI < 200일선)라 모의투자 신규 진입은 멈추고 언급 집계만 계속합니다` : "");
+      body.innerHTML = tit("스크리너 통과 종목 · 오늘의 언급량") + `<div class="panel">${pulseRows(K.today || [], "kr")}</div>` + pulseLead(K.lead, "kr");
     }
+  }
+  function renderBuzz() {
+    const el = $("buzzgrid");
+    if (!el) return;
+    const B = D.buzz;
+    if (!B || !B.d1 || !B.d1.length) {
+      el.innerHTML = `<div class="panel"><div class="note">레딧 언급 랭킹은 다음 집계부터 표시됩니다.</div></div>`;
+      return;
+    }
+    const tone = (v) => v == null ? "" :
+      `<span class="mini mono ${v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat"}" style="width:58px;text-align:right">${v >= 0.05 ? "강세톤" : v <= -0.05 ? "약세톤" : "중립"}</span>`;
+    const row = (r, i, right) => `<div class="crow nodet"><div class="prow">
+      <span class="mini mono" style="width:22px">${i + 1}</span>
+      <span class="nm">${stkSpan("us", r.t, r.t, right ? `레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계` : `레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`)} <span class="tk">${esc(r.n)}</span></span>
+      ${right
+        ? `<span class="mini mono" style="width:60px;text-align:right">${r.days}일</span><span class="score" title="누적 언급">${r.m.toLocaleString()}</span>`
+        : `${tone(r.tst)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:62px;text-align:right">${r.d > 0 ? "+" : ""}${r.d} 전일比</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`}
+      </div></div>`;
+    el.innerHTML =
+      `<div class="panel"><div class="note"><b>오늘 TOP 20</b> · 최근 24시간 언급량 (${B.updated})</div>` +
+      B.d1.map((r, i) => row(r, i, false)).join("") + `</div>` +
+      `<div class="panel"><div class="note"><b>누적 TOP 20</b> · 일별 스냅샷 합산 (${B.since}부터)</div>` +
+      B.cum.map((r, i) => row(r, i, true)).join("") + `</div>`;
   }
   document.querySelectorAll("#pulseseg button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#pulseseg button").forEach((x) => x.classList.toggle("on", x === b));
@@ -1438,6 +1461,7 @@
   renderFlow("kr");
   renderNews();
   renderPulse("us");
+  try { renderBuzz(); } catch (e) { console.warn("buzz", e); }
   if (P.length) renderPaper();
   setPage();
 })();
