@@ -180,8 +180,10 @@
   }
   function nzStockBlk(r, mkt) {
     const src = mkt === "kr"
-      ? `네이버 종토 <b>${r.s}</b>${r.m ? ` · 미디어 <b>${r.m}</b>` : ""}`
-      : `소셜·미디어 합산 <b>${r.s}</b>`;
+      ? `네이버 종토 <b>${r.c != null ? r.c : r.s}</b>${r.m ? ` · 미디어 <b>${r.m}</b>` : ""}${r.cm ? ' · <b style="color:var(--acc)">개미×미디어</b>' : ""}`
+      : (r.c != null
+        ? `개미 <b>${r.c}</b> · 미디어 <b>${r.m}</b>${r.cm ? ' · <b style="color:var(--acc)">개미×미디어</b>' : ""}`
+        : `소셜·미디어 합산 <b>${r.s}</b>`);
     const hist = r.hist && r.hist.length > 1
       ? `<span class="flat" style="width:52px">${spark(r.hist, 52, 18, { fill: false })}</span><span class="mini">언급 추이</span>` : "";
     const det = (r.spk || r.fin)
@@ -771,10 +773,11 @@
     return rows.slice(0, 25).map((r) => {
       const chg = r.chg == null ? "" : `<span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>`;
       const det = pulseDet(r, mkt);
+      const cmChip = r.cm ? '<span class="chip ok" style="font-size:9px;padding:1px 6px">개미×미디어</span>' : "";
       return `<div class="crow${det ? "" : " nodet"}"><div class="prow">${r.star ? '<span class="star">★</span>' : ""}
-        <span class="nm">${stkSpan(mkt, r.t, r.n, `소셜 언급 ${r.s}점 · ${r.streak}일째 등재`, r.chg)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
+        <span class="nm">${stkSpan(mkt, r.t, r.n, `소셜 언급 ${r.s}점 · ${r.streak}일째 등재`, r.chg)} <span class="tk">${esc(r.t)}</span>${cmChip}${det ? '<span class="rcaret">▾</span>' : ""}</span>
         <span class="flat" style="width:52px">${spark(r.hist, 52, 20, { fill: false })}</span>
-        ${chg}<span class="score" title="언급 점수">${r.s}</span>
+        ${chg}<span class="score" title="${r.c != null ? `개미 ${r.c} · 미디어 ${r.m}` : "언급 점수"}">${r.s}</span>
         <span class="mini mono" style="width:38px;text-align:right">${r.streak}일째</span></div>
         ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
     }).join("");
@@ -798,13 +801,13 @@
     const body = $("pulsebody");
     const bear = (m) => RG[m] && RG[m].bull === false;
     if (mkt === "us") {
-      $("pulse-sub").textContent = `미국 · 전략 통과 종목의 소셜 언급 집계` + (bear("us")
+      $("pulse-sub").textContent = `미국 · 스크리너 통과 종목의 개미(StockTwits·레딧 집계)와 미디어 헤드라인 언급을 분리 집계, 둘 다 뜨면 개미×미디어 표시` + (bear("us")
         ? ` · 약세장 현금 모드(S&P500 < 200일선), 모의투자 신규 스캔 대기, 마지막 후보 ${D.updated}`
         : ` (마지막 수집 ${D.updated})`);
       body.innerHTML = `<div class="panel">${pulseRows(D.today || [], "us")}</div>` + pulseLead(D.lead, "us");
     } else {
       const K = D.kr || {};
-      $("pulse-sub").textContent = `한국 · 뉴스·커뮤니티 언급 집계 (${K.updated || "—"})` + (bear("kr")
+      $("pulse-sub").textContent = `한국 · 종목토론실(개미)과 글로벌 미디어 언급을 분리 집계, 둘 다 뜨면 개미×미디어 표시 (${K.updated || "—"})` + (bear("kr")
         ? ` · 약세장 현금 모드(KOSPI < 200일선), 모의투자 신규 진입은 중단하고 언급 집계는 계속` : "");
       body.innerHTML = `<div class="panel">${pulseRows(K.today || [], "kr")}</div>` + pulseLead(K.lead, "kr");
     }
