@@ -722,3 +722,8 @@ footer .manifesto { font-family: var(--serif); font-style: italic; font-size: 15
 @media (prefers-reduced-motion: reduce) {
   .tcard, .tcard:hover { transition: none; transform: none; }
 }
+
+/* Reddit Buzz (SIGNALS 하단) */
+#buzzgrid .panel { min-width: 0; }
+#buzzgrid .prow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#buzzgrid .prow .tk { overflow: hidden; text-overflow: ellipsis; }

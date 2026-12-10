@@ -832,7 +832,7 @@
       <span class="nm">${stkSpan("us", r.t, r.t, right ? `레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계` : `레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`)} <span class="tk">${esc(r.n)}</span></span>
       ${right
         ? `<span class="mini mono" style="width:60px;text-align:right">${r.days}일</span><span class="score" title="누적 언급">${r.m.toLocaleString()}</span>`
-        : `${tone(r.tst)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:62px;text-align:right">${r.d > 0 ? "+" : ""}${r.d} 전일比</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`}
+        : `${tone(r.tst)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="전일 대비 증감">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`}
       </div></div>`;
     el.innerHTML =
       `<div class="panel"><div class="note"><b>오늘 TOP 20</b> · 최근 24시간 언급량 (${B.updated})</div>` +
