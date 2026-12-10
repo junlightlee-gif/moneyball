@@ -376,7 +376,7 @@
     const cum = F.cum && F.cum[mkt];
     $("flowcum").innerHTML = cum && cum.rows && cum.rows.length
       ? cum.rows.map((r, i) => cumRow(r, i, mkt)).join("")
-      : "<div class='panel mini'>이력 적립 중 — 20거래일 쌓이면 표시</div>";
+      : "<div class='panel mini'>이력 적립 중 · 20거래일 쌓이면 표시</div>";
     $("flowout").innerHTML = side.out.length ? side.out.map((r) =>
       `<div class="outrow"><span class="fname">${esc(r.name)}</span>
         <span class="heat cool">${r.heat == null ? "—" : r.heat.toFixed(1) + "×"}</span>
