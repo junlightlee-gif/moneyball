@@ -767,7 +767,11 @@
     const sd = (r.spk || r.fin)
       ? stockDetail({ spark: r.spk, hi52: r.hi52, lo52: r.lo52, fin: r.fin, chg: r.chg }, mkt)
       : "";
-    return sd + extLinks(mkt, r.t) + `<div class="pchart" data-m="${mkt}" data-tk="${esc(r.t)}"></div>`;
+    const crowdSrc = mkt === "kr" ? "네이버 종목토론실" : "StockTwits·레딧 집계";
+    const split = r.c != null
+      ? `<div class="mini" style="margin:4px 0 6px">언급 분해: 개미 <b>${r.c}</b> (${crowdSrc}) · 미디어 <b>${r.m || 0}</b> (헤드라인)${r.cm ? ' · <b style="color:var(--acc)">개미×미디어 공통</b>' : ""}</div>`
+      : `<div class="mini" style="margin:4px 0 6px">언급 분해(개미/미디어)는 2026-12-11 집계분부터 제공</div>`;
+    return split + sd + extLinks(mkt, r.t) + `<div class="pchart" data-m="${mkt}" data-tk="${esc(r.t)}"></div>`;
   }
   function pulseRows(rows, mkt) {
     return rows.slice(0, 25).map((r) => {
@@ -777,6 +781,7 @@
       return `<div class="crow${det ? "" : " nodet"}"><div class="prow">${r.star ? '<span class="star">★</span>' : ""}
         <span class="nm">${stkSpan(mkt, r.t, r.n, `소셜 언급 ${r.s}점 · ${r.streak}일째 등재`, r.chg)} <span class="tk">${esc(r.t)}</span>${cmChip}${det ? '<span class="rcaret">▾</span>' : ""}</span>
         <span class="flat" style="width:52px">${spark(r.hist, 52, 20, { fill: false })}</span>
+        ${r.c != null ? `<span class="mini mono" style="white-space:nowrap">개미 ${r.c} · 미디어 ${r.m || 0}</span>` : ""}
         ${chg}<span class="score" title="${r.c != null ? `개미 ${r.c} · 미디어 ${r.m}` : "언급 점수"}">${r.s}</span>
         <span class="mini mono" style="width:38px;text-align:right">${r.streak}일째</span></div>
         ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
