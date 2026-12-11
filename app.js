@@ -441,14 +441,52 @@
   bindExpand($("flowcum"));
   bindExpand($("flowout"));
 
-  /* ── 홈 연락 위젯 토글 ── */
+  /* ── 홈 연락 위젯: 토글·주소 복사·미니 문의 폼(워커 경유 텔레그램 전달) ── */
   if ($("cfab-btn")) {
     $("cfab-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       $("contact-fab").classList.toggle("open");
     });
     document.addEventListener("click", (e) => {
-      if (!e.target.closest("#contact-fab")) $("contact-fab").classList.remove("open");
+      if (!e.target.closest("#contact-fab")) {
+        $("contact-fab").classList.remove("open");
+        $("cfab-form").hidden = true;
+      }
+    });
+    $("cf-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("contact@moneyballx.com");
+        $("cf-copy-t").textContent = "복사됨 ✓";
+      } catch {
+        $("cf-copy-t").textContent = "복사 실패 · 직접 입력해주세요";
+      }
+      setTimeout(() => { $("cf-copy-t").textContent = "contact@moneyballx.com"; }, 1800);
+    });
+    $("cf-open").addEventListener("click", () => {
+      const f = $("cfab-form");
+      f.hidden = !f.hidden;
+      if (!f.hidden) $("cf-msg").focus();
+    });
+    $("cf-send").addEventListener("click", async () => {
+      const msg = $("cf-msg").value.trim();
+      if (msg.length < 5) { $("cf-stat").textContent = "내용을 5자 이상 적어주세요"; return; }
+      $("cf-send").disabled = true;
+      $("cf-stat").textContent = "전송 중…";
+      try {
+        const r = await fetch("https://moneyball-contact.junlight-lee.workers.dev/contact", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ msg, from: $("cf-from").value.trim(), website: $("cf-web").value }),
+        });
+        const d = await r.json();
+        if (!d.ok) throw new Error("fail");
+        $("cf-stat").textContent = "전송됐습니다 ✓";
+        $("cf-msg").value = ""; $("cf-from").value = "";
+        setTimeout(() => { $("cfab-form").hidden = true; $("cf-stat").textContent = ""; }, 2000);
+      } catch {
+        $("cf-stat").textContent = "전송 실패 · 텔레그램이나 메일을 이용해주세요";
+      }
+      $("cf-send").disabled = false;
     });
   }
   if ($("highlights")) bindExpand($("highlights"));

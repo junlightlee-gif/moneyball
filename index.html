@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 <header>
@@ -132,8 +132,15 @@
     </a>
     <div id="contact-fab">
       <div id="cfab-menu">
+        <div id="cfab-form" hidden>
+          <textarea id="cf-msg" rows="4" maxlength="2000" placeholder="문의 내용을 적어주세요"></textarea>
+          <input id="cf-from" type="text" maxlength="120" placeholder="회신 받을 연락처 (이메일·텔레그램, 선택)">
+          <input id="cf-web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="cf-row"><button id="cf-send" type="button">보내기</button><span id="cf-stat" class="mini"></span></div>
+        </div>
+        <button id="cf-open" type="button"><span class="cfab-ic">✍</span> 사이트에서 바로 보내기</button>
         <a href="https://t.me/moneyballx_bot" target="_blank" rel="noopener"><span class="cfab-ic">✈</span> 텔레그램으로 문의</a>
-        <a href="mailto:contact@moneyballx.com"><span class="cfab-ic">✉</span> contact@moneyballx.com</a>
+        <button id="cf-copy" type="button" title="클릭하면 주소가 복사됩니다"><span class="cfab-ic">✉</span> <span id="cf-copy-t">contact@moneyballx.com</span></button>
       </div>
       <button id="cfab-btn" type="button" aria-label="문의하기"><span class="cfab-dot"></span>CONTACT</button>
     </div>
@@ -301,7 +308,7 @@
 </div>
 
 <script src="data.js"></script>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=58"></script>
 <script src="hero-bg.js"></script>
 </body>
 </html>

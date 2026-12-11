@@ -753,3 +753,20 @@ footer .manifesto { font-family: var(--serif); font-style: italic; font-size: 15
   box-shadow: 0 4px 18px rgba(0,0,0,.25); }
 #cfab-menu a:hover { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
 .cfab-ic { color: var(--acc); }
+#cfab-menu button { cursor: pointer; }
+#cfab-menu > button { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--bg) 90%, transparent);
+  color: var(--ink); font-size: 13px; backdrop-filter: blur(8px); box-shadow: 0 4px 18px rgba(0,0,0,.25); font-family: inherit; }
+#cfab-menu > button:hover { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+#cfab-form { display: flex; flex-direction: column; gap: 6px; width: 264px; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(8px); box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+#cfab-form[hidden] { display: none; }
+#cfab-form textarea, #cfab-form input[type="text"] { width: 100%; box-sizing: border-box; padding: 8px 10px;
+  border-radius: 8px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  font-size: 13px; font-family: inherit; resize: vertical; }
+#cf-web { position: absolute; left: -9999px; height: 0; opacity: 0; }
+.cf-row { display: flex; align-items: center; gap: 8px; }
+#cf-send { padding: 7px 16px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
+  background: color-mix(in srgb, var(--acc) 15%, transparent); color: var(--acc); font-weight: 600; font-size: 13px; }
+#cf-send:disabled { opacity: .5; }
