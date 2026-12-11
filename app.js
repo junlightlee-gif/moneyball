@@ -287,8 +287,8 @@
     if (!mem || !mem.length) return "";
     const fin = mkt === "kr";
     const head = fin
-      ? `<tr><th>종목</th><th>현재가</th><th>등락</th><th>거래대금</th><th>비중</th><th>시총</th><th>PER</th><th>PBR</th><th>20D</th></tr>`
-      : `<tr><th>종목</th><th>현재가</th><th>등락</th><th>20D</th></tr>`;
+      ? `<tr><th>종목</th><th>종가</th><th>등락</th><th>거래대금</th><th>비중</th><th>시총</th><th>PER</th><th>PBR</th><th>20D</th></tr>`
+      : `<tr><th>종목</th><th>종가</th><th>등락</th><th>20D</th></tr>`;
     return `<div class="scrollx"><table class="g">` + head + mem.map((m) => {
       const f = m.fin || {};
       const cells = fin
@@ -396,6 +396,10 @@
            <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
            <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span></div>`).join("")}</div>`
       : "";
+    if ($("flowday")) $("flowday").innerHTML = mkt === "us"
+      ? `아래 카드·수치는 <b>${esc(side.day)} 미국장 마감 확정 기준</b>입니다.`
+      : `아래 카드·수치는 <b>${esc(side.day)} 마감 확정 기준</b>입니다.`
+        + (live ? " 오늘 수치는 위 장중 잠정 스트립에 표시됩니다." : "");
     $("flowin").innerHTML = live + side.in.map((r, i) => flowRow(r, i, mkt)).join("");
     if ($("flowbig")) $("flowbig").innerHTML = (side.big || []).map((r, i) => flowRow(r, i, mkt)).join("")
       || "<div class='panel mini'>다음 집계부터 제공</div>";
