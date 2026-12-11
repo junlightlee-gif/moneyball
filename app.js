@@ -389,12 +389,20 @@
     const side = F[mkt];
     const LV = D.flowlive;
     const lvRows = LV && (mkt === "kr" ? LV.in : mkt === "kri" ? LV.ind : null);
+    const liveMem = (r) => (r.mem || []).map((m) =>
+      `<div class="outrow"><span class="fname">${stkSpan("kr", m.t, m.n, `${r.name} · 장중 거래대금 상위`, m.chg)}</span>
+       <span class="mono ${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</span>
+       <span class="mini mono" style="width:76px;text-align:right">${Number(m.v).toLocaleString()}억</span></div>`).join("")
+      + `<div class="mini" style="margin-top:4px">장중 누적 거래대금 상위 5 · 등락은 ${esc(LV.asof)} 기준</div>`;
     const live = (lvRows && lvRows.length && LV.day !== side.day)
-      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>장중 잠정 ${esc(LV.day)} ${esc(LV.asof)}</b> · 현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.</div>${lvRows.slice(0, 8).map((r, i) =>
-          `<div class="outrow"><span class="mini mono" style="width:18px">${i + 1}</span><span class="fname">${esc(r.name)}</span>
+      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>장중 잠정 ${esc(LV.day)} ${esc(LV.asof)}</b> · 현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 행을 누르면 구성종목(장중 등락)이 열립니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.</div>${lvRows.slice(0, 8).map((r, i) =>
+          `<div class="frow"><div class="fhead" style="cursor:pointer">
+           <span class="mini mono" style="width:18px">${i + 1}</span><span class="fname">${esc(r.name)}</span>
            <span class="heat">${r.mult.toFixed(1)}×<span class="mini">(추정)</span></span>
            <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
-           <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span></div>`).join("")}</div>`
+           <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span>
+           <span class="fcaret">▼</span></div>
+           <div class="fdet">${r.mem && r.mem.length ? liveMem(r) : "<span class='mini'>구성종목 상세는 다음 장중 갱신부터 제공</span>"}</div></div>`).join("")}</div>`
       : "";
     if ($("flowday")) $("flowday").innerHTML = mkt === "us"
       ? `아래 카드·수치는 <b>${esc(side.day)} 미국장 마감 확정 기준</b>입니다.`
