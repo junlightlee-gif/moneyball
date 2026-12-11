@@ -297,7 +297,7 @@
         : ``;
       const ctx = (theme ? theme + (fin ? " 테마" : " 섹터") + " 구성종목" : "")
         + (fin && m.share != null ? ` · 테마 내 비중 ${m.share}%` : "")
-        + (m.lead ? " · 당일 대장주 👑" : "");
+        + (m.lead ? " · 당일 주도주 👑" : "");
       return `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan(mkt, m.t, m.n, ctx, m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
         <td>${fmtPx(mkt, m.px)}</td>
         <td class="${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</td>${cells}
@@ -346,11 +346,11 @@
     });
   }
 
-  /* 1M 누적 쏠림 — 지속 수급 테마 + 대장주 */
+  /* 1M 누적 쏠림 — 지속 수급 테마 + 주도주 */
   function cumMemberTable(mem, mkt, theme) {
     if (!mem || !mem.length) return "<span class='mini'>구성종목 상세 없음</span>";
     const cumCtx = (m) => (theme ? theme + " · 1M 지속 수급 구성종목" : "")
-      + (m.lead ? " · 1M 대장주 👑" : "");
+      + (m.lead ? " · 1M 주도주 👑" : "");
     if (mkt === "kr") {
       return `<div class="scrollx"><table class="g"><tr><th>종목</th><th>1M 등락</th><th>거래대금 비중</th><th>20D</th></tr>` + mem.map((m) =>
         `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan("kr", m.t, m.n, cumCtx(m), m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
@@ -394,6 +394,8 @@
            <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span></div>`).join("")}</div>`
       : "";
     $("flowin").innerHTML = live + side.in.map((r, i) => flowRow(r, i, mkt)).join("");
+    if ($("flowbig")) $("flowbig").innerHTML = (side.big || []).map((r, i) => flowRow(r, i, mkt)).join("")
+      || "<div class='panel mini'>다음 집계부터 제공</div>";
     const cum = F.cum && F.cum[mkt];
     $("flowcum").innerHTML = cum && cum.rows && cum.rows.length
       ? cum.rows.map((r, i) => cumRow(r, i, mkt)).join("")
@@ -423,6 +425,7 @@
     renderFlow(b.dataset.m);
   }));
   bindExpand($("flowin"));
+  if ($("flowbig")) bindExpand($("flowbig"));
   bindExpand($("flowcum"));
   if ($("highlights")) bindExpand($("highlights"));
 
