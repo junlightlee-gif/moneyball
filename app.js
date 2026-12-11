@@ -793,7 +793,7 @@
       <tr><th>종목</th><th>진입</th><th>청산</th><th>수익률</th><th>매크로</th><th>사유</th></tr>` +
       jr.map((j) => {
         const det = j.spk ? stockDetail({ spark: j.spk, hi52: j.hi52, lo52: j.lo52, fin: j.fin, ret: j.ret }, t.mkt) : "";
-        return `<tr${det ? ' class="xrow"' : ""}><td class="nm">${esc(j.n)} <span class="mini mono">${esc(j.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</td>
+        return `<tr${det ? ' class="xrow"' : ""}><td class="nm">${logoImg(t.mkt, j.t)}${esc(j.n)} <span class="mini mono">${esc(j.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</td>
         <td>${mdDate(j.ed)}</td><td>${mdDate(j.xd)}</td>
         <td class="${pctCls(j.ret)}" style="font-weight:600">${pct(j.ret)}</td>
         <td>${rgCell(j)}</td>
