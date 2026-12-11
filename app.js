@@ -400,12 +400,9 @@
     $("flowcum").innerHTML = cum && cum.rows && cum.rows.length
       ? cum.rows.map((r, i) => cumRow(r, i, mkt)).join("")
       : "<div class='panel mini'>이력 적립 중 · 20거래일 쌓이면 표시</div>";
-    $("flowout").innerHTML = side.out.length ? side.out.map((r) =>
-      `<div class="outrow"><span class="fname">${esc(r.name)}</span>
-        <span class="heat cool">${r.heat == null ? "—" : r.heat.toFixed(1) + "×"}</span>
-        <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
-        <span class="mini mono" style="width:70px;text-align:right">${fmtVal(mkt, r.value)}</span></div>`
-    ).join("") : "<span class='mini'>해당 없음</span>";
+    $("flowout").innerHTML = side.out.length
+      ? side.out.map((r, i) => flowRow(r, i, mkt)).join("")
+      : "<div class='panel mini'>해당 없음</div>";
     let mg = "";
     if (mkt === "kr") {
       const cnt = {};
@@ -427,6 +424,7 @@
   bindExpand($("flowin"));
   if ($("flowbig")) bindExpand($("flowbig"));
   bindExpand($("flowcum"));
+  bindExpand($("flowout"));
   if ($("highlights")) bindExpand($("highlights"));
 
   /* ── TODAY: 구 하이라이트·최근 체결 (홈 개편 후 섹션 없으면 생략) ── */
