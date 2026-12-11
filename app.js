@@ -440,6 +440,17 @@
   if ($("flowbig")) bindExpand($("flowbig"));
   bindExpand($("flowcum"));
   bindExpand($("flowout"));
+
+  /* ── 홈 연락 위젯 토글 ── */
+  if ($("cfab-btn")) {
+    $("cfab-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("contact-fab").classList.toggle("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#contact-fab")) $("contact-fab").classList.remove("open");
+    });
+  }
   if ($("highlights")) bindExpand($("highlights"));
 
   /* ── TODAY: 구 하이라이트·최근 체결 (홈 개편 후 섹션 없으면 생략) ── */

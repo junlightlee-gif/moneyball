@@ -733,3 +733,23 @@ footer .manifesto { font-family: var(--serif); font-style: italic; font-size: 15
 .tone.flat { background: color-mix(in srgb, var(--mut, #888) 10%, transparent); }
 .tone.strong.pos { background: color-mix(in srgb, var(--up) 28%, transparent); }
 .tone.strong.neg { background: color-mix(in srgb, var(--dn) 28%, transparent); }
+
+/* ── 홈 연락 위젯 (2026-12-11) ── */
+#contact-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+#cfab-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  color: var(--acc); font: 600 11px/1 "IBM Plex Mono", monospace; letter-spacing: .14em;
+  cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+#cfab-btn:hover { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.cfab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: cfabPulse 2.2s infinite; }
+@keyframes cfabPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+#cfab-menu { display: none; flex-direction: column; gap: 6px; }
+#contact-fab.open #cfab-menu { display: flex; }
+#cfab-menu a { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  color: var(--ink); font-size: 13px; text-decoration: none; backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+#cfab-menu a:hover { border-color: color-mix(in srgb, var(--acc) 55%, transparent); }
+.cfab-ic { color: var(--acc); }
