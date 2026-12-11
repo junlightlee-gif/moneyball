@@ -306,10 +306,11 @@
   }
 
   function flowRow(r, i, mkt) {
+    const drv = mkt === "kr" ? drvMap[r.name] : null;   // 주도주 헤드라인은 테마 축 전용
+    if (mkt === "kri") mkt = "kr";                       // 업종 축은 표시·링크를 KR로
     const hot = r.heat != null && r.heat >= 1;
     const heat = r.heat == null ? "—" : r.heat.toFixed(1) + "×";
     const lead = (r.mem || []).find((m) => m.lead);
-    const drv = mkt === "kr" ? drvMap[r.name] : null;
     let drvHtml = "";
     if (drv && drv.length) {
       drvHtml = `<div class="fdrv">` + drv.map((v) => {
@@ -365,6 +366,7 @@
   }
 
   function cumRow(r, i, mkt) {
+    if (mkt === "kri") mkt = "kr";
     const lead = (r.mem || []).find((m) => m.lead);
     const hs = (r.hspark || []).map((h) => h == null ? 1 : h);
     return `<div class="frow" data-i="${i}">
@@ -383,11 +385,12 @@
   }
 
   function renderFlow(mkt) {
-    if (!F) { $("flowin").innerHTML = "<div class='panel mini'>데이터 준비 중</div>"; return; }
+    if (!F || !F[mkt]) { $("flowin").innerHTML = "<div class='panel mini'>데이터 준비 중</div>"; return; }
     const side = F[mkt];
     const LV = D.flowlive;
-    const live = (mkt === "kr" && LV && LV.in && LV.in.length && LV.day !== F.kr.day)
-      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>장중 잠정 ${esc(LV.day)} ${esc(LV.asof)}</b> · 현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.</div>${LV.in.slice(0, 8).map((r, i) =>
+    const lvRows = LV && (mkt === "kr" ? LV.in : mkt === "kri" ? LV.ind : null);
+    const live = (lvRows && lvRows.length && LV.day !== side.day)
+      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>장중 잠정 ${esc(LV.day)} ${esc(LV.asof)}</b> · 현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.</div>${lvRows.slice(0, 8).map((r, i) =>
           `<div class="outrow"><span class="mini mono" style="width:18px">${i + 1}</span><span class="fname">${esc(r.name)}</span>
            <span class="heat">${r.mult.toFixed(1)}×<span class="mini">(추정)</span></span>
            <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
