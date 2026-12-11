@@ -385,7 +385,15 @@
   function renderFlow(mkt) {
     if (!F) { $("flowin").innerHTML = "<div class='panel mini'>데이터 준비 중</div>"; return; }
     const side = F[mkt];
-    $("flowin").innerHTML = side.in.map((r, i) => flowRow(r, i, mkt)).join("");
+    const LV = D.flowlive;
+    const live = (mkt === "kr" && LV && LV.in && LV.in.length && LV.day !== F.kr.day)
+      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>장중 잠정 ${esc(LV.day)} ${esc(LV.asof)}</b> · 현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.</div>${LV.in.slice(0, 8).map((r, i) =>
+          `<div class="outrow"><span class="mini mono" style="width:18px">${i + 1}</span><span class="fname">${esc(r.name)}</span>
+           <span class="heat">${r.mult.toFixed(1)}×<span class="mini">(추정)</span></span>
+           <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
+           <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span></div>`).join("")}</div>`
+      : "";
+    $("flowin").innerHTML = live + side.in.map((r, i) => flowRow(r, i, mkt)).join("");
     const cum = F.cum && F.cum[mkt];
     $("flowcum").innerHTML = cum && cum.rows && cum.rows.length
       ? cum.rows.map((r, i) => cumRow(r, i, mkt)).join("")
