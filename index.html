@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <header>
@@ -205,6 +205,9 @@
   </section>
 
   <section class="page" id="p-pulse">
+    <h2>Market Buzz</h2>
+    <div class="sub" id="buzz-sub"><b>스크리닝 조건 없이</b> 시장 전체에서 언급량이 많은 종목 순수 랭킹입니다. 윗줄은 <b>개미</b>(미국 레딧 금융 커뮤니티, ApeWisdom·Tradestie 공개 집계), 아랫줄은 <b>미디어</b>(WSJ·MarketWatch 공개 헤드라인의 회사명 언급). 오늘 열의 톤(강세 N%)과 베이스라인 보정 기준은 각 패널 상단에 설명되어 있습니다. 양쪽 오늘 TOP 20에 동시에 든 종목에는 개미×미디어 표시가 붙습니다. 미디어 집계는 헤드라인의 회사명 매칭 기반이라 동명 이의어 오탐이 일부 섞일 수 있습니다. 수치만 표시하며 원문은 게시하지 않습니다.</div>
+    <div class="grid2" id="buzzgrid"></div>
     <h2>Signals</h2>
     <div class="sub" id="pulse-sub"></div>
     <div class="seg" id="pulseseg">
@@ -216,9 +219,6 @@
     <div class="sub">언급량이 수익을 설명하는지 검증하는 코너입니다. 위 "스크리너 통과 종목" 중 첫 등재 후 평균 수익률을 언급군과 무언급군으로 나눠 매일 비교합니다.</div>
     <div class="grid2" id="noise"></div>
     <div id="nz-div"></div>
-    <h2>Market Buzz</h2>
-    <div class="sub" id="buzz-sub">위 리스트와 달리 <b>스크리닝 조건 없이</b> 시장 전체에서 언급량이 많은 종목 순수 랭킹입니다. 윗줄은 <b>개미</b>(미국 레딧 금융 커뮤니티, ApeWisdom·Tradestie 공개 집계), 아랫줄은 <b>미디어</b>(WSJ·MarketWatch 공개 헤드라인의 회사명 언급). 오늘 열의 톤(강세 N%)과 베이스라인 보정 기준은 아래 패널 상단에 설명되어 있습니다. 양쪽 오늘 TOP 20에 동시에 든 종목에는 개미×미디어 표시가 붙습니다. 미디어 집계는 헤드라인의 회사명 매칭 기반이라 동명 이의어 오탐이 일부 섞일 수 있습니다. 수치만 표시하며 원문은 게시하지 않습니다.</div>
-    <div class="grid2" id="buzzgrid"></div>
   </section>
 
   <section class="page" id="p-sketch">
@@ -308,7 +308,7 @@
 </div>
 
 <script src="data.js"></script>
-<script src="app.js?v=58"></script>
+<script src="app.js?v=59"></script>
 <script src="hero-bg.js"></script>
 </body>
 </html>

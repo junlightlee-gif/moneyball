@@ -27,6 +27,20 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  /* 종목 로고: KR=토스증권 정적 아이콘(종목코드), US=ticker-logos 리포(jsDelivr). 없으면 onerror로 제거 */
+  function logoImg(mkt, tk) {
+    const t = String(tk == null ? "" : tk).trim();
+    if (!t) return "";
+    const src = mkt === "kr"
+      ? `https://static.toss.im/png-icons/securities/icn-sec-fill-${encodeURIComponent(t)}.png`
+      : `https://cdn.jsdelivr.net/gh/davidepalazzo/ticker-logos@main/ticker_icons/${encodeURIComponent(t.toUpperCase())}.png`;
+    return `<img class="slogo" src="${src}" alt="" loading="lazy" onerror="this.remove()">`;
+  }
+  /* 데이터 제공자 로고(파비콘) */
+  function provLogo(domain, name) {
+    return `<img class="plogo" src="https://www.google.com/s2/favicons?domain=${domain}&sz=64" alt="${esc(name)}" title="${esc(name)}" loading="lazy" onerror="this.remove()">`;
+  }
+
   const STATUS = { ok: ["정상", "ok"], warn: ["재검토", "warn"], halt: ["중단검토", "halt"] };
   const pctCls = (x) => (x > 0.0005 ? "pos" : x < -0.0005 ? "neg" : "flat");
   const pct = (x, dp = 1) => (x > 0 ? "+" : "") + (x * 100).toFixed(dp) + "%";
@@ -189,7 +203,7 @@
     const det = (r.spk || r.fin)
       ? stockDetail({ spark: r.spk, hi52: r.hi52, lo52: r.lo52, fin: r.fin, chg: r.chg }, mkt) : "";
     return `<div class="nzstk">
-      <div class="nzname">${esc(r.n)} <span class="tk">${esc(r.t)}</span></div>
+      <div class="nzname">${logoImg(mkt, r.t)}${esc(r.n)} <span class="tk">${esc(r.t)}</span></div>
       <div class="nzmeta">
         <span>현재가 <b>${fmtPx(mkt, r.close)}</b></span>
         <span>당일 <b class="${pctCls((r.chg || 0) / 100)}">${r.chg == null ? "—" : pct(r.chg / 100)}</b></span>
@@ -280,7 +294,7 @@
 
   function stkSpan(mkt, tk, name, ctx, chg, label) {
     return `<span class="stk" data-mkt="${mkt}" data-tk="${esc(tk)}" data-n="${esc(name)}"
-      data-ctx="${esc(ctx || "")}"${chg != null ? ` data-chg="${chg}"` : ""}>${esc(label || name)}</span>`;
+      data-ctx="${esc(ctx || "")}"${chg != null ? ` data-chg="${chg}"` : ""}>${logoImg(mkt, tk)}${esc(label || name)}</span>`;
   }
 
   function memberTable(mem, mkt, theme) {
@@ -704,7 +718,7 @@
         const ext = t.mkt === "kr"
           ? `<a href="https://m.stock.naver.com/domestic/stock/${p.t}/total" target="_blank" rel="noopener">네이버 증권 ↗</a>`
           : `<a href="https://finance.yahoo.com/quote/${p.t}" target="_blank" rel="noopener">Yahoo Finance ↗</a>`;
-        return `<tr class="xrow"><td class="nm">${esc(p.n)} <span class="mini mono">${esc(p.t)}</span><span class="rcaret">▾</span></td>
+        return `<tr class="xrow"><td class="nm">${logoImg(t.mkt, p.t)}${esc(p.n)} <span class="mini mono">${esc(p.t)}</span><span class="rcaret">▾</span></td>
         <td>${mdDate(p.ed)}</td><td>${p.bars}</td>
         <td>${fmtPx(t.mkt, p.ep)}</td><td>${fmtPx(t.mkt, p.px)}</td>
         <td class="${pctCls(p.ret || 0)}" style="font-weight:600">${p.ret == null ? "—" : pct(p.ret)}</td></tr>
@@ -718,7 +732,7 @@
     const pend = t.pend || [];
     $("pendbox").innerHTML = pend.length ? `<div class="panel">` + pend.map((o) =>
       `<div class="jrow"><span class="chip ${o.type === "buy" ? "ok" : "halt"}">${esc(String(o.type).toUpperCase())}</span>
-        <span class="nm">${esc(o.n)} <span class="mini mono">${esc(o.t)}</span></span>
+        <span class="nm">${logoImg(t.mkt, o.t)}${esc(o.n)} <span class="mini mono">${esc(o.t)}</span></span>
         <span class="mini">다음 시가 체결 예약</span>
         <span class="why ${esc(o.why)}">${esc(o.why || "signal")}</span>
         <span class="mini mono">${mdDate(o.d)}</span></div>`).join("") + `</div>` : "";
@@ -732,7 +746,7 @@
         : "감시 종목 없음 (약세장 매집 신호 대기)";
       $("cands").innerHTML = wl.length ? `<table class="g">
         <tr><th>종목</th><th>등재일</th><th>현재가</th><th>MA150 괴리</th><th>주간거래량</th></tr>` +
-        wl.map((r) => `<tr><td class="nm mono">${esc(r.t)}</td><td>${mdDate(r.listed)}</td>
+        wl.map((r) => `<tr><td class="nm mono">${logoImg("us", r.t)}${esc(r.t)}</td><td>${mdDate(r.listed)}</td>
           <td class="mono">${fmtPx("us", r.px)}</td>
           <td class="${pctCls(r.gap || 0)}" style="font-weight:600">${r.gap == null ? "—" : pct(r.gap)}</td>
           <td class="mono">${r.vr == null ? "—" : r.vr.toFixed(1) + "배"}</td></tr>`).join("") + "</table>"
@@ -756,7 +770,7 @@
         ? stockDetail({ spark: r.spk, hi52: r.hi52, lo52: r.lo52, fin: r.fin, chg: r.chg }, t.mkt)
         : "";
       return `<div class="crow${det ? "" : " nodet"}"><div class="prow">${(r.star || pendSet.has(r.t)) ? '<span class="star">★</span>' : ""}
-        <span class="nm">${esc(r.n)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
+        <span class="nm">${logoImg(t.mkt, r.t)}${esc(r.n)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
         <span class="mono mini">${fmtPx(t.mkt, r.close)}</span>${chg}
         <span class="score">${r.s}</span>
         <span class="mini mono" style="width:38px;text-align:right">${r.streak}일째</span></div>
@@ -937,10 +951,10 @@
     const toneNote = med == null ? "" :
       `<div class="mini" style="margin-top:4px;font-weight:400">톤 = StockTwits 유저가 태그한 긍부정 중 강세 비율. 태그는 보유자 위주라 수치가 강세 쪽으로 치우치므로(오늘 20종목 중앙값 <b>${med}%</b>), 색상은 중앙값 대비 ±10%p 기준입니다. 중앙값보다 크게 낮으면 비율이 50%를 넘어도 사실상 약세 신호입니다.</div>`;
     el.innerHTML =
-      panel(`<b>개미 · 오늘 TOP 20</b> · 레딧 24시간 언급 (${B.updated})${toneNote}`, B.d1, "d1", "") +
-      panel(`<b>개미 · 누적 TOP 20</b> · 일별 합산 (${B.since}부터)`, B.cum, "cum", "") +
-      panel(`<b>미디어 · 오늘 TOP 20</b> · WSJ·MarketWatch 헤드라인 (${B.updated})`, B.md1, "md1", "오늘 헤드라인에서 매칭된 종목이 없습니다.") +
-      panel(`<b>미디어 · 누적 TOP 20</b> · 일별 합산 (${B.msince || B.updated}부터)`, B.mcum, "mcum", "다음 집계부터 적립됩니다.");
+      panel(`<b>개미 · 오늘 TOP 20</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")}${provLogo("tradestie.com", "Tradestie")} · 레딧 24시간 언급 (${B.updated})${toneNote}`, B.d1, "d1", "") +
+      panel(`<b>개미 · 누적 TOP 20</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")} · 일별 합산 (${B.since}부터)`, B.cum, "cum", "") +
+      panel(`<b>미디어 · 오늘 TOP 20</b> ${provLogo("wsj.com", "WSJ")}${provLogo("marketwatch.com", "MarketWatch")} · WSJ·MarketWatch 헤드라인 (${B.updated})`, B.md1, "md1", "오늘 헤드라인에서 매칭된 종목이 없습니다.") +
+      panel(`<b>미디어 · 누적 TOP 20</b> ${provLogo("wsj.com", "WSJ")}${provLogo("marketwatch.com", "MarketWatch")} · 일별 합산 (${B.msince || B.updated}부터)`, B.mcum, "mcum", "다음 집계부터 적립됩니다.");
   }
   document.querySelectorAll("#pulseseg button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#pulseseg button").forEach((x) => x.classList.toggle("on", x === b));

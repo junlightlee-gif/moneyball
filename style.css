@@ -770,3 +770,9 @@ footer .manifesto { font-family: var(--serif); font-style: italic; font-size: 15
 #cf-send { padding: 7px 16px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
   background: color-mix(in srgb, var(--acc) 15%, transparent); color: var(--acc); font-weight: 600; font-size: 13px; }
 #cf-send:disabled { opacity: .5; }
+/* 종목·제공자 로고 */
+.slogo { width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 5px;
+  object-fit: contain; background: #fff; flex: none; }
+.plogo { width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin: 0 1px 0 4px;
+  object-fit: contain; background: #fff; }
+.nzname .slogo, .g td.nm .slogo { vertical-align: -3px; }
