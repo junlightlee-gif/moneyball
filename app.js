@@ -1641,7 +1641,11 @@
       try { await window.MB.reset(email); $("g-stat").textContent = "재설정 메일을 보냈습니다. 메일함을 확인해주세요"; }
       catch (e) { $("g-stat").textContent = FB_ERR[e && e.code] || "메일 발송에 실패했습니다"; }
     });
-    $("g-back").addEventListener("click", () => { location.hash = "#home"; });
+    $("g-back").addEventListener("click", () => {
+      gateShow(false);
+      if ($("g-stat")) $("g-stat").textContent = "";
+      if (location.hash && location.hash !== "#home") location.hash = "#home";
+    });
   }
   if ($("h-signin")) $("h-signin").addEventListener("click", () => { gateSetMode("signin"); gateShow(true); });
   if ($("h-join")) $("h-join").addEventListener("click", () => { gateSetMode("join"); gateShow(true); });
