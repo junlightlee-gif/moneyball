@@ -864,3 +864,10 @@ footer .manifesto { font-style: normal; }
 .joinbtn[hidden], .signin[hidden], #h-member[hidden] { display: none !important; }
 #h-member { cursor: pointer; }
 .gate-card .glink + .glink { margin-top: 6px; }
+
+#g-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 46px;
+  margin-bottom: 14px; border: 0; border-radius: 999px; background: #F2F4F8; color: #1A1D24;
+  font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
+#g-google:hover { background: #fff; }
+.g-or { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: var(--ph); font-size: 11.5px; }
+.g-or::before, .g-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }

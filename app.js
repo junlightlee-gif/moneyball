@@ -1579,6 +1579,8 @@
     "auth/invalid-email": "이메일 형식을 확인해주세요",
     "auth/too-many-requests": "시도가 너무 많습니다. 잠시 후 다시 해주세요",
     "auth/network-request-failed": "네트워크 오류입니다. 다시 시도해주세요",
+    "auth/popup-blocked": "팝업이 차단됐습니다. 팝업 허용 후 다시 시도해주세요",
+    "auth/account-exists-with-different-credential": "같은 이메일로 이미 가입돼 있습니다. 이메일 로그인을 이용해주세요",
   };
   if ($("g-join")) {
     const doAuth = async () => {
@@ -1608,6 +1610,23 @@
       $("g-join").disabled = false;
     };
     $("g-join").addEventListener("click", doAuth);
+    if ($("g-google")) $("g-google").addEventListener("click", async () => {
+      if (!window.MB) { $("g-stat").textContent = "인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요"; return; }
+      try {
+        const res = await window.MB.google();
+        if (res && res._tokenResponse && res._tokenResponse.isNewUser) {
+          fetch("https://moneyball-contact.junlight-lee.workers.dev/contact", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ msg: "[JOIN] 신규 회원가입(Google): " + (res.user && res.user.email || ""), website: "" }),
+          }).catch(() => {});
+        }
+        $("g-stat").textContent = "환영합니다 ✓";
+        setTimeout(() => { gateShow(false); $("g-stat").textContent = ""; }, 600);
+      } catch (e) {
+        if (e && (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request")) return;
+        $("g-stat").textContent = FB_ERR[e && e.code] || "Google 로그인에 실패했습니다";
+      }
+    });
     [$("g-email"), $("g-pass")].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") doAuth(); }));
     $("g-mode").addEventListener("click", () => gateSetMode(gateMode === "join" ? "signin" : "join"));
     $("g-reset").addEventListener("click", async () => {
