@@ -130,35 +130,8 @@
   drawLamps();
   setInterval(drawLamps, 1000);
 
-  /* ── 헤더 우측: 회전 one-liner ── */
   const sgnp = (v) => (v > 0 ? "+" : "") + v + "%";
-  const HL = [];
   const kLead = D.kr && D.kr.lead, uLead = D.lead;
-  const RG = D.regime || {};
-  ["kr", "us"].forEach((m) => {
-    const r = RG[m];
-    if (r && r.bull === false) HL.push(`REGIME ${r.idx} < 200일선, 모의투자 신규 진입 중단(현금 모드)`);
-  });
-  if (D.flow && D.flow.kr && D.flow.kr.in && D.flow.kr.in[0]) {
-    const f0 = D.flow.kr.in[0];
-    HL.push(`쏠림 1위 ${f0.name}${f0.heat != null ? " " + f0.heat.toFixed(1) + "×" : ""}`);
-  }
-  HL.push("시장의 합의는 데이터보다 자주 틀린다");
-  HL.push("SIGNAL>NOISE");
-  (function rotHL() {
-    const el = $("hline");
-    if (!el || !HL.length) return;
-    let i = 0;
-    el.textContent = HL[0];
-    setInterval(() => {
-      el.classList.add("fade");
-      setTimeout(() => {
-        i = (i + 1) % HL.length;
-        el.textContent = HL[i];
-        el.classList.remove("fade");
-      }, 450);
-    }, 7000);
-  })();
 
   /* ── TODAY: Consensus Check (소음 모니터) ── */
   function nzCard(mkt, lead) {
