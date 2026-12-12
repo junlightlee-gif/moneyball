@@ -92,6 +92,8 @@ Disallow: /
 
 # ── 일반 검색엔진은 허용 (데이터 파일 제외) ─────────────
 User-agent: *
+Disallow: /internal/
+Disallow: /api/
 Disallow: /data.js
 Disallow: /sketch.js
 Allow: /
