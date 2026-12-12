@@ -1549,39 +1549,82 @@
     $("ds-info").textContent = `${DL.page} / ${DL.pages} · 총 ${comma(r.data.total || rows.length)}건`;
   }
 
-  /* ── 회원 게이트 (소프트월: 이메일 가입 시 열림) ── */
+  /* ── 회원 게이트 (Firebase 이메일/비밀번호 인증) ── */
   const GATED = ["flow", "paper", "pulse"];
   const member = () => { try { return localStorage.getItem("mb-member"); } catch (e) { return null; } };
+  let gateMode = "join"; // "join" | "signin"
   function authUI() {
     const m = member();
     const el = $("h-member");
-    if (el) { el.hidden = !m; el.textContent = m || ""; }
+    if (el) { el.hidden = !m; el.textContent = m || ""; el.title = "클릭하면 로그아웃"; }
     if ($("h-signin")) $("h-signin").hidden = !!m;
     if ($("h-join")) $("h-join").hidden = !!m;
   }
   function gateShow(on) { if ($("gate")) $("gate").hidden = !on; }
+  function gateSetMode(mode) {
+    gateMode = mode;
+    const join = mode === "join";
+    $("g-join").textContent = join ? "무료로 시작하기 →" : "로그인 →";
+    $("g-mode").textContent = join ? "이미 회원이신가요? 로그인" : "처음이신가요? 무료 가입";
+    $("g-pass").autocomplete = join ? "new-password" : "current-password";
+    $("g-reset").hidden = join;
+    $("g-stat").textContent = "";
+  }
+  const FB_ERR = {
+    "auth/email-already-in-use": "이미 가입된 이메일입니다. 아래에서 로그인해주세요",
+    "auth/invalid-credential": "이메일 또는 비밀번호가 맞지 않습니다",
+    "auth/wrong-password": "이메일 또는 비밀번호가 맞지 않습니다",
+    "auth/user-not-found": "가입되지 않은 이메일입니다",
+    "auth/weak-password": "비밀번호는 6자 이상이어야 합니다",
+    "auth/invalid-email": "이메일 형식을 확인해주세요",
+    "auth/too-many-requests": "시도가 너무 많습니다. 잠시 후 다시 해주세요",
+    "auth/network-request-failed": "네트워크 오류입니다. 다시 시도해주세요",
+  };
   if ($("g-join")) {
-    const doJoin = async () => {
+    const doAuth = async () => {
       const email = ($("g-email").value || "").trim();
+      const pass = $("g-pass").value || "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("g-stat").textContent = "이메일 형식을 확인해주세요"; return; }
+      if (pass.length < 6) { $("g-stat").textContent = "비밀번호는 6자 이상이어야 합니다"; return; }
+      if (!window.MB) { $("g-stat").textContent = "인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요"; return; }
       $("g-join").disabled = true;
-      $("g-stat").textContent = "등록 중…";
+      $("g-stat").textContent = gateMode === "join" ? "가입 중…" : "로그인 중…";
       try {
-        fetch("https://moneyball-contact.junlight-lee.workers.dev/contact", {
-          method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ msg: "[JOIN] 무료 회원가입: " + email, from: email, website: "" }),
-        }).catch(() => {});
-        localStorage.setItem("mb-member", email);
-      } catch (e) {}
-      $("g-stat").textContent = "환영합니다 ✓";
-      authUI();
-      setTimeout(() => { gateShow(false); $("g-stat").textContent = ""; $("g-join").disabled = false; }, 700);
+        if (gateMode === "join") {
+          await window.MB.join(email, pass);
+          fetch("https://moneyball-contact.junlight-lee.workers.dev/contact", {
+            method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ msg: "[JOIN] 신규 회원가입: " + email, from: email, website: "" }),
+          }).catch(() => {});
+        } else {
+          await window.MB.signin(email, pass);
+        }
+        $("g-stat").textContent = "환영합니다 ✓";
+        setTimeout(() => { gateShow(false); $("g-stat").textContent = ""; $("g-pass").value = ""; }, 600);
+      } catch (e) {
+        $("g-stat").textContent = FB_ERR[e && e.code] || "실패했습니다. 다시 시도해주세요";
+        if (e && e.code === "auth/email-already-in-use") gateSetMode("signin"), $("g-stat").textContent = FB_ERR[e.code];
+      }
+      $("g-join").disabled = false;
     };
-    $("g-join").addEventListener("click", doJoin);
-    $("g-email").addEventListener("keydown", (e) => { if (e.key === "Enter") doJoin(); });
+    $("g-join").addEventListener("click", doAuth);
+    [$("g-email"), $("g-pass")].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") doAuth(); }));
+    $("g-mode").addEventListener("click", () => gateSetMode(gateMode === "join" ? "signin" : "join"));
+    $("g-reset").addEventListener("click", async () => {
+      const email = ($("g-email").value || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("g-stat").textContent = "재설정 메일을 보낼 이메일을 먼저 입력해주세요"; return; }
+      if (!window.MB) return;
+      try { await window.MB.reset(email); $("g-stat").textContent = "재설정 메일을 보냈습니다. 메일함을 확인해주세요"; }
+      catch (e) { $("g-stat").textContent = FB_ERR[e && e.code] || "메일 발송에 실패했습니다"; }
+    });
     $("g-back").addEventListener("click", () => { location.hash = "#home"; });
   }
-  ["h-signin", "h-join"].forEach((id) => { if ($(id)) $(id).addEventListener("click", () => gateShow(true)); });
+  if ($("h-signin")) $("h-signin").addEventListener("click", () => { gateSetMode("signin"); gateShow(true); });
+  if ($("h-join")) $("h-join").addEventListener("click", () => { gateSetMode("join"); gateShow(true); });
+  if ($("h-member")) $("h-member").addEventListener("click", () => {
+    if (window.MB && confirm("로그아웃할까요?")) window.MB.signout();
+  });
+  window.mbAuthChanged = () => { authUI(); setPage(); };
   authUI();
 
   /* ── 모바일 하단 탭 더보기 시트 ── */

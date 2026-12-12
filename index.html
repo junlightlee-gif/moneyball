@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
 <header>
@@ -336,13 +336,37 @@
     <h3>회원 전용 화면입니다</h3>
     <p>FLOWS·PORTFOLIO·SIGNALS는 무료 가입 후 이용할 수 있습니다.<br>이메일만 있으면 10초면 끝납니다. 스팸은 보내지 않습니다.</p>
     <input id="g-email" type="email" placeholder="이메일 주소" autocomplete="email">
+    <input id="g-pass" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password">
     <button id="g-join" type="button">무료로 시작하기 →</button>
     <div class="mini" id="g-stat"></div>
+    <button id="g-mode" type="button" class="glink">이미 회원이신가요? 로그인</button>
+    <button id="g-reset" type="button" class="glink" hidden>비밀번호를 잊으셨나요?</button>
     <button id="g-back" type="button" class="glink">나중에 할게요, 홈으로</button>
   </div>
 </div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+const app = initializeApp({
+  apiKey: "AIzaSyBd_ue2SKnPIq3-XhRM9HU8RDMVForpwcQ",
+  authDomain: "moneyball-106a1.firebaseapp.com",
+  projectId: "moneyball-106a1",
+  appId: "1:832302654278:web:1e931e1aa2f23ebe1d3b47"
+});
+const auth = getAuth(app);
+window.MB = {
+  join: (e, p) => createUserWithEmailAndPassword(auth, e, p),
+  signin: (e, p) => signInWithEmailAndPassword(auth, e, p),
+  signout: () => signOut(auth),
+  reset: (e) => sendPasswordResetEmail(auth, e),
+};
+onAuthStateChanged(auth, (u) => {
+  try { u ? localStorage.setItem("mb-member", u.email) : localStorage.removeItem("mb-member"); } catch (e) {}
+  if (window.mbAuthChanged) window.mbAuthChanged(u ? u.email : null);
+});
+</script>
 <script src="data.js"></script>
-<script src="app.js?v=62"></script>
+<script src="app.js?v=63"></script>
 
 <script src="hero-bg.js"></script>
 </body>

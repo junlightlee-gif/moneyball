@@ -862,3 +862,5 @@ footer .manifesto { font-style: normal; }
   font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .glink:hover { color: var(--ink2); }
 .joinbtn[hidden], .signin[hidden], #h-member[hidden] { display: none !important; }
+#h-member { cursor: pointer; }
+.gate-card .glink + .glink { margin-top: 6px; }
