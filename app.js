@@ -133,11 +133,6 @@
   /* ── 헤더 우측: 회전 one-liner ── */
   const sgnp = (v) => (v > 0 ? "+" : "") + v + "%";
   const HL = [];
-  const kLead = D.kr && D.kr.lead, uLead = D.lead;
-  if (kLead && kLead.avg_talk != null && kLead.avg_zero != null)
-    HL.push(`KR 언급군 ${sgnp(kLead.avg_talk)} vs 무언급 ${sgnp(kLead.avg_zero)} · 언급군 ${kLead.avg_talk >= kLead.avg_zero ? "우위" : "열위"}`);
-  if (uLead && uLead.avg_talk != null && uLead.avg_zero != null)
-    HL.push(`US 언급군 ${sgnp(uLead.avg_talk)} vs 무언급 ${sgnp(uLead.avg_zero)} · 언급군 ${uLead.avg_talk >= uLead.avg_zero ? "우위" : "열위"}`);
   const RG = D.regime || {};
   ["kr", "us"].forEach((m) => {
     const r = RG[m];
@@ -583,29 +578,74 @@
   (function masters() {
     const el = $("mstrip");
     if (!el) return;
-    const O = "#2962FF", G = "#717A89";
-    const bars = Array.from({ length: 15 }, (_, i) =>
-      `<rect x="${14 + i * 13}" y="102" width="6" height="${6 + (i % 4) * 3}" fill="${G}" opacity=".55"/>`).join("");
+    const O = "#2962FF", A = "#4D7CFF", G = "#717A89";
+    const FX = (k) => `<defs>
+      <pattern id="${k}-h" width="4.6" height="4.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="4.6" stroke="${A}" stroke-width=".55" opacity=".55"/></pattern>
+      <pattern id="${k}-h2" width="3.1" height="3.1" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+        <line x1="0" y1="0" x2="0" y2="3.1" stroke="${G}" stroke-width=".4" opacity=".4"/></pattern>
+      <radialGradient id="${k}-v" cx="50%" cy="42%" r="78%">
+        <stop offset="52%" stop-color="#000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient>
+      <filter id="${k}-n" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 .62  0 0 0 0 .72  0 0 0 0 1  0 0 0 .05 0"/></filter>
+      </defs>`;
+    const OVER = (k) => `<rect width="220" height="120" fill="url(#${k}-v)"/>` +
+      `<rect width="220" height="120" filter="url(#${k}-n)"/>`;
+    const GRID = Array.from({ length: 5 }, (_, i) =>
+      `<line x1="10" y1="${24 + i * 20}" x2="210" y2="${24 + i * 20}" stroke="${G}" stroke-width=".55" opacity=".4"/>`).join("");
+    const box3 = (k, x, y, w, h, d, hot) =>
+      `<path d="M${x},${y} h${w} v${h} h-${w} Z" fill="${hot ? `url(#${k}-h)` : "none"}" stroke="${hot ? O : G}" stroke-width="${hot ? 1.9 : 1}"/>` +
+      `<path d="M${x},${y} l${d},-${d} h${w} l-${d},${d} Z" fill="url(#${k}-h2)" stroke="${hot ? O : G}" stroke-width="${hot ? 1.4 : .8}" opacity=".95"/>` +
+      `<path d="M${x + w},${y} l${d},-${d} v${h} l-${d},${d} Z" fill="url(#${k}-h2)" stroke="${hot ? O : G}" stroke-width="${hot ? 1.4 : .8}" opacity=".7"/>`;
+    const gbars = Array.from({ length: 16 }, (_, i) => {
+      const hts = [6, 9, 5, 11, 7, 13, 8, 10, 12, 9, 14, 10, 13, 15, 11, 16][i];
+      const up = [0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1][i];
+      return `<rect x="${12 + i * 12.4}" y="${116 - hts}" width="7" height="${hts}" fill="${up ? `url(#gv-h)` : "none"}" stroke="${up ? A : G}" stroke-width=".7" opacity="${up ? .9 : .55}"/>`;
+    }).join("");
     const ART = {
-      liv: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
-        <polyline points="12,95 55,95 55,75 100,75 100,55 150,55 150,30 206,30" fill="none" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>${bars}</svg>`,
-      dar: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
-        <rect x="16" y="80" width="52" height="30" fill="none" stroke="${G}" stroke-width="1.6"/>
-        <rect x="80" y="52" width="52" height="30" fill="none" stroke="${G}" stroke-width="1.6"/>
-        <rect x="144" y="24" width="52" height="30" fill="none" stroke="${O}" stroke-width="2.2"/>
-        <path d="M170,18 L170,4 M163,11 L170,4 L177,11" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round"/>
-        <polyline points="30,96 55,88 68,80 95,70 112,62 128,56 158,44 170,36" fill="none" stroke="${O}" stroke-width="1.4" opacity=".55"/></svg>`,
-      wei: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
-        <path d="M12,90 C38,88 48,86 58,78 C80,58 100,40 126,33 C152,27 166,29 182,38 C196,46 202,56 210,64" fill="none" stroke="${O}" stroke-width="2.4"/>
-        <path d="M12,97 C46,95 76,74 126,47 C162,36 190,46 212,60" fill="none" stroke="${G}" stroke-width="1.5" stroke-dasharray="5 4"/>
-        <circle cx="58" cy="78" r="3.4" fill="${O}"/><circle cx="126" cy="33" r="3.4" fill="${O}"/></svg>`,
-      min: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
-        <line x1="60" y1="50" x2="178" y2="50" stroke="${G}" stroke-width="1.3" stroke-dasharray="5 4"/>
-        <polyline points="12,38 36,88 62,34 88,76 112,44 132,66 150,52 164,60 176,54 206,16" fill="none" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></svg>`,
-      gra: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">
-        <polyline points="12,42 60,39 110,44 160,40 206,43" fill="none" stroke="${G}" stroke-width="2"/>
-        <polyline points="12,100 60,88 110,74 160,58 206,42" fill="none" stroke="${O}" stroke-width="2.4" stroke-dasharray="7 5"/>
-        <path d="M196,52 L206,42 L196,38" fill="none" stroke="${O}" stroke-width="2"/></svg>`,
+      liv: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">${FX("lv")}${GRID}
+        <path d="M10,104 L52,104 L52,84 L96,84 L96,62 L142,62 L142,38 L192,38 L192,22 L210,22 L210,104 Z" fill="url(#lv-h2)" opacity=".65"/>
+        <polyline points="10,104 52,104 52,84 96,84 96,62 142,62 142,38 192,38 192,22 210,22" fill="none" stroke="${O}" stroke-width="2.1" stroke-linejoin="round"/>
+        <g fill="${A}"><circle cx="52" cy="104" r="2.3"/><circle cx="96" cy="84" r="2.8"/><circle cx="142" cy="62" r="3.3"/><circle cx="192" cy="38" r="3.8"/></g>
+        <g font-family="JetBrains Mono,monospace" font-size="6.4" fill="${G}">
+          <text x="57" y="100">1st</text><text x="101" y="79">2nd</text><text x="147" y="57">3rd</text><text x="197" y="33">4th</text></g>
+        ${OVER("lv")}</svg>`,
+      dar: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">${FX("dv")}${GRID}
+        <polyline points="20,102 40,88 60,86 86,76 102,64 120,60 150,48 168,38 180,30" fill="none" stroke="${G}" stroke-width="1" opacity=".75"/>
+        ${box3("dv", 14, 78, 46, 28, 9, false)}${box3("dv", 78, 52, 46, 28, 9, false)}${box3("dv", 142, 26, 46, 28, 9, true)}
+        <path d="M165,14 L165,3 M159,9 L165,3 L171,9" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="180" cy="30" r="2.8" fill="${O}"/>
+        ${OVER("dv")}</svg>`,
+      wei: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">${FX("wv")}
+        <g stroke="${G}" stroke-width=".55" opacity=".5"><line x1="58" y1="16" x2="58" y2="108"/><line x1="124" y1="16" x2="124" y2="108"/><line x1="172" y1="16" x2="172" y2="108"/></g>
+        <path d="M10,98 C34,97 46,92 58,82 C78,60 100,38 124,29 C146,22 160,24 172,31 C186,39 198,58 210,80 L210,112 L10,112 Z" fill="url(#wv-h2)" opacity=".75"/>
+        <path d="M10,98 C34,97 46,92 58,82 C78,60 100,38 124,29 C146,22 160,24 172,31 C186,39 198,58 210,80" fill="none" stroke="${O}" stroke-width="2.1"/>
+        <path d="M10,103 C40,101 62,86 98,58 C130,37 158,34 178,44 C194,52 204,66 212,80" fill="none" stroke="${A}" stroke-width="1.1" stroke-dasharray="5 4" opacity=".85"/>
+        <g font-family="Instrument Serif,serif" font-size="11" fill="${G}" opacity=".9">
+          <text x="28" y="24">I</text><text x="86" y="24">II</text><text x="144" y="24">III</text><text x="188" y="24">IV</text></g>
+        <circle cx="58" cy="82" r="3.1" fill="${O}"/>
+        ${OVER("wv")}</svg>`,
+      min: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">${FX("mv")}
+        <path d="M12,30 L178,50 L178,62 L12,98 Z" fill="url(#mv-h2)" opacity=".6"/>
+        <line x1="12" y1="30" x2="178" y2="50" stroke="${G}" stroke-width=".85" opacity=".85"/>
+        <line x1="12" y1="98" x2="178" y2="62" stroke="${G}" stroke-width=".85" opacity=".85"/>
+        <line x1="56" y1="50" x2="200" y2="50" stroke="${A}" stroke-width=".95" stroke-dasharray="5 4" opacity=".7"/>
+        <polyline points="12,34 34,92 58,40 80,84 100,48 118,76 134,54 148,70 160,56 170,64 178,56" fill="none" stroke="${O}" stroke-width="1.9" stroke-linejoin="round"/>
+        <polyline points="178,56 186,48 206,16" fill="none" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="178" cy="56" r="3.2" fill="${O}"/>
+        <g font-family="JetBrains Mono,monospace" font-size="6.4" fill="${G}">
+          <text x="24" y="112">-27%</text><text x="88" y="112">-15%</text><text x="136" y="112">-8%</text><text x="164" y="112">-4%</text></g>
+        ${OVER("mv")}</svg>`,
+      gra: `<svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet">${FX("gv")}${gbars}
+        <polyline points="12,34 44,30 76,36 108,32 140,38 172,36 206,44" fill="none" stroke="${G}" stroke-width="1.5"/>
+        <path d="M199,38 L206,44 L199,48" fill="none" stroke="${G}" stroke-width="1.3"/>
+        <polyline points="12,100 44,92 76,86 108,74 140,64 172,54 206,40" fill="none" stroke="${O}" stroke-width="2.2"/>
+        <path d="M198,42 L206,40 L203,48" fill="none" stroke="${O}" stroke-width="1.6"/>
+        <g font-family="JetBrains Mono,monospace" font-size="6.6">
+          <text x="12" y="26" fill="${G}">PRICE</text><text x="12" y="92" fill="${A}">OBV</text></g>
+        ${OVER("gv")}</svg>`,
     };
     const MASTERS = [
       { k: "liv", init: "L", en: "LIVERMORE", n: "제시 리버모어", s: "테이프 리딩 · 피라미딩 · 1877–1940", q: "큰돈은 생각이 아니라, 버티고 앉아 있는 데서 나온다" },

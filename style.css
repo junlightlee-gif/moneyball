@@ -114,8 +114,8 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
   font-size: 118px; line-height: 1.1; color: rgba(41, 98, 255, .13);
   pointer-events: none; }
 .mcard .mart { position: absolute; inset: 0; width: 100%; height: 100%; }
-.mcard .mart svg { position: absolute; left: 0; right: 0; top: 18px; width: 100%;
-  height: 54%; opacity: .45; transition: opacity .4s; }
+.mcard .mart svg { position: absolute; left: 0; right: 0; top: 8px; width: 100%;
+  height: 64%; opacity: .5; transition: opacity .4s; }
 .mcard.on .mart svg { opacity: 1; }
 .mcard .mtxt { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 18px;
   z-index: 2; opacity: 0; transform: translateY(10px);
