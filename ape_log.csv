@@ -199,3 +199,103 @@
 2026-12-11,SO,Southern Company,7,26
 2026-12-11,WMT,Walmart,7,15
 2026-12-11,LAES,SEALSQ,6,18
+2026-12-12,NVDA,NVIDIA,534,3181
+2026-12-12,SPY,SPDR S&P 500 ETF Trust,250,602
+2026-12-12,GOOG,Alphabet (Google),140,1007
+2026-12-12,MU,Micron Technology,112,478
+2026-12-12,QQQ,Invesco QQQ ETF,89,188
+2026-12-12,GOOGL,Alphabet (Google),72,190
+2026-12-12,DTE,DTE Energy,60,396
+2026-12-12,AMD,AMD,48,313
+2026-12-12,MSTR,MicroStrategy,40,247
+2026-12-12,MSFT,Microsoft,39,148
+2026-12-12,AVGO,Broadcom,37,283
+2026-12-12,TSLA,Tesla,36,136
+2026-12-12,META,Meta Platforms (Facebook),36,64
+2026-12-12,NOW,ServiceNow,34,132
+2026-12-12,GME,GameStop,33,106
+2026-12-12,SPCX,SpaceX,31,263
+2026-12-12,ORCL,Oracle,30,590
+2026-12-12,NFLX,Netflix,30,50
+2026-12-12,IT,Gartner,30,91
+2026-12-12,NBIS,Nebius Group,30,67
+2026-12-12,CRWV,CoreWeave,26,1060
+2026-12-12,SNDK,Sandisk,23,38
+2026-12-12,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,21,39
+2026-12-12,AM,Antero Midstream,19,38
+2026-12-12,AMZN,Amazon,18,42
+2026-12-12,ET,Energy Transfer Partners,18,57
+2026-12-12,VOO,Vanguard S&P 500 ETF,16,1336
+2026-12-12,RKLB,Rocket Lab USA,16,325
+2026-12-12,DELL,Dell,15,21
+2026-12-12,AGI,Alamos Gold,15,86
+2026-12-12,AAPL,Apple,13,30
+2026-12-12,YOU,CLEAR Secure,13,37
+2026-12-12,PL,Planet Labs,13,22
+2026-12-12,OI,O-I Glass,12,11
+2026-12-12,NET,Cloudflare,12,17
+2026-12-12,IREN,Iris Energy,12,19
+2026-12-12,LINK,Interlink Electronics,12,14
+2026-12-12,ASTS,AST SpaceMobile,11,114
+2026-12-12,COST,Costco,10,94
+2026-12-12,INTC,Intel,9,25
+2026-12-12,SMCI,Supermicro,9,17
+2026-12-12,TSM,TSMC,8,12
+2026-12-12,IBKR,Interactive Brokers,8,26
+2026-12-12,TLT,BlackRock Institutional Trust Company N.A. - BTC iShares 20+ Year Trea,8,10
+2026-12-12,EU,enCore Energy,8,14
+2026-12-12,RDDT,Reddit,8,28
+2026-12-12,ALL,Allstate,7,118
+2026-12-12,PFG,Principal,7,17
+2026-12-12,MS,Morgan Stanley,7,114
+2026-12-12,TQQQ,ProShares Trust - ProShares UltraPro QQQ,7,26
+2026-12-12,HOOD,Robinhood,7,33
+2026-12-12,IBM,IBM,6,6
+2026-12-12,IP,International Paper,6,34
+2026-12-12,SO,Southern Company,6,9
+2026-12-12,WB,Weibo,6,29
+2026-12-12,IQ,iQIYI,6,6
+2026-12-12,PANW,Palo Alto Networks,6,14
+2026-12-12,BE,Bloom Energy,6,234
+2026-12-12,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",6,10
+2026-12-12,IWM,BlackRock Institutional Trust Company N.A. - BTC iShares Russell 2000,6,10
+2026-12-12,QQQM,Invesco Exchange-Traded Fund Trust II - Invesco NASDAQ 100 ETF,6,26
+2026-12-12,FCF,First Commonwealth Financial Corp,6,7
+2026-12-12,NKE,Nike,5,15
+2026-12-12,DB,Deutsche Bank,5,29
+2026-12-12,VC,Visteon,5,15
+2026-12-12,CC,Chemours,5,25
+2026-12-12,GO,Grocery Outlet,5,10
+2026-12-12,MAGA,ETF Series Solutions Trust - Point Bridge GOP Stock Tracker ETF,5,41
+2026-12-12,VTI,Vanguard Total Stock Market ETF,5,24
+2026-12-12,FOR,Forestar Group,5,10
+2026-12-12,UP,Wheels Up,5,11
+2026-12-12,OG,Onion Global,5,6
+2026-12-12,DC,Dakota Gold,5,35
+2026-12-12,KO,Coca-Cola,4,20
+2026-12-12,GE,General Electric,4,7
+2026-12-12,GL,Globe Life,4,18
+2026-12-12,ICE,Intercontinental Exchange,4,15
+2026-12-12,UNH,UnitedHealth,4,7
+2026-12-12,REAL,The RealReal,4,51
+2026-12-12,ON,ON Semiconductor,4,11
+2026-12-12,JUST,Goldman Sachs ETF Trust - Goldman Sachs Just Us Large Cap Equity ETF,4,12
+2026-12-12,GLD,SSgA SPDR Gold Shares,4,9
+2026-12-12,TBF,ProShares Trust - ProShares Short 20+ Year Treasury,4,24
+2026-12-12,SOXS,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bear 3X Share,4,15
+2026-12-12,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,4,15
+2026-12-12,CD,Chindata,4,4
+2026-12-12,API,Agora.io,4,30
+2026-12-12,PR,Permian Resources,4,8
+2026-12-12,WAY,Waystar,4,12
+2026-12-12,SELF,Global Self Storage,4,-16
+2026-12-12,TP,Ticketplus,4,15
+2026-12-12,MA,Mastercard,3,6
+2026-12-12,HD,Home Depot,3,4
+2026-12-12,BA,Boeing,3,6
+2026-12-12,MCD,McDonald,3,4
+2026-12-12,BP,BP,3,4
+2026-12-12,CMG,Chipotle Mexican Grill,3,-11
+2026-12-12,CL,Colgate-Palmolive,3,8
+2026-12-12,CRM,Salesforce,3,8
+2026-12-12,WEN,Wendy’s Company,3,6
