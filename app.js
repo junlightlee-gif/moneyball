@@ -583,7 +583,7 @@
   (function masters() {
     const el = $("mstrip");
     if (!el) return;
-    const O = "#3D5AFE", G = "#717A89";
+    const O = "#2962FF", G = "#717A89";
     const bars = Array.from({ length: 15 }, (_, i) =>
       `<rect x="${14 + i * 13}" y="102" width="6" height="${6 + (i % 4) * 3}" fill="${G}" opacity=".55"/>`).join("");
     const ART = {
@@ -1042,7 +1042,7 @@
       for (let x = 0; x <= cv.width; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
       for (let y = 0; y <= cv.height; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
       if (SK.pts.length > 1) {
-        ctx.strokeStyle = css.getPropertyValue("--amb").trim() || "#5C73FF";
+        ctx.strokeStyle = css.getPropertyValue("--amb").trim() || "#4D7CFF";
         ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.lineCap = "round";
         ctx.beginPath();
         SK.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));

@@ -5,7 +5,7 @@
   --bg: #0A0B0E; --card: #15171D; --tint: #1A1D24; --tint2: #21252E;
   --line: #23272F; --line2: #1D2127; --line-strong: #3A4049;
   --ink: #F2F4F8; --ink2: #9BA3B4; --mut: #848D9C; --ph: #5D6573;
-  --acc: #3D5AFE; --acc-h: #5C73FF; --acc-soft: #151B38; --acc-ink: #8B9DFF; --acc-line: #2C3A77;
+  --acc: #2962FF; --acc-h: #4D7CFF; --acc-soft: #0E1B3D; --acc-ink: #7FA3FF; --acc-line: #2A4BA8;
   --up: #2FCB7E; --up-soft: #0F2219; --up-ink: #5BD893;
   --dn: #FF5C5C; --dn-soft: #2A1313; --dn-ink: #FF8A80;
   --info: #5B9BFF; --info-soft: #121D33; --info-ink: #8AB6FF;
@@ -16,7 +16,7 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, .4);
   --shadow-lg: 0 16px 40px -16px rgba(0, 0, 0, .7);
   --dotgrid: radial-gradient(circle, rgba(242, 244, 248, .04) 1px, transparent 1px);
-  --amb: #3D5AFE; --amb-dim: #2C3A77; --amb-bg: #151B38;
+  --amb: #2962FF; --amb-dim: #2A4BA8; --amb-bg: #0E1B3D;
   --ok: #2FCB7E; --warn: #FFB020; --halt: #FF5C5C;
   --panel: var(--card); --panel2: var(--tint2);
   --mono: "JetBrains Mono", "Consolas", monospace;
@@ -111,7 +111,7 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
   transition: flex-grow .55s cubic-bezier(.22, .8, .3, 1); }
 .mcard.on { flex-grow: 4.4; }
 .mcard .minit { position: absolute; right: 8px; top: -6px; font-family: var(--serif);
-  font-size: 118px; line-height: 1.1; color: rgba(61, 90, 254, .13);
+  font-size: 118px; line-height: 1.1; color: rgba(41, 98, 255, .13);
   pointer-events: none; }
 .mcard .mart { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mcard .mart svg { position: absolute; left: 0; right: 0; top: 18px; width: 100%;
@@ -124,7 +124,7 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
 .mcard.on .mtxt { opacity: 1; transform: none; }
 .mcard .mq { font-family: var(--serif); font-style: italic; font-size: 17.5px;
   color: #ECEEF2; line-height: 1.45; word-break: keep-all; }
-.mcard .mn { margin-top: 9px; font-size: 12.5px; font-weight: 800; color: #8B9DFF; }
+.mcard .mn { margin-top: 9px; font-size: 12.5px; font-weight: 800; color: #7FA3FF; }
 .mcard .ms { font-size: 10px; color: #8A93A2; margin-top: 2px; }
 /* ── 종목 드릴다운 패널 ── */
 .stk { cursor: pointer; border-bottom: 1px dotted var(--line-strong); }
@@ -557,7 +557,7 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
   color: var(--ink); font-family: var(--mono); font-size: 12.5px; padding: 6px 8px;
   border-radius: var(--r-sm); text-align: right; -moz-appearance: textfield; }
 .sknum input:focus { outline: none; border-color: var(--acc);
-  box-shadow: 0 0 0 3px rgba(61, 90, 254, .15); }
+  box-shadow: 0 0 0 3px rgba(41, 98, 255, .15); }
 .skrow { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 2px 12px;
   align-items: center; padding: 9px 14px; border: 1px solid var(--line);
   border-radius: var(--r); background: var(--card); margin-bottom: 6px;
@@ -626,7 +626,7 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
   background: var(--card); border: 1px solid var(--line); color: var(--ink);
   font-size: 13px; padding: 9px 14px; border-radius: 999px; min-width: 0; }
 .wlrow input:focus, .dlog input:focus, .dsbar input:focus { outline: none;
-  border-color: var(--acc); box-shadow: 0 0 0 3px rgba(61, 90, 254, .15); }
+  border-color: var(--acc); box-shadow: 0 0 0 3px rgba(41, 98, 255, .15); }
 .wlrow input { width: 240px; }
 .wlrow button, .dlog button, .dsbar button, .dpg button {
   border: 1px solid var(--acc); background: var(--acc); color: #fff;
@@ -792,9 +792,9 @@ footer .manifesto { font-style: normal; }
 .featviz .svcviz { border: 0; background: transparent; padding: 0; }
 .featviz .svclive { margin-top: 10px; }
 .fbadge { position: absolute; top: -30px; right: -16px; width: 78px; height: 78px; border-radius: 50%;
-  background: linear-gradient(135deg, #6A5CFF 0%, #3D5AFE 100%);
+  background: linear-gradient(135deg, #5470FF 0%, #2962FF 100%);
   display: flex; align-items: center; justify-content: center; z-index: 2;
-  box-shadow: 0 14px 34px -12px rgba(61, 90, 254, .55); }
+  box-shadow: 0 14px 34px -12px rgba(41, 98, 255, .55); }
 .feat.rev .fbadge { right: auto; left: -16px; }
 .fbadge svg { width: 32px; height: 32px; stroke: #fff; fill: none; stroke-width: 1.7;
   stroke-linecap: round; stroke-linejoin: round; }
