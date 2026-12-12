@@ -120,7 +120,7 @@
   function drawTicks(dt) {
     var K = S.ticks, s = T * 0.00045, i, k, h, m;
     S.evIn -= dt;
-    if (S.evIn <= 0) {
+    if (S.evIn <= 0 && K.length) {
       k = K[(K.length * (0.15 + 0.85 * Math.random())) | 0];
       k.spike = 1; k.amp = H * (0.25 + Math.random() * 0.3); S.evIn = 18 + Math.random() * 45;
     }
