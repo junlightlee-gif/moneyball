@@ -133,6 +133,7 @@
   /* ── 헤더 우측: 회전 one-liner ── */
   const sgnp = (v) => (v > 0 ? "+" : "") + v + "%";
   const HL = [];
+  const kLead = D.kr && D.kr.lead, uLead = D.lead;
   const RG = D.regime || {};
   ["kr", "us"].forEach((m) => {
     const r = RG[m];
