@@ -1550,7 +1550,7 @@
   }
 
   /* ── 회원 게이트 (Firebase 이메일/비밀번호 인증) ── */
-  const GATED = ["flow", "paper", "pulse"];
+  const GATED = ["paper", "pulse"];
   const member = () => { try { return localStorage.getItem("mb-member"); } catch (e) { return null; } };
   let gateMode = "join"; // "join" | "signin"
   function authUI() {
@@ -1610,6 +1610,10 @@
       $("g-join").disabled = false;
     };
     $("g-join").addEventListener("click", doAuth);
+    if ($("g-naver")) $("g-naver").addEventListener("click", () => {
+      if (!window.MB) { $("g-stat").textContent = "인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요"; return; }
+      window.MB.naver();
+    });
     if ($("g-google")) $("g-google").addEventListener("click", async () => {
       if (!window.MB) { $("g-stat").textContent = "인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요"; return; }
       try {
