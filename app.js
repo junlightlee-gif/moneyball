@@ -132,6 +132,7 @@
 
   const sgnp = (v) => (v > 0 ? "+" : "") + v + "%";
   const kLead = D.kr && D.kr.lead, uLead = D.lead;
+  const RG = D.regime || {};
 
   /* ── TODAY: Consensus Check (소음 모니터) ── */
   function nzCard(mkt, lead) {
