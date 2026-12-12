@@ -655,9 +655,11 @@
       { k: "min", init: "M", en: "MINERVINI", n: "마크 미너비니", s: "SEPA · VCP · 전미 투자 챔피언", q: "틀리는 것은 불가피하다. 틀린 채로 머무는 것은 선택이다" },
       { k: "gra", init: "G", en: "GRANVILLE", n: "조셉 그랜빌", s: "OBV · 거래량 선행 분석 · 1923–2013", q: "열에 아홉, 주가가 약한 이유를 알게 됐을 때 천장은 이미 한참 지나 있다" },
     ];
+    const PHOTO = new URLSearchParams(location.search).has("artphoto");
     el.innerHTML = MASTERS.map((m, i) => `<div class="mcard${i === 0 ? " on" : ""}" data-i="${i}">
       <span class="minit">${m.init}</span>
-      <div class="mart">${ART[m.k]}</div>
+      ${PHOTO ? `<img class="mbg" src="img/masters/${m.k}.jpg" alt="" loading="lazy"><div class="mbg-scrim"></div>`
+              : `<div class="mart">${ART[m.k]}</div>`}
       <div class="mtxt"><div class="mq">“${m.q}”</div><div class="mn">${m.n}</div><div class="ms">${m.s}</div></div>
       <span class="mvert">${m.en}</span></div>`).join("");
     let mi = 0, mTimer = null;

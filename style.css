@@ -877,3 +877,10 @@ footer .manifesto { font-style: normal; }
 #g-naver:hover { background: #04D162; }
 #g-naver[hidden] { display: none !important; }
 #h-logout[hidden] { display: none !important; }
+
+/* 어록 카드 사진 배경 변형 (?artphoto=1) */
+.mcard .mbg { position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: .34; transition: opacity .45s; }
+.mcard.on .mbg { opacity: .62; }
+.mcard .mbg-scrim { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10,11,14,.14) 0%, rgba(10,11,14,.46) 52%, rgba(10,11,14,.92) 82%); }
