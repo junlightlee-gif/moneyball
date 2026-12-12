@@ -10,7 +10,7 @@
   var mode = MODES.indexOf(q) >= 0 ? q : (cv.dataset.bg || 'flow');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var W = 0, H = 0, dpr = 1, mobile = false, raf = 0, running = false, visible = true, T = 0;
-  var ACC = [255, 90, 31], GRY = [150, 158, 170], INK = [91, 100, 114], CARD = '#fff';
+  var ACC = [61, 90, 254], GRY = [150, 158, 170], INK = [91, 100, 114], CARD = '#fff';
   // 테마 색은 CSS 변수에서 읽는다 (다크/라이트 전환 시 즉시 반영)
   function hex(v, dflt) {
     v = (v || '').trim(); if (v.charAt(0) !== '#') return dflt;

@@ -79,16 +79,6 @@
     `<span>${esc(t.label)} <b>${fmtEq(t.mkt, t.equity)}</b> <b class="${pctCls(t.day)}">${pct(t.day)}</b></span>`
   ).join("");
 
-  /* ── 테마 토글 (라이트/다크) ── */
-  const themeBtn = $("themeBtn");
-  if (themeBtn) themeBtn.onclick = () => {
-    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try { localStorage.setItem("mb-theme", next); } catch (e) {}
-    const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", next === "dark" ? "#0E1013" : "#F7F7F8");
-    window.dispatchEvent(new CustomEvent("mb-theme", { detail: next }));
-  };
   window.addEventListener("mb-theme", () => {
     kcLive.forEach((box) => {
       if (document.contains(box) && box._kcBars) kcRender(box, box._kcUnit || "D");
@@ -593,7 +583,7 @@
   (function masters() {
     const el = $("mstrip");
     if (!el) return;
-    const O = "#FF5A1F", G = "#717A89";
+    const O = "#3D5AFE", G = "#717A89";
     const bars = Array.from({ length: 15 }, (_, i) =>
       `<rect x="${14 + i * 13}" y="102" width="6" height="${6 + (i % 4) * 3}" fill="${G}" opacity=".55"/>`).join("");
     const ART = {
@@ -1052,7 +1042,7 @@
       for (let x = 0; x <= cv.width; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
       for (let y = 0; y <= cv.height; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
       if (SK.pts.length > 1) {
-        ctx.strokeStyle = css.getPropertyValue("--amb").trim() || "#ffa028";
+        ctx.strokeStyle = css.getPropertyValue("--amb").trim() || "#5C73FF";
         ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.lineCap = "round";
         ctx.beginPath();
         SK.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
@@ -1559,12 +1549,57 @@
     $("ds-info").textContent = `${DL.page} / ${DL.pages} · 총 ${comma(r.data.total || rows.length)}건`;
   }
 
+  /* ── 회원 게이트 (소프트월: 이메일 가입 시 열림) ── */
+  const GATED = ["flow", "paper", "pulse"];
+  const member = () => { try { return localStorage.getItem("mb-member"); } catch (e) { return null; } };
+  function authUI() {
+    const m = member();
+    const el = $("h-member");
+    if (el) { el.hidden = !m; el.textContent = m || ""; }
+    if ($("h-signin")) $("h-signin").hidden = !!m;
+    if ($("h-join")) $("h-join").hidden = !!m;
+  }
+  function gateShow(on) { if ($("gate")) $("gate").hidden = !on; }
+  if ($("g-join")) {
+    const doJoin = async () => {
+      const email = ($("g-email").value || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("g-stat").textContent = "이메일 형식을 확인해주세요"; return; }
+      $("g-join").disabled = true;
+      $("g-stat").textContent = "등록 중…";
+      try {
+        fetch("https://moneyball-contact.junlight-lee.workers.dev/contact", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ msg: "[JOIN] 무료 회원가입: " + email, from: email, website: "" }),
+        }).catch(() => {});
+        localStorage.setItem("mb-member", email);
+      } catch (e) {}
+      $("g-stat").textContent = "환영합니다 ✓";
+      authUI();
+      setTimeout(() => { gateShow(false); $("g-stat").textContent = ""; $("g-join").disabled = false; }, 700);
+    };
+    $("g-join").addEventListener("click", doJoin);
+    $("g-email").addEventListener("keydown", (e) => { if (e.key === "Enter") doJoin(); });
+    $("g-back").addEventListener("click", () => { location.hash = "#home"; });
+  }
+  ["h-signin", "h-join"].forEach((id) => { if ($(id)) $(id).addEventListener("click", () => gateShow(true)); });
+  authUI();
+
+  /* ── 모바일 하단 탭 더보기 시트 ── */
+  if ($("bmore")) {
+    $("bmore").addEventListener("click", (e) => { e.stopPropagation(); $("bsheet").hidden = !$("bsheet").hidden; });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#bsheet") && !e.target.closest("#bmore")) $("bsheet").hidden = true;
+    });
+  }
+
   /* ── 라우팅 ── */
   function setPage() {
     const p = (location.hash || "#home").slice(1);
     const valid = ["home", "flow", "news", "paper", "pulse", "sketch", "deals"].includes(p) ? p : "home";
-    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.p === valid));
+    document.querySelectorAll("nav a, #bsheet a").forEach((a) => a.classList.toggle("on", a.dataset.p === valid));
     document.querySelectorAll("main .page").forEach((s) => s.classList.toggle("on", s.id === "p-" + valid));
+    if ($("bsheet")) $("bsheet").hidden = true;
+    gateShow(GATED.includes(valid) && !member());
     const tape = $("tape");
     if (tape) tape.style.display = valid === "paper" ? "" : "none";
     if (valid === "paper") renderPaper();
