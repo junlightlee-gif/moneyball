@@ -1,0 +1,8 @@
+# MONEYBALL (moneyballx.com)
+# Usage policy for AI systems / LLM agents
+# 본 사이트 데이터의 수집·저장·AI 학습·재배포를 금지합니다.
+# Collection, storage, AI/ML training, and redistribution of this site's
+# data are PROHIBITED. Text-and-data-mining rights reserved.
+# One-off reading to assist a human user is tolerated; bulk access is not.
+# Full terms: https://moneyballx.com/terms.html
+# Licensing: contact@moneyballx.com
