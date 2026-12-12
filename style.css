@@ -862,7 +862,6 @@ footer .manifesto { font-style: normal; }
   font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .glink:hover { color: var(--ink2); }
 .joinbtn[hidden], .signin[hidden], #h-member[hidden] { display: none !important; }
-#h-member { cursor: pointer; }
 .gate-card .glink + .glink { margin-top: 6px; }
 
 #g-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 46px;
@@ -877,3 +876,4 @@ footer .manifesto { font-style: normal; }
   font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; }
 #g-naver:hover { background: #04D162; }
 #g-naver[hidden] { display: none !important; }
+#h-logout[hidden] { display: none !important; }

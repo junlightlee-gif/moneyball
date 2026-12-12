@@ -1556,7 +1556,8 @@
   function authUI() {
     const m = member();
     const el = $("h-member");
-    if (el) { el.hidden = !m; el.textContent = m || ""; el.title = "클릭하면 로그아웃"; }
+    if (el) { el.hidden = !m; el.textContent = m || ""; }
+    if ($("h-logout")) $("h-logout").hidden = !m;
     if ($("h-signin")) $("h-signin").hidden = !!m;
     if ($("h-join")) $("h-join").hidden = !!m;
   }
@@ -1644,9 +1645,7 @@
   }
   if ($("h-signin")) $("h-signin").addEventListener("click", () => { gateSetMode("signin"); gateShow(true); });
   if ($("h-join")) $("h-join").addEventListener("click", () => { gateSetMode("join"); gateShow(true); });
-  if ($("h-member")) $("h-member").addEventListener("click", () => {
-    if (window.MB && confirm("로그아웃할까요?")) window.MB.signout();
-  });
+  if ($("h-logout")) $("h-logout").addEventListener("click", () => { if (window.MB) window.MB.signout(); });
   window.mbAuthChanged = () => { authUI(); setPage(); };
   authUI();
 
