@@ -886,3 +886,15 @@ footer .manifesto { font-style: normal; }
 .mcard.on .mbg { opacity: .62; }
 .mcard .mbg-scrim { position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(10,11,14,.14) 0%, rgba(10,11,14,.46) 52%, rgba(10,11,14,.92) 82%); }
+
+/* ── i18n toggle ── */
+html[data-lang="en"] .lk{display:none!important}
+html[data-lang="ko"] .le{display:none!important}
+.lang{display:flex;gap:4px;align-items:center}
+.lang button{display:flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--line);
+color:var(--mut);border-radius:8px;padding:4px 8px;font:600 10.5px/1 "JetBrains Mono",monospace;
+letter-spacing:.5px;cursor:pointer;transition:color .15s,border-color .15s}
+.lang button:hover{color:var(--ink)}
+.lang button.on{color:var(--ink);border-color:var(--acc-line);background:var(--acc-soft)}
+.lang svg{border-radius:2px;display:block;flex:none}
+@media(max-width:860px){.lang button b{display:none}.lang button{padding:4px 6px}}

@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"MONEYBALL 머니볼엑스","alternateName":"머니볼엑스","url":"https://moneyballx.com/","description":"테마 자금흐름·수급·종목 언급량 데이터 대시보드","publisher":{"@type":"Organization","name":"MONEYBALL","url":"https://moneyballx.com/"}}</script>
 <meta name="theme-color" content="#0A0B0E">
+<script>(function(){var l=null;try{l=localStorage.getItem("mbx-lang")}catch(e){}if(l!=="ko"&&l!=="en")l=((navigator.language||"").toLowerCase().indexOf("ko")===0)?"ko":"en";document.documentElement.setAttribute("data-lang",l);})();</script>
 <meta name="robots" content="index, follow, noai, noimageai">
 <meta name="naver-site-verification" content="1480690c6cf1f0afbc708ea6921834251cbaa11c" />
 <meta name="tdm-reservation" content="1">
@@ -24,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
 <header>
@@ -42,6 +43,7 @@
       <a href="#deals" data-p="deals">DEALS</a>
     </nav>
     <div class="hutil">
+      <span class="lang" id="langseg"><button data-l="ko" type="button"><svg width="16" height="11" viewBox="0 0 16 11"><rect width="16" height="11" rx="1.5" fill="#fff"/><path d="M8 2.6a2.9 2.9 0 0 1 2.9 2.9H5.1A2.9 2.9 0 0 1 8 2.6Z" fill="#CD2E3A"/><path d="M10.9 5.5A2.9 2.9 0 0 1 5.1 5.5Z" fill="#0047A0"/><rect width="16" height="11" rx="1.5" fill="none" stroke="#2c313b" stroke-width=".5"/></svg><b>KOR</b></button><button data-l="en" type="button"><svg width="16" height="11" viewBox="0 0 16 11"><rect width="16" height="11" rx="1.5" fill="#B22234"/><g fill="#fff"><rect y="1.6" width="16" height="1.2"/><rect y="4" width="16" height="1.2"/><rect y="6.4" width="16" height="1.2"/><rect y="8.8" width="16" height="1.2"/></g><rect width="7" height="5.2" rx="1" fill="#3C3B6E"/><rect width="16" height="11" rx="1.5" fill="none" stroke="#2c313b" stroke-width=".5"/></svg><b>ENG</b></button></span>
       <span id="h-member" hidden></span>
       <a class="signin" id="h-logout" hidden>Log out</a>
       <a class="signin" id="h-signin">Sign in</a>
@@ -60,12 +62,13 @@
       <canvas class="hero-canvas" data-bg="ticks"></canvas>
       <div class="hero-in hero-grid">
         <div class="hero-copy">
-          <h1>주가는 결과다,<br><em>수급이 원인이다</em></h1>
-          <div class="heroattr">조셉 그랜빌, 『New Key to Stock Market Profits』</div>
-          <div class="herosub">테마 자금흐름·시장 뉴스·모의투자 성과·소셜 신호를 하나의 공개 대시보드에 모았습니다.<br>
-          여기 올리는 전략은 전부 실계좌 전 단계의 공개 모의투자로 검증합니다.</div>
+          <h1><span class="lk">주가는 결과다,<br><em>수급이 원인이다</em></span><span class="le">Price is the effect,<br><em>money flow is the cause</em></span></h1>
+          <div class="heroattr"><span class="lk">조셉 그랜빌, 『New Key to Stock Market Profits』</span><span class="le">Joseph Granville, New Key to Stock Market Profits</span></div>
+          <div class="herosub"><span class="lk">테마 자금흐름·시장 뉴스·모의투자 성과·소셜 신호를 하나의 공개 대시보드에 모았습니다.<br>
+          여기 올리는 전략은 전부 실계좌 전 단계의 공개 모의투자로 검증합니다.</span><span class="le">Sector fund flows, market news, paper-trading results and social signals on one public dashboard.<br>
+          Every strategy here is validated in public paper trading before any real capital.</span></div>
           <div class="hcta">
-            <a class="pri" href="#flow">오늘의 자금 흐름 →</a>
+            <a class="pri" href="#flow"><span class="lk">오늘의 자금 흐름 →</span><span class="le">Today's money flows →</span></a>
           </div>
         </div>
         <div class="mstrip" id="mstrip" aria-label="추세추종 대가들"></div>
@@ -82,9 +85,9 @@
       </div>
       <div class="featcopy">
         <span class="svctag">FLOWS</span>
-        <h3>돈이 몰리는 곳을 먼저 본다</h3>
-        <p>전 종목 거래대금을 테마·업종으로 묶어 당일 쏠림 배율과 1개월 지속 수급, 그리고 각 테마의 주도주를 매일 집계합니다. US 업종 분류는 나스닥 공식 스크리너 기준입니다.</p>
-        <a class="featgo" href="#flow">자금 흐름 보기 →</a>
+        <h3><span class="lk">돈이 몰리는 곳을 먼저 본다</span><span class="le">See where the money goes first</span></h3>
+        <p><span class="lk">전 종목 거래대금을 테마·업종으로 묶어 당일 쏠림 배율과 1개월 지속 수급, 그리고 각 테마의 주도주를 매일 집계합니다. US 업종 분류는 나스닥 공식 스크리너 기준입니다.</span><span class="le">Every stock's traded value grouped into themes and sectors: daily concentration, one-month persistent flows and each theme's leading stock. US sectors follow the official Nasdaq screener.</span></p>
+        <a class="featgo" href="#flow"><span class="lk">자금 흐름 보기 →</span><span class="le">View flows →</span></a>
       </div>
     </section>
     <section class="feat rev">
@@ -95,9 +98,9 @@
       </div>
       <div class="featcopy">
         <span class="svctag">NEWS</span>
-        <h3>소음을 걷어낸 헤드라인</h3>
-        <p>시장을 움직인 기사를 키워드 스코어로 선별하고, 급등 테마의 배경 기사를 주도주 뉴스에서 찾아 연결합니다.</p>
-        <a class="featgo" href="#news">시장 뉴스 보기 →</a>
+        <h3><span class="lk">소음을 걷어낸 헤드라인</span><span class="le">Headlines without the noise</span></h3>
+        <p><span class="lk">시장을 움직인 기사를 키워드 스코어로 선별하고, 급등 테마의 배경 기사를 주도주 뉴스에서 찾아 연결합니다.</span><span class="le">Market-moving articles selected by keyword scoring, with surging themes linked to their leading stocks’ news.</span></p>
+        <a class="featgo" href="#news"><span class="lk">시장 뉴스 보기 →</span><span class="le">View market news →</span></a>
       </div>
     </section>
     <section class="feat">
@@ -108,9 +111,9 @@
       </div>
       <div class="featcopy">
         <span class="svctag">PORTFOLIO</span>
-        <h3>전략을 모의투자로 검증한다</h3>
-        <p>11개 전략의 모의투자 운용 기록입니다. 체결·손익은 물론 미리 정해 둔 리스크 기준선까지 그대로 공개합니다.</p>
-        <a class="featgo" href="#paper">운용 성과 보기 →</a>
+        <h3><span class="lk">전략을 모의투자로 검증한다</span><span class="le">Strategies proven in paper trading</span></h3>
+        <p><span class="lk">11개 전략의 모의투자 운용 기록입니다. 체결·손익은 물론 미리 정해 둔 리스크 기준선까지 그대로 공개합니다.</span><span class="le">Live paper-trading records of 11 strategies. Fills, P&L and the pre-registered risk baselines are all public.</span></p>
+        <a class="featgo" href="#paper"><span class="lk">운용 성과 보기 →</span><span class="le">View performance →</span></a>
       </div>
     </section>
     <section class="feat rev">
@@ -121,9 +124,9 @@
       </div>
       <div class="featcopy">
         <span class="svctag">SIGNALS</span>
-        <h3>언급량은 수익이 아니다</h3>
-        <p>스크리너를 통과한 종목의 소셜 언급량을 매일 집계해, 많이 언급된 종목이 실제로 더 오르는지 추적합니다.</p>
-        <a class="featgo" href="#pulse">시그널 보기 →</a>
+        <h3><span class="lk">언급량은 수익이 아니다</span><span class="le">Mentions are not returns</span></h3>
+        <p><span class="lk">스크리너를 통과한 종목의 소셜 언급량을 매일 집계해, 많이 언급된 종목이 실제로 더 오르는지 추적합니다.</span><span class="le">Daily social-mention counts for screener-passed stocks, tracking whether the most-talked-about names actually outperform.</span></p>
+        <a class="featgo" href="#pulse"><span class="lk">시그널 보기 →</span><span class="le">View signals →</span></a>
       </div>
     </section>
     <section class="feat">
@@ -134,9 +137,9 @@
       </div>
       <div class="featcopy">
         <span class="svctag">SKETCH</span>
-        <h3>차트 모양으로 검색한다</h3>
-        <p>원하는 차트 모양을 손으로 그리면, 지금 그 모양을 만들고 있는 종목을 전 종목에서 스캔합니다.</p>
-        <a class="featgo" href="#sketch">패턴 그리러 가기 →</a>
+        <h3><span class="lk">차트 모양으로 검색한다</span><span class="le">Search by chart shape</span></h3>
+        <p><span class="lk">원하는 차트 모양을 손으로 그리면, 지금 그 모양을 만들고 있는 종목을 전 종목에서 스캔합니다.</span><span class="le">Draw the chart shape you want; we scan the whole market for stocks forming it right now.</span></p>
+        <a class="featgo" href="#sketch"><span class="lk">패턴 그리러 가기 →</span><span class="le">Draw a pattern →</span></a>
       </div>
     </section>
     <section class="feat rev">
@@ -147,9 +150,9 @@
       </div>
       <div class="featcopy">
         <span class="svctag">DEALS</span>
-        <h3>상장 전 기업의 신호를 한 화면에서</h3>
-        <p>DART 공시를 정규화해 예비심사·주관계약·펀드만기 신호를 한 화면에서 검색합니다. 전체 검색은 무료 가입으로 열립니다.</p>
-        <a class="featgo" href="#deals">딜 스크리너 열기 →</a>
+        <h3><span class="lk">상장 전 기업의 신호를 한 화면에서</span><span class="le">Pre-IPO signals on one screen</span></h3>
+        <p><span class="lk">DART 공시를 정규화해 예비심사·주관계약·펀드만기 신호를 한 화면에서 검색합니다. 전체 검색은 무료 가입으로 열립니다.</span><span class="le">DART filings normalized into searchable signals: listing reviews, underwriting mandates, fund maturities. Full search opens with a free account.</span></p>
+        <a class="featgo" href="#deals"><span class="lk">딜 스크리너 열기 →</span><span class="le">Open deal screener →</span></a>
       </div>
     </section>
     </div>
@@ -159,10 +162,10 @@
           <textarea id="cf-msg" rows="4" maxlength="2000" placeholder="문의 내용을 적어주세요"></textarea>
           <input id="cf-from" type="text" maxlength="120" placeholder="회신 받을 연락처 (이메일·텔레그램, 선택)">
           <input id="cf-web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div class="cf-row"><button id="cf-send" type="button">보내기</button><span id="cf-stat" class="mini"></span></div>
+          <div class="cf-row"><button id="cf-send" type="button"><span class="lk">보내기</span><span class="le">Send</span></button><span id="cf-stat" class="mini"></span></div>
         </div>
-        <button id="cf-open" type="button"><svg class="cfab-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> 사이트에서 바로 보내기</button>
-        <a href="https://t.me/moneyballx_bot" target="_blank" rel="noopener"><svg class="cfab-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> 텔레그램으로 문의</a>
+        <button id="cf-open" type="button"><svg class="cfab-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> <span class="lk">사이트에서 바로 보내기</span><span class="le">Send a message here</span></button>
+        <a href="https://t.me/moneyballx_bot" target="_blank" rel="noopener"><svg class="cfab-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> <span class="lk">텔레그램으로 문의</span><span class="le">Contact via Telegram</span></a>
         <button id="cf-copy" type="button" title="클릭하면 주소가 복사됩니다"><svg class="cfab-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/></svg> <span id="cf-copy-t">contact@moneyballx.com</span></button>
       </div>
       <button id="cfab-btn" type="button" aria-label="문의하기"><span class="cfab-dot"></span>CONTACT</button>
@@ -171,23 +174,23 @@
 
   <section class="page" id="p-flow">
     <h2>Money Flows</h2>
-    <div class="sub">쏠림 배율 = 당일 거래대금 ÷ 직전 20일 평균 · 행을 누르면 구성종목 상세 · 👑 = 당일 주도주(거래대금 비중 60% + 등락 40%). <b>KR 테마</b>는 재료 중심 묶음(한 종목이 여러 테마 소속), <b>KR 업종·US 업종</b>은 회사 본업 기준 분류입니다. 주도주 헤드라인이 테마명과 무관하면 수급이 엉뚱한 테마로 집계됐을 가능성이 있습니다.</div>
+    <div class="sub"><span class="lk">쏠림 배율 = 당일 거래대금 ÷ 직전 20일 평균 · 행을 누르면 구성종목 상세 · 👑 = 당일 주도주(거래대금 비중 60% + 등락 40%). <b>KR 테마</b>는 재료 중심 묶음(한 종목이 여러 테마 소속), <b>KR 업종·US 업종</b>은 회사 본업 기준 분류입니다. 주도주 헤드라인이 테마명과 무관하면 수급이 엉뚱한 테마로 집계됐을 가능성이 있습니다.</span><span class="le">Heat = today’s traded value ÷ trailing 20-day average · click a row for members · 👑 = today’s leader (60% value share + 40% change). <b>KR Themes</b> are catalyst-based groups (one stock may belong to several); <b>KR/US Sectors</b> classify by core business. If a leader’s headline looks unrelated to the theme, the flow may be misattributed.</span></div>
     <div class="seg" id="flowseg">
-      <button data-m="kr" class="on">KR 테마</button>
-      <button data-m="kri">KR 업종</button>
-      <button data-m="us">US 업종</button>
+      <button data-m="kr" class="on"><span class="lk">KR 테마</span><span class="le">KR Themes</span></button>
+      <button data-m="kri"><span class="lk">KR 업종</span><span class="le">KR Sectors</span></button>
+      <button data-m="us"><span class="lk">US 업종</span><span class="le">US Sectors</span></button>
     </div>
     <div class="sub" id="flowday"></div>
     <div id="magnet"></div>
     <div id="flowin"></div>
     <h2>Heavyweights</h2>
-    <div class="sub">쏠림과 무관하게 오늘 거래대금 절대액이 가장 큰 테마·섹터입니다. 로봇·반도체처럼 평소에도 돈이 많이 도는 대형 테마의 당일 흐름은 여기서 확인하세요. 배율이 1× 근처면 평소 수준, 그 이상이면 쏠림 리스트와 겹칩니다.</div>
+    <div class="sub"><span class="lk">쏠림과 무관하게 오늘 거래대금 절대액이 가장 큰 테마·섹터입니다. 로봇·반도체처럼 평소에도 돈이 많이 도는 대형 테마의 당일 흐름은 여기서 확인하세요. 배율이 1× 근처면 평소 수준, 그 이상이면 쏠림 리스트와 겹칩니다.</span><span class="le">The largest themes and sectors by absolute traded value today, regardless of heat. Check big, always-liquid themes like robotics or semiconductors here. Near 1× is normal; above that it overlaps the inflow list.</span></div>
     <div id="flowbig"></div>
     <h2>1M Persistent Flows</h2>
-    <div class="sub">한 달(20거래일) 내내 수급이 머문 테마입니다. 점수 = 평상시 대비 초과 거래대금 배율의 합, 지속 = 평소 1.5배 이상이었던 날수. 하루 터지고 식은 테마는 뒤로 밀립니다. 👑 = 주도주(누적 거래대금 비중 60% + 누적 수익률 40%).</div>
+    <div class="sub"><span class="lk">한 달(20거래일) 내내 수급이 머문 테마입니다. 점수 = 평상시 대비 초과 거래대금 배율의 합, 지속 = 평소 1.5배 이상이었던 날수. 하루 터지고 식은 테마는 뒤로 밀립니다. 👑 = 주도주(누적 거래대금 비중 60% + 누적 수익률 40%).</span><span class="le">Themes where money stayed for a full month (20 sessions). Score = sum of excess-volume multiples vs normal; persistence = days above 1.5×. One-day spikes rank low. 👑 = leader (60% cumulative value share + 40% cumulative return).</span></div>
     <div id="flowcum"></div>
     <h2>Outflows</h2>
-    <div class="sub">평소(20일 평균) 거래대금 대비 급감한 테마입니다. 배율 0.4×는 평소의 40% 수준이라는 뜻입니다. 행을 누르면 구성종목 상세와 종목별 주가 차트가 열립니다.</div>
+    <div class="sub"><span class="lk">평소(20일 평균) 거래대금 대비 급감한 테마입니다. 배율 0.4×는 평소의 40% 수준이라는 뜻입니다. 행을 누르면 구성종목 상세와 종목별 주가 차트가 열립니다.</span><span class="le">Themes whose traded value collapsed vs the 20-day average. 0.4× means 40% of normal. Click a row for member detail and price charts.</span></div>
     <div id="flowout"></div>
   </section>
 
@@ -299,10 +302,9 @@
   </section>
 
   <footer>
-    <span class="manifesto">“시장의 합의는 데이터보다 자주 틀린다.”</span><br>
-    MØNEYBALL은 합의된 가격을 의심하는 개인 연구 터미널입니다. 투자 권유·자문이 아니며, 모든 수치는
-    지연·집계 데이터입니다.
-    <div class="mini" style="margin:8px 0"><a href="https://t.me/moneyballx_brief" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600">텔레그램 데일리 브리프 구독 →</a> · <a href="briefs/" style="color:var(--mut)">브리프 아카이브</a> · <a href="terms.html" style="color:var(--mut)">이용약관 · 데이터 정책</a> · 무단 크롤링과 AI 학습 이용을 금지합니다</div>
+    <span class="manifesto"><span class="lk">“시장의 합의는 데이터보다 자주 틀린다.”</span><span class="le">“Consensus is wrong more often than data.”</span></span><br>
+    <span class="lk">MØNEYBALL은 합의된 가격을 의심하는 개인 연구 터미널입니다. 투자 권유·자문이 아니며, 모든 수치는 지연·집계 데이터입니다.</span><span class="le">MØNEYBALL is a personal research terminal that questions consensus prices. Not investment advice; all figures are delayed, aggregated data.</span>
+    <div class="mini" style="margin:8px 0"><a href="https://t.me/moneyballx_brief" target="_blank" rel="noopener" style="color:var(--acc);font-weight:600"><span class="lk">텔레그램 데일리 브리프 구독 →</span><span class="le">Daily brief on Telegram →</span></a> · <a href="briefs/" style="color:var(--mut)"><span class="lk">브리프 아카이브</span><span class="le">Brief archive</span></a> · <a href="terms.html" style="color:var(--mut)"><span class="lk">이용약관 · 데이터 정책</span><span class="le">Terms · Data policy</span></a> · <span class="lk">무단 크롤링과 AI 학습 이용을 금지합니다</span><span class="le">Scraping and AI-training use prohibited</span></div>
     <details class="fsrc">
       <summary>DATA &amp; SOURCES</summary>
       <div>
@@ -328,7 +330,7 @@
     <div class="mini stkp-ctx" id="stkp-ctx"></div>
     <div class="stkp-chart" id="stkp-chart"></div>
     <div class="sklink" id="stkp-links"></div>
-    <div class="mini stkp-note">지연·집계 데이터이며 투자 권유가 아닙니다.</div>
+    <div class="mini stkp-note"><span class="lk">지연·집계 데이터이며 투자 권유가 아닙니다.</span><span class="le">Delayed, aggregated data. Not investment advice.</span></div>
   </div>
 </div>
 
@@ -341,31 +343,31 @@
   <button id="bmore" type="button" aria-label="더보기"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>MORE</button>
 </nav>
 <div id="bsheet" hidden>
-  <a href="#news" data-p="news"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>NEWS · 시장 뉴스</a>
-  <a href="#sketch" data-p="sketch"><svg viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>SKETCH · 패턴 검색</a>
-  <a href="#deals" data-p="deals"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>DEALS · 딜 스크리너</a>
+  <a href="#news" data-p="news"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>NEWS · <span class="lk">시장 뉴스</span><span class="le">Market news</span></a>
+  <a href="#sketch" data-p="sketch"><svg viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>SKETCH · <span class="lk">패턴 검색</span><span class="le">Pattern search</span></a>
+  <a href="#deals" data-p="deals"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>DEALS · <span class="lk">딜 스크리너</span><span class="le">Deal screener</span></a>
 </div>
 <div id="gate" hidden>
   <div class="gate-card">
     <img src="img/logo-white.svg?v=3" alt="MØNEYBALL">
-    <h3>회원 전용 화면입니다</h3>
-    <p>PORTFOLIO·SIGNALS는 무료 가입 후 이용할 수 있습니다.<br>이메일만 있으면 10초면 끝납니다. 스팸은 보내지 않습니다.</p>
+    <h3><span class="lk">회원 전용 화면입니다</span><span class="le">Members-only screen</span></h3>
+    <p><span class="lk">PORTFOLIO·SIGNALS는 무료 가입 후 이용할 수 있습니다.<br>이메일만 있으면 10초면 끝납니다. 스팸은 보내지 않습니다.</span><span class="le">PORTFOLIO and SIGNALS open with a free account.<br>Just an email, takes 10 seconds. No spam.</span></p>
     <button id="g-google" type="button">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      Google로 계속하기
+      <span class="lk">Google로 계속하기</span><span class="le">Continue with Google</span>
     </button>
     <button id="g-naver" type="button">
       <svg width="15" height="15" viewBox="0 0 24 24"><path fill="#fff" d="M16.3 3v9.4L7.9 3H3v18h4.7v-9.4l8.4 9.4H21V3z"/></svg>
-      네이버로 계속하기
+      <span class="lk">네이버로 계속하기</span><span class="le">Continue with Naver</span>
     </button>
-    <div class="g-or"><span>또는 이메일로</span></div>
+    <div class="g-or"><span><span class="lk">또는 이메일로</span><span class="le">or with email</span></span></div>
     <input id="g-email" type="email" placeholder="이메일 주소" autocomplete="email">
     <input id="g-pass" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password">
-    <button id="g-join" type="button">무료로 시작하기 →</button>
+    <button id="g-join" type="button"><span class="lk">무료로 시작하기 →</span><span class="le">Start free →</span></button>
     <div class="mini" id="g-stat"></div>
-    <button id="g-mode" type="button" class="glink">이미 회원이신가요? 로그인</button>
-    <button id="g-reset" type="button" class="glink" hidden>비밀번호를 잊으셨나요?</button>
-    <button id="g-back" type="button" class="glink">나중에 할게요, 홈으로</button>
+    <button id="g-mode" type="button" class="glink"><span class="lk">이미 회원이신가요? 로그인</span><span class="le">Already a member? Log in</span></button>
+    <button id="g-reset" type="button" class="glink" hidden><span class="lk">비밀번호를 잊으셨나요?</span><span class="le">Forgot your password?</span></button>
+    <button id="g-back" type="button" class="glink"><span class="lk">나중에 할게요, 홈으로</span><span class="le">Maybe later, back home</span></button>
   </div>
 </div>
 <script type="module">
@@ -413,7 +415,7 @@ if (mNv) {
 if (location.hash.indexOf("#nverr=") === 0) history.replaceState(null, "", location.pathname + location.search);
 </script>
 <script src="data.js"></script>
-<script src="app.js?v=77"></script>
+<script src="app.js?v=78"></script>
 
 <script src="hero-bg.js?v=2"></script>
 </body>

@@ -1,5 +1,26 @@
 /* MØNEYBALL dashboard — data.js(window.DASH_DATA) 렌더러 */
 (function () {
+  /* ── i18n: 언어 결정·토글 (ko/en) ── */
+  const MBLANG = (function () {
+    try { const s = localStorage.getItem("mbx-lang"); if (s === "ko" || s === "en") return s; } catch (e) {}
+    return ((navigator.language || "").toLowerCase().indexOf("ko") === 0) ? "ko" : "en";
+  })();
+  const T = (ko, en) => MBLANG === "ko" ? ko : en;
+  document.documentElement.setAttribute("data-lang", MBLANG);
+  document.querySelectorAll("#langseg button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.l === MBLANG);
+    b.addEventListener("click", () => {
+      if (b.dataset.l === MBLANG) return;
+      try { localStorage.setItem("mbx-lang", b.dataset.l); } catch (e) {}
+      location.reload();
+    });
+  });
+  if (MBLANG === "en") {
+    const ph = { "cf-msg": "Write your message", "cf-from": "Reply contact (email/Telegram, optional)",
+      "g-email": "Email address", "g-pass": "Password (6+ chars)" };
+    Object.keys(ph).forEach((id) => { const el = document.getElementById(id); if (el) el.placeholder = ph[id]; });
+  }
+
   /* ── 부팅 시퀀스 (클릭/키로 스킵) ── */
   (function boot() {
     const el = document.getElementById("boot"), log = document.getElementById("bootlog");
@@ -89,10 +110,10 @@
   /* ── 히어로 스탯 바 ── */
   const hs = $("herostats");
   if (hs) hs.innerHTML = [
-    [String(P.length || 11), "모의투자 트랙"],
-    ["7,900+", "추적 종목"],
-    ["264", "KR 테마"],
-    ["35,520", "딜 검색 대상 기업"],
+    [String(P.length || 11), T("모의투자 트랙", "Paper tracks")],
+    ["7,900+", T("추적 종목", "Stocks tracked")],
+    ["264", T("KR 테마", "KR themes")],
+    ["35,520", T("딜 검색 대상 기업", "Companies in deal search")],
   ].map(([b, s]) => `<div class="st"><b>${b}</b><span>${s}</span></div>`).join("");
 
   /* ── 헤더 우측: 장 상태 램프 (클라이언트 시계, 휴장일 미반영) ── */
@@ -239,11 +260,11 @@
     const bears = regs.filter((r) => r.bull === false);
     if (bears.length) {
       regEl.innerHTML = `<div class="callout">⚠ REGIME ${chips} ·
-        ${bears.map((r) => `${r.idx} 200일선 아래 (기준 ${r.asof})`).join(" · ")}.
-        미리 등록한 규칙에 따라 해당 시장의 모의투자는 신규 진입·스캔을 멈추고 현금 모드로 대기합니다.
-        보유 종목 관리는 계속됩니다. 모의투자 운용 상태 표시이며 매매 권유가 아닙니다.</div>`;
+        ${bears.map((r) => `${r.idx} ${T("200일선 아래 (기준", "below 200DMA (as of")} ${r.asof})`).join(" · ")}.
+        ${T("미리 등록한 규칙에 따라 해당 시장의 모의투자는 신규 진입·스캔을 멈추고 현금 모드로 대기합니다. 보유 종목 관리는 계속됩니다. 모의투자 운용 상태 표시이며 매매 권유가 아닙니다.",
+            "Per pre-registered rules, paper trading in that market halts new entries and waits in cash. Position management continues. Operating status only, not advice.")}</div>`;
     } else if (regs.length) {
-      regEl.innerHTML = `<div class="note">REGIME ${chips} · 지수 200일선 위, 모의투자 신규 진입 스캔 가동 중입니다.</div>`;
+      regEl.innerHTML = `<div class="note">REGIME ${chips} · ${T("지수 200일선 위, 모의투자 신규 진입 스캔 가동 중입니다.", "Indexes above the 200DMA; new-entry scans are running.")}</div>`;
     }
   }
 
@@ -261,17 +282,17 @@
     if (!mem || !mem.length) return "";
     const fin = mkt === "kr";
     const head = fin
-      ? `<tr><th>종목</th><th>종가</th><th>등락</th><th>거래대금</th><th>비중</th><th>시총</th><th>PER</th><th>PBR</th><th>20D</th></tr>`
-      : `<tr><th>종목</th><th>종가</th><th>등락</th><th>20D</th></tr>`;
+      ? `<tr><th>${T("종목", "Stock")}</th><th>${T("종가", "Close")}</th><th>${T("등락", "Chg")}</th><th>${T("거래대금", "Value")}</th><th>${T("비중", "Share")}</th><th>${T("시총", "Mkt cap")}</th><th>PER</th><th>PBR</th><th>20D</th></tr>`
+      : `<tr><th>${T("종목", "Stock")}</th><th>${T("종가", "Close")}</th><th>${T("등락", "Chg")}</th><th>20D</th></tr>`;
     return `<div class="scrollx"><table class="g">` + head + mem.map((m) => {
       const f = m.fin || {};
       const cells = fin
         ? `<td>${fmtVal("kr", m.value)}</td><td>${m.share}%</td>
            <td>${esc(f.cap || "—")}</td><td>${esc(f.per || "—")}</td><td>${esc(f.pbr || "—")}</td>`
         : ``;
-      const ctx = (theme ? theme + (fin ? " 테마" : " 섹터") + " 구성종목" : "")
-        + (fin && m.share != null ? ` · 테마 내 비중 ${m.share}%` : "")
-        + (m.lead ? " · 당일 주도주 👑" : "");
+      const ctx = (theme ? theme + T(fin ? " 테마 구성종목" : " 섹터 구성종목", fin ? " theme member" : " sector member") : "")
+        + (fin && m.share != null ? T(` · 테마 내 비중 ${m.share}%`, ` · ${m.share}% of theme value`) : "")
+        + (m.lead ? T(" · 당일 주도주 👑", " · today's leader 👑") : "");
       return `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan(mkt, m.t, m.n, ctx, m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
         <td>${fmtPx(mkt, m.px)}</td>
         <td class="${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</td>${cells}
@@ -289,9 +310,9 @@
     if (drv && drv.length) {
       drvHtml = `<div class="fdrv">` + drv.map((v) => {
         const hd = v.head_date ? ` (${v.head_date.slice(4, 6)}/${v.head_date.slice(6, 8)})` : "";
-        return `<span class="mini">주도주</span> <span class="dname">${stkSpan("kr", v.t, v.name, `${r.name} 테마 주도주${v.share != null ? ` · 테마 내 ${v.share}%` : ""}`, v.chg)}</span>
+        return `<span class="mini">${T("주도주", "Leader")}</span> <span class="dname">${stkSpan("kr", v.t, v.name, T(`${r.name} 테마 주도주${v.share != null ? ` · 테마 내 ${v.share}%` : ""}`, `${r.name} theme leader${v.share != null ? ` · ${v.share}% of theme` : ""}`), v.chg)}</span>
           <span class="mono ${pctCls(v.chg / 100)}">${pct(v.chg / 100)}</span>
-          <span class="mini">테마 내 ${v.share}%</span>
+          <span class="mini">${T(`테마 내 ${v.share}%`, `${v.share}% of theme`)}</span>
           ${v.head ? `<span class="dhead">“${esc(v.head)}”${hd}</span>` : ""}`;
       }).join("") + `</div>`;
     }
@@ -307,7 +328,7 @@
           <span>SHR ${r.share}%</span><span class="pos">▲${r.rise}</span><span class="neg">▼${r.fall}</span></span>
       </div>
       <div class="fdet">${drvHtml}${memberTable(r.mem, mkt, r.name)}
-        ${!r.mem || !r.mem.length ? "<span class='mini'>구성종목 상세 없음</span>" : ""}</div>
+        ${!r.mem || !r.mem.length ? `<span class='mini'>${T("구성종목 상세 없음", "No member detail")}</span>` : ""}</div>
     </div>`;
   }
 
@@ -323,18 +344,18 @@
 
   /* 1M 누적 쏠림 — 지속 수급 테마 + 주도주 */
   function cumMemberTable(mem, mkt, theme) {
-    if (!mem || !mem.length) return "<span class='mini'>구성종목 상세 없음</span>";
-    const cumCtx = (m) => (theme ? theme + " · 1M 지속 수급 구성종목" : "")
-      + (m.lead ? " · 1M 주도주 👑" : "");
+    if (!mem || !mem.length) return `<span class='mini'>${T("구성종목 상세 없음", "No member detail")}</span>`;
+    const cumCtx = (m) => (theme ? theme + T(" · 1M 지속 수급 구성종목", " · 1M persistent-flow member") : "")
+      + (m.lead ? T(" · 1M 주도주 👑", " · 1M leader 👑") : "");
     if (mkt === "kr") {
-      return `<div class="scrollx"><table class="g"><tr><th>종목</th><th>1M 등락</th><th>거래대금 비중</th><th>20D</th></tr>` + mem.map((m) =>
+      return `<div class="scrollx"><table class="g"><tr><th>${T("종목", "Stock")}</th><th>${T("1M 등락", "1M chg")}</th><th>${T("거래대금 비중", "Value share")}</th><th>20D</th></tr>` + mem.map((m) =>
         `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan("kr", m.t, m.n, cumCtx(m), m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
           <td class="${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</td><td>${m.share}%</td>
           <td class="mspark ${pctCls(m.chg / 100)}">${spark(m.spark, 64, 22, { fill: false })}</td></tr>`).join("") + `</table></div>`;
     }
-    return `<div class="scrollx"><table class="g"><tr><th>종목</th><th>랭킹 등장</th><th>1M 등락</th><th>20D</th></tr>` + mem.map((m) =>
+    return `<div class="scrollx"><table class="g"><tr><th>${T("종목", "Stock")}</th><th>${T("랭킹 등장", "Days ranked")}</th><th>${T("1M 등락", "1M chg")}</th><th>20D</th></tr>` + mem.map((m) =>
       `<tr><td class="nm">${m.lead ? "👑 " : ""}${stkSpan("us", m.t, m.n, cumCtx(m), m.chg)} <span class="mini mono">${esc(m.t)}</span></td>
-        <td>${m.days}일</td>
+        <td>${m.days}${T("일", "d")}</td>
         <td class="${m.chg == null ? "" : pctCls(m.chg / 100)}">${m.chg == null ? "—" : pct(m.chg / 100)}</td>
         <td class="mspark ${m.chg == null ? "" : pctCls(m.chg / 100)}">${m.spark ? spark(m.spark, 64, 22, { fill: false }) : ""}</td></tr>`).join("") + `</table></div>`;
   }
@@ -351,47 +372,47 @@
           ${lead ? `<span class="crown">👑 ${esc(lead.n)} <span class="mono ${pctCls(lead.chg / 100)}">${pct(lead.chg / 100)}</span></span>` : ""}</span>
         <span class="fspark ${pctCls(r.cum_chg / 100)}">${spark(hs, 110, 36)}</span>
         <span class="fcaret">▼</span>
-        <span class="fstats"><span>지속 <b>${r.persist}/${r.win}일</b></span>
-          <span>일평균 <b>${fmtVal(mkt, r.val_avg)}</b></span></span>
+        <span class="fstats"><span>${T("지속", "Persist")} <b>${r.persist}/${r.win}${T("일", "d")}</b></span>
+          <span>${T("일평균", "Daily avg")} <b>${fmtVal(mkt, r.val_avg)}</b></span></span>
       </div>
       <div class="fdet">${cumMemberTable(r.mem, mkt, r.name)}</div>
     </div>`;
   }
 
   function renderFlow(mkt) {
-    if (!F || !F[mkt]) { $("flowin").innerHTML = "<div class='panel mini'>데이터 준비 중</div>"; return; }
+    if (!F || !F[mkt]) { $("flowin").innerHTML = `<div class='panel mini'>${T("데이터 준비 중", "Preparing data")}</div>`; return; }
     const side = F[mkt];
     const LV = D.flowlive;
     const lvRows = LV && (mkt === "kr" ? LV.in : mkt === "kri" ? LV.ind : null);
     const liveMem = (r) => (r.mem || []).map((m) =>
-      `<div class="outrow"><span class="fname">${stkSpan("kr", m.t, m.n, `${r.name} · 장중 거래대금 상위`, m.chg)}</span>
+      `<div class="outrow"><span class="fname">${stkSpan("kr", m.t, m.n, T(`${r.name} · 장중 거래대금 상위`, `${r.name} · top intraday value`), m.chg)}</span>
        <span class="mono ${pctCls(m.chg / 100)}">${pct(m.chg / 100)}</span>
        <span class="mini mono" style="width:76px;text-align:right">${Number(m.v).toLocaleString()}억</span></div>`).join("")
-      + `<div class="mini" style="margin-top:4px">장중 누적 거래대금 상위 5 · 등락은 ${esc(LV.asof)} 기준</div>`;
+      + `<div class="mini" style="margin-top:4px">${T(`장중 누적 거래대금 상위 5 · 등락은 ${esc(LV.asof)} 기준`, `Top 5 by intraday value · changes as of ${esc(LV.asof)}`)}</div>`;
     const live = (lvRows && lvRows.length && LV.day !== side.day)
-      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>장중 잠정 ${esc(LV.day)} ${esc(LV.asof)}</b> · 현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 행을 누르면 구성종목(장중 등락)이 열립니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.</div>${lvRows.slice(0, 8).map((r, i) =>
+      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>${T("장중 잠정", "Intraday est.")} ${esc(LV.day)} ${esc(LV.asof)}</b> · ${T("현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 행을 누르면 구성종목(장중 등락)이 열립니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.", "<b>Estimated</b> heat: intraday value annualized to a full day vs the 20-day average. Click a row for members (intraday changes). Final figures replace the cards below after the close.")}</div>${lvRows.slice(0, 8).map((r, i) =>
           `<div class="frow"><div class="fhead" style="cursor:pointer">
            <span class="mini mono" style="width:18px">${i + 1}</span><span class="fname">${esc(r.name)}</span>
-           <span class="heat">${r.mult.toFixed(1)}×<span class="mini">(추정)</span></span>
+           <span class="heat">${r.mult.toFixed(1)}×<span class="mini">${T("(추정)", "(est.)")}</span></span>
            <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
            <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span>
            <span class="fcaret">▼</span></div>
-           <div class="fdet">${r.mem && r.mem.length ? liveMem(r) : "<span class='mini'>구성종목 상세는 다음 장중 갱신부터 제공</span>"}</div></div>`).join("")}</div>`
+           <div class="fdet">${r.mem && r.mem.length ? liveMem(r) : `<span class='mini'>${T("구성종목 상세는 다음 장중 갱신부터 제공", "Member detail from the next intraday update")}</span>`}</div></div>`).join("")}</div>`
       : "";
     if ($("flowday")) $("flowday").innerHTML = mkt === "us"
-      ? `아래 카드·수치는 <b>${esc(side.day)} 미국장 마감 확정 기준</b>입니다.`
-      : `아래 카드·수치는 <b>${esc(side.day)} 마감 확정 기준</b>입니다.`
-        + (live ? " 오늘 수치는 위 장중 잠정 스트립에 표시됩니다." : "");
+      ? T(`아래 카드·수치는 <b>${esc(side.day)} 미국장 마감 확정 기준</b>입니다.`, `Cards below are final figures as of the <b>${esc(side.day)} US close</b>.`)
+      : T(`아래 카드·수치는 <b>${esc(side.day)} 마감 확정 기준</b>입니다.`, `Cards below are final figures as of the <b>${esc(side.day)} close</b>.`)
+        + (live ? T(" 오늘 수치는 위 장중 잠정 스트립에 표시됩니다.", " Today's estimates appear in the intraday strip above.") : "");
     $("flowin").innerHTML = live + side.in.map((r, i) => flowRow(r, i, mkt)).join("");
     if ($("flowbig")) $("flowbig").innerHTML = (side.big || []).map((r, i) => flowRow(r, i, mkt)).join("")
-      || "<div class='panel mini'>다음 집계부터 제공</div>";
+      || `<div class='panel mini'>${T("다음 집계부터 제공", "Available from the next run")}</div>`;
     const cum = F.cum && F.cum[mkt];
     $("flowcum").innerHTML = cum && cum.rows && cum.rows.length
       ? cum.rows.map((r, i) => cumRow(r, i, mkt)).join("")
-      : "<div class='panel mini'>이력 적립 중 · 20거래일 쌓이면 표시</div>";
+      : `<div class='panel mini'>${T("이력 적립 중 · 20거래일 쌓이면 표시", "Accumulating history · shows after 20 sessions")}</div>`;
     $("flowout").innerHTML = side.out.length
       ? side.out.map((r, i) => flowRow(r, i, mkt)).join("")
-      : "<div class='panel mini'>해당 없음</div>";
+      : `<div class='panel mini'>${T("해당 없음", "None")}</div>`;
     let mg = "";
     if (mkt === "kr") {
       const cnt = {};
@@ -401,8 +422,7 @@
       const hits = Object.entries(cnt).filter(([, th]) => th.length >= 3)
         .sort((a, b) => b[1].length - a[1].length).slice(0, 2);
       mg = hits.map(([nm, th]) =>
-        `<div class="callout">⚠ MAGNET · <b>${esc(nm)}</b>이(가) 상위 테마 ${th.length}곳의 주도주.
-         테마 수급이 아니라 종목 개별 이슈가 여러 테마 수치를 끌어올렸을 가능성.</div>`).join("");
+        `<div class="callout">⚠ MAGNET · ${T(`<b>${esc(nm)}</b>이(가) 상위 테마 ${th.length}곳의 주도주. 테마 수급이 아니라 종목 개별 이슈가 여러 테마 수치를 끌어올렸을 가능성.`, `<b>${esc(nm)}</b> leads ${th.length} top themes. Likely a single-stock story inflating several theme figures, not true theme flows.`)}</div>`).join("");
     }
     $("magnet").innerHTML = mg;
   }
@@ -430,9 +450,9 @@
     $("cf-copy").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText("contact@moneyballx.com");
-        $("cf-copy-t").textContent = "복사됨 ✓";
+        $("cf-copy-t").textContent = T("복사됨 ✓", "Copied ✓");
       } catch {
-        $("cf-copy-t").textContent = "복사 실패 · 직접 입력해주세요";
+        $("cf-copy-t").textContent = T("복사 실패 · 직접 입력해주세요", "Copy failed · please type it");
       }
       setTimeout(() => { $("cf-copy-t").textContent = "contact@moneyballx.com"; }, 1800);
     });
@@ -443,9 +463,9 @@
     });
     $("cf-send").addEventListener("click", async () => {
       const msg = $("cf-msg").value.trim();
-      if (msg.length < 5) { $("cf-stat").textContent = "내용을 5자 이상 적어주세요"; return; }
+      if (msg.length < 5) { $("cf-stat").textContent = T("내용을 5자 이상 적어주세요", "Please write at least 5 characters"); return; }
       $("cf-send").disabled = true;
-      $("cf-stat").textContent = "전송 중…";
+      $("cf-stat").textContent = T("전송 중…", "Sending…");
       try {
         const r = await fetch("https://moneyball-contact.junlight-lee.workers.dev/contact", {
           method: "POST",
@@ -454,11 +474,11 @@
         });
         const d = await r.json();
         if (!d.ok) throw new Error("fail");
-        $("cf-stat").textContent = "전송됐습니다 ✓";
+        $("cf-stat").textContent = T("전송됐습니다 ✓", "Sent ✓");
         $("cf-msg").value = ""; $("cf-from").value = "";
         setTimeout(() => { $("cfab-form").hidden = true; $("cf-stat").textContent = ""; }, 2000);
       } catch {
-        $("cf-stat").textContent = "전송 실패 · 텔레그램이나 메일을 이용해주세요";
+        $("cf-stat").textContent = T("전송 실패 · 텔레그램이나 메일을 이용해주세요", "Failed · please use Telegram or email");
       }
       $("cf-send").disabled = false;
     });
@@ -486,16 +506,16 @@
   const live = (id, html) => { const el = $(id); if (el && html) el.innerHTML = html; };
   try {
     const F0 = F && F.kr && F.kr.in && F.kr.in[0];
-    if (F0) live("live-flow", `오늘 쏠림 1위 <b>${esc(F0.name)}</b>${F0.heat != null ? ` · 평소의 <b>${F0.heat.toFixed(1)}×</b>` : ""}`);
+    if (F0) live("live-flow", `${T("오늘 쏠림 1위", "Top inflow today")} <b>${esc(F0.name)}</b>${F0.heat != null ? ` · <b>${F0.heat.toFixed(1)}×</b> ${T("평소 대비", "vs normal")}` : ""}`);
     const N0 = D.news && D.news.movers && D.news.movers[0];
-    if (N0) live("live-news", `오늘의 헤드라인 <b>${esc(N0.t)}</b>`);
+    if (N0) live("live-news", `${T("오늘의 헤드라인", "Today's headline")} <b>${esc(N0.t)}</b>`);
     const bt = P.slice().sort((a, b) => b.cum - a.cum)[0];
-    if (bt) live("live-paper", `최고 트랙 <b>${esc(bt.label)}</b> 누적 <b class="${pctCls(bt.cum)}">${pct(bt.cum)}</b>`);
+    if (bt) live("live-paper", `${T("최고 트랙", "Best track")} <b>${esc(bt.label)}</b> ${T("누적", "cum.")} <b class="${pctCls(bt.cum)}">${pct(bt.cum)}</b>`);
     const T0 = (D.today || [])[0] || (D.kr && D.kr.today || [])[0];
-    if (T0) live("live-pulse", `오늘 최다 언급 <b>${esc(T0.n)}</b> · ${T0.streak}일째`);
+    if (T0) live("live-pulse", `${T("오늘 최다 언급", "Most mentioned today")} <b>${esc(T0.n)}</b> · ${T0.streak}${T("일째", "d streak")}`);
   } catch (e) {}
-  live("live-sketch", "일·주·월봉 × 전 종목 <b>7,900+</b> 스캔 · 결과는 인터랙티브 차트로");
-  live("live-deals", "기업 <b>35,520</b> · 예비심사 <b>2,753</b> · 주관계약 <b>10,585</b> 건 수록");
+  live("live-sketch", T("일·주·월봉 × 전 종목 <b>7,900+</b> 스캔 · 결과는 인터랙티브 차트로", "Daily/weekly/monthly × <b>7,900+</b> stocks · results as interactive charts"));
+  live("live-deals", T("기업 <b>35,520</b> · 예비심사 <b>2,753</b> · 주관계약 <b>10,585</b> 건 수록", "<b>35,520</b> companies · <b>2,753</b> listing reviews · <b>10,585</b> mandates"));
 
   /* ── TODAY: 서비스 카드 미니 샘플 그래픽 (실데이터 윈도) ── */
   const vzWin = (title, right, body) =>
