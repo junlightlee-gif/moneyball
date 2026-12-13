@@ -707,11 +707,11 @@ footer .manifesto { font-family: var(--serif); font-style: italic; font-size: 15
 #buzzgrid .prow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #buzzgrid .prow .tk { overflow: hidden; text-overflow: ellipsis; }
 .tone { padding: 2px 8px; border-radius: 999px; }
-.tone.pos { background: color-mix(in srgb, var(--up) 13%, transparent); }
-.tone.neg { background: color-mix(in srgb, var(--dn) 13%, transparent); }
-.tone.flat { background: color-mix(in srgb, var(--mut, #888) 10%, transparent); }
-.tone.strong.pos { background: color-mix(in srgb, var(--up) 28%, transparent); }
-.tone.strong.neg { background: color-mix(in srgb, var(--dn) 28%, transparent); }
+.tone.pos { background: color-mix(in srgb, var(--up) 24%, transparent); color: #7FE9B4; }
+.tone.neg { background: color-mix(in srgb, var(--dn) 24%, transparent); color: #FFA3A3; }
+.tone.flat { background: color-mix(in srgb, var(--mut, #888) 16%, transparent); }
+.tone.strong.pos { background: color-mix(in srgb, var(--up) 42%, transparent); color: #CFF7E0; }
+.tone.strong.neg { background: color-mix(in srgb, var(--dn) 42%, transparent); color: #FFD3D3; }
 
 /* ── 홈 연락 위젯 (2026-12-11) ── */
 #contact-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }

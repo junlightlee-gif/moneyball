@@ -929,7 +929,8 @@
         const cls = med == null ? "flat" : diff >= 10 ? "pos" : diff <= -10 ? "neg" : "flat";
         const strong = Math.abs(diff) >= 25 ? " strong" : "";
         const rel = med == null ? "" : ` · 오늘 중앙값 ${med}% 대비 ${diff >= 0 ? "+" : ""}${diff}%p`;
-        return `<span class="mini mono tone ${cls}${strong}" style="min-width:64px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율${rel}">강세 ${r.tb}%</span>`;
+        const word = cls === "pos" ? "강세" : cls === "neg" ? "약세" : "중립";
+        return `<span class="mini mono tone ${cls}${strong}" style="min-width:64px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율 ${r.tb}%${rel} · 판정은 중앙값 대비 상대 기준">${word} ${r.tb}%</span>`;
       }
       const v = r.tst;
       if (v == null) return `<span class="mini mono tone flat" style="min-width:64px;text-align:right" title="긍부정 태그 표본 부족(5건 미만)">톤 —</span>`;
@@ -956,7 +957,7 @@
       ((list && list.length) ? list.map((r, i) => row(r, i, kind)).join("")
         : `<div class="mini" style="padding:8px 0">${empty}</div>`) + `</div>`;
     const toneNote = med == null ? "" :
-      `<div class="mini" style="margin-top:4px;font-weight:400">톤 = StockTwits 유저가 태그한 긍부정 중 강세 비율. 태그는 보유자 위주라 수치가 강세 쪽으로 치우치므로(오늘 20종목 중앙값 <b>${med}%</b>), 색상은 중앙값 대비 ±10%p 기준입니다. 중앙값보다 크게 낮으면 비율이 50%를 넘어도 사실상 약세 신호입니다.</div>`;
+      `<div class="mini" style="margin-top:4px;font-weight:400">톤 = StockTwits 유저가 태그한 긍부정 중 강세 비율(%). 태그는 보유자 위주라 수치가 강세 쪽으로 치우치므로, 강세·중립·약세 판정은 오늘 20종목 중앙값 <b>${med}%</b> 대비 ±10%p 상대 기준입니다. 숫자가 50%를 넘어도 중앙값보다 크게 낮으면 약세로 표시됩니다.</div>`;
     el.innerHTML =
       panel(`<b>개미 · 오늘 TOP 20</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")}${provLogo("tradestie.com", "Tradestie")} · 레딧 24시간 언급 (${B.updated})${toneNote}`, B.d1, "d1", "") +
       panel(`<b>개미 · 누적 TOP 20</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")} · 일별 합산 (${B.since}부터)`, B.cum, "cum", "") +
