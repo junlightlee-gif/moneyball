@@ -62,7 +62,7 @@
     return `<img class="plogo" src="https://www.google.com/s2/favicons?domain=${domain}&sz=64" alt="${esc(name)}" title="${esc(name)}" loading="lazy" onerror="this.remove()">`;
   }
 
-  const STATUS = { ok: ["정상", "ok"], warn: ["재검토", "warn"], halt: ["중단검토", "halt"] };
+  const STATUS = { ok: [T("정상", "OK"), "ok"], warn: [T("재검토", "Review"), "warn"], halt: [T("중단검토", "Halt review"), "halt"] };
   const pctCls = (x) => (x > 0.0005 ? "pos" : x < -0.0005 ? "neg" : "flat");
   const pct = (x, dp = 1) => (x > 0 ? "+" : "") + (x * 100).toFixed(dp) + "%";
   const comma = (v, dp = 0) => Number(v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
@@ -163,33 +163,33 @@
     const win = gap == null ? null : gap > 0;
     return `<div class="panel nz">
       <div class="thead"><span class="chip ${mkt}">${mkt.toUpperCase()}</span>
-        <span class="tname">언급군 vs 무언급군</span>
-        ${win == null ? "" : `<span class="chip ${win ? "ok" : "halt"}" style="margin-left:auto">언급군 ${win ? "승" : "패"}</span>`}</div>
+        <span class="tname">${T("언급군 vs 무언급군", "Talked vs untalked")}</span>
+        ${win == null ? "" : `<span class="chip ${win ? "ok" : "halt"}" style="margin-left:auto">${T("언급군", "Talked")} ${win ? T("승", "wins") : T("패", "loses")}</span>`}</div>
       <div class="nzrow">
-        <div class="nzv"><b class="${pctCls(lead.avg_talk)}">${sgnp(lead.avg_talk)}</b><span>언급 ${lead.n_talk}종목</span></div>
+        <div class="nzv"><b class="${pctCls(lead.avg_talk)}">${sgnp(lead.avg_talk)}</b><span>${T(`언급 ${lead.n_talk}종목`, `${lead.n_talk} talked`)}</span></div>
         <div class="nzvs">vs</div>
-        <div class="nzv"><b class="${hasZero ? pctCls(lead.avg_zero) : "flat"}">${hasZero ? sgnp(lead.avg_zero) : "—"}</b><span>무언급 ${lead.n_zero || 0}종목</span></div>
+        <div class="nzv"><b class="${hasZero ? pctCls(lead.avg_zero) : "flat"}">${hasZero ? sgnp(lead.avg_zero) : "—"}</b><span>${T(`무언급 ${lead.n_zero || 0}종목`, `${lead.n_zero || 0} untalked`)}</span></div>
         ${gap == null ? "" : `<div class="nzgap ${win ? "pos" : "neg"}">${(gap > 0 ? "+" : "") + gap}p</div>`}
       </div>
     </div>`;
   }
   function nzStockBlk(r, mkt) {
     const src = mkt === "kr"
-      ? `네이버 종토 <b>${r.c != null ? r.c : r.s}</b>${r.m ? ` · 미디어 <b>${r.m}</b>` : ""}${r.cm ? ' · <b style="color:var(--acc)">개미×미디어</b>' : ""}`
+      ? `${T("네이버 종토", "Naver forum")} <b>${r.c != null ? r.c : r.s}</b>${r.m ? ` · ${T("미디어", "media")} <b>${r.m}</b>` : ""}${r.cm ? ` · <b style="color:var(--acc)">${T("개미×미디어", "crowd×media")}</b>` : ""}`
       : (r.c != null
-        ? `개미 <b>${r.c}</b> · 미디어 <b>${r.m}</b>${r.cm ? ' · <b style="color:var(--acc)">개미×미디어</b>' : ""}`
-        : `소셜·미디어 합산 <b>${r.s}</b>`);
+        ? `${T("개미", "crowd")} <b>${r.c}</b> · ${T("미디어", "media")} <b>${r.m}</b>${r.cm ? ` · <b style="color:var(--acc)">${T("개미×미디어", "crowd×media")}</b>` : ""}`
+        : `${T("소셜·미디어 합산", "social+media total")} <b>${r.s}</b>`);
     const hist = r.hist && r.hist.length > 1
-      ? `<span class="flat" style="width:52px">${spark(r.hist, 52, 18, { fill: false })}</span><span class="mini">언급 추이</span>` : "";
+      ? `<span class="flat" style="width:52px">${spark(r.hist, 52, 18, { fill: false })}</span><span class="mini">${T("언급 추이", "mention trend")}</span>` : "";
     const det = (r.spk || r.fin)
       ? stockDetail({ spark: r.spk, hi52: r.hi52, lo52: r.lo52, fin: r.fin, chg: r.chg }, mkt) : "";
     return `<div class="nzstk">
       <div class="nzname">${logoImg(mkt, r.t)}${esc(r.n)} <span class="tk">${esc(r.t)}</span></div>
       <div class="nzmeta">
-        <span>현재가 <b>${fmtPx(mkt, r.close)}</b></span>
-        <span>당일 <b class="${pctCls((r.chg || 0) / 100)}">${r.chg == null ? "—" : pct(r.chg / 100)}</b></span>
-        <span>언급 ${src}</span>
-        <span>연속 등재 <b>${r.streak}일</b></span>
+        <span>${T("현재가", "Price")} <b>${fmtPx(mkt, r.close)}</b></span>
+        <span>${T("당일", "Today")} <b class="${pctCls((r.chg || 0) / 100)}">${r.chg == null ? "—" : pct(r.chg / 100)}</b></span>
+        <span>${T("언급", "Mentions")} ${src}</span>
+        <span>${T("연속 등재", "Streak")} <b>${r.streak}${T("일", "d")}</b></span>
         ${hist}
       </div>${det}</div>`;
   }
@@ -200,10 +200,10 @@
     if (!withChg.length) return "";
     const earn = withChg.reduce((a, b) => (b.chg > a.chg ? b : a));
     const body = !(talk.s > 0)
-      ? `오늘 언급 신호 없음 · 돈은 <b>${esc(earn.n)}</b>`
+      ? T(`오늘 언급 신호 없음 · 돈은 <b>${esc(earn.n)}</b>`, `No mention signal today · money went to <b>${esc(earn.n)}</b>`)
       : talk.t === earn.t
-        ? `오늘은 말과 돈이 같은 곳, <b>${esc(talk.n)}</b>`
-        : `말은 <b>${esc(talk.n)}</b>(언급 ${talk.s}) · 돈은 <b>${esc(earn.n)}</b>`;
+        ? T(`오늘은 말과 돈이 같은 곳, <b>${esc(talk.n)}</b>`, `Talk and money agree today: <b>${esc(talk.n)}</b>`)
+        : T(`말은 <b>${esc(talk.n)}</b>(언급 ${talk.s}) · 돈은 <b>${esc(earn.n)}</b>`, `Talk: <b>${esc(talk.n)}</b> (${talk.s} mentions) · Money: <b>${esc(earn.n)}</b>`);
     const stocks = !(talk.s > 0) || talk.t === earn.t ? [earn] : [talk, earn];
     return `<div class="crow"><div class="prow"><span class="chip ${mkt}">${mkt.toUpperCase()}</span>
       <span class="nm">${body}<span class="rcaret">▾</span></span>
@@ -213,15 +213,15 @@
   const nzEl = $("noise");
   if (nzEl) {
     nzEl.innerHTML = nzCard("kr", kLead) + nzCard("us", uLead);
-    if (!nzEl.innerHTML) nzEl.innerHTML = "<div class='panel mini'>집계 준비 중(리더보드 데이터 누적 대기)</div>";
+    if (!nzEl.innerHTML) nzEl.innerHTML = `<div class='panel mini'>${T("집계 준비 중(리더보드 데이터 누적 대기)", "Preparing (accumulating leaderboard data)")}</div>`;
     const dv = nzDiv("kr", D.kr && D.kr.today) + nzDiv("us", D.today);
     $("nz-div").innerHTML = dv
-      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">선정 기준: 오늘 스크리너 통과 리스트에서 "말" = 언급 점수 1위, "돈" = 당일 등락률 1위. 둘이 같은 종목이면 말과 돈이 일치한 날, 다르면 소음과 신호가 갈라진 날입니다. 통과 종목 전부 언급이 0이면 "언급 신호 없음"으로 표시하고 수익 1위만 보여줍니다.</div></div>` : "";
+      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">${T('선정 기준: 오늘 스크리너 통과 리스트에서 "말" = 언급 점수 1위, "돈" = 당일 등락률 1위. 둘이 같은 종목이면 말과 돈이 일치한 날, 다르면 소음과 신호가 갈라진 날입니다. 통과 종목 전부 언급이 0이면 "언급 신호 없음"으로 표시하고 수익 1위만 보여줍니다.', 'Selection: from today\u2019s screener-pass list, "talk" = top mention score, "money" = top daily change. Same stock = talk and money agree; different = noise and signal diverge. If no passed stock has any mentions, only the top gainer is shown.')}</div></div>` : "";
   }
 
   /* ── TODAY: 트랙 한 줄 요약 (홈 개편 후 섹션 없으면 생략) ── */
   if ($("tracks")) {
-  $("home-sub").textContent = P.length ? `페이퍼 ${P.length}트랙 · KR ${krDay} / US ${usDay} 종가 기준 · 행 클릭 시 상세` : "데이터 준비 중";
+  $("home-sub").textContent = P.length ? T(`페이퍼 ${P.length}트랙 · KR ${krDay} / US ${usDay} 종가 기준 · 행 클릭 시 상세`, `${P.length} paper tracks · as of KR ${krDay} / US ${usDay} close · click a row`) : T("데이터 준비 중", "Preparing data");
   $("tracks").innerHTML = P.map((t) => {
     const [stTxt, stCls] = STATUS[t.status];
     const vals = t.series.slice(-45).map((r) => r[1]);
@@ -242,11 +242,11 @@
   }
 
   /* ── TODAY: 기준선 표 ── */
-  $("basetab").innerHTML = `<tr><th>트랙</th><th>Roll 21D</th><th>재검토</th><th>중단검토</th><th>상태</th></tr>` +
+  $("basetab").innerHTML = `<tr><th>${T("트랙", "Track")}</th><th>Roll 21D</th><th>${T("재검토", "Review")}</th><th>${T("중단검토", "Halt review")}</th><th>${T("상태", "Status")}</th></tr>` +
     P.map((t) => {
       const [stTxt, stCls] = STATUS[t.status];
       return `<tr><td class="nm">${esc(t.label)}</td>
-        <td style="font-weight:600"><span class="${pctCls(t.roll)}">${pct(t.roll, 2)}</span>${t.roll_full ? "" : " <span class='mini'>(누적)</span>"}</td>
+        <td style="font-weight:600"><span class="${pctCls(t.roll)}">${pct(t.roll, 2)}</span>${t.roll_full ? "" : ` <span class='mini'>${T("(누적)", "(cum)")}</span>`}</td>
         <td class="mini">${pct(t.warn)}</td><td class="mini">${pct(t.halt)}</td>
         <td><span class="chip ${stCls}">${stTxt}</span></td></tr>`;
     }).join("");
@@ -525,12 +525,12 @@
     const fin = (F && F.kr && F.kr.in || []).slice(0, 4);
     if (fin.length) {
       const mxh = Math.max(...fin.map((r) => r.heat || 1));
-      vz("viz-flow", vzWin(`테마 쏠림 TOP · KR ${F.kr.day ? F.kr.day.slice(5) : ""}`,
+      vz("viz-flow", vzWin(`${T("테마 쏠림 TOP", "THEME HEAT TOP")} · KR ${F.kr.day ? F.kr.day.slice(5) : ""}`,
         `<span class="vzchip live">LIVE</span>`,
         fin.map((r, i) => `<div class="vzbar-row"><span class="nm">${esc(r.name)}</span>
           <span class="bar ${i === 0 ? "hot" : ""}" style="width:${Math.max(8, (r.heat || 1) / mxh * 56).toFixed(0)}%;animation-delay:${(i * 0.12).toFixed(2)}s"></span>
           <b>${r.heat != null ? r.heat.toFixed(1) + "×" : ""}</b></div>`).join("")) +
-        (fin[0].heat != null ? `<span class="vztip" style="right:16px;top:52px">평소의 <b>${fin[0].heat.toFixed(1)}×</b></span>` : ""));
+        (fin[0].heat != null ? `<span class="vztip" style="right:16px;top:52px"><b>${fin[0].heat.toFixed(1)}×</b> ${T("평소 대비", "vs normal")}</span>` : ""));
     }
     const mv = (D.news && D.news.movers || []).slice(0, 3);
     if (mv.length) {
@@ -558,16 +558,16 @@
       vz("viz-pulse", vzWin("SOCIAL MENTIONS · US", `<span class="vzchip live">DAILY</span>`,
         tp.map((r) => `<div class="vzsig"><span class="nm">${esc(r.n)}</span>
           ${r.hist ? `<span class="spk2">${spark(r.hist, 46, 14, { fill: false })}</span>` : ""}
-          <span class="sc">${r.s}</span><span class="mono" style="font-size:8.5px;color:var(--mut)">${r.streak}일째</span></div>`).join("")));
+          <span class="sc">${r.s}</span><span class="mono" style="font-size:8.5px;color:var(--mut)">${r.streak}${T("일째", "d")}</span></div>`).join("")));
     }
   } catch (e) {}
-  vz("viz-sketch", vzWin("PATTERN SCAN", `<span class="vzchip">7,900+ 종목</span>`,
+  vz("viz-sketch", vzWin("PATTERN SCAN", `<span class="vzchip">7,900+ ${T("종목", "stocks")}</span>`,
     `<div class="vzsk"><div class="pad"><svg viewBox="0 0 200 90" preserveAspectRatio="none"><path class="vzpath" d="M10,64 C38,20 60,74 92,46 S150,16 190,36"/></svg></div>
-     <div class="res"><div class="pct2">0.91</div>지금 이 모양을 만드는<br>종목 매치 <b>12</b>건</div></div>`));
+     <div class="res"><div class="pct2">0.91</div>${T("지금 이 모양을 만드는<br>종목 매치 <b>12</b>건", "matching this shape now<br><b>12</b> stocks")}</div></div>`));
   vz("viz-deals", vzWin("DEAL PIPELINE · DART", `<span class="vzchip live">D+1</span>`,
-    `<div class="vzrow hl"><span class="tg">예비심사</span><span class="tt2">윈프레딕트</span><span class="mono">12-02 · 코스닥</span></div>
-     <div class="vzrow"><span class="tg t2">주관계약</span><span class="tt2">로보아이</span><span class="mono">11-04 · 교보증권</span></div>
-     <div class="vzrow"><span class="tg t3">펀드만기</span><span class="tt2">제니스월드</span><span class="mono">12-12 · 조합 1개</span></div>`));
+    `<div class="vzrow hl"><span class="tg">${T("예비심사", "REVIEW")}</span><span class="tt2">${T("윈프레딕트", "WinPredict")}</span><span class="mono">12-02 · KOSDAQ</span></div>
+     <div class="vzrow"><span class="tg t2">${T("주관계약", "MANDATE")}</span><span class="tt2">${T("로보아이", "RoboEye")}</span><span class="mono">11-04 · ${T("교보증권", "Kyobo Sec.")}</span></div>
+     <div class="vzrow"><span class="tg t3">${T("펀드만기", "FUND MAT.")}</span><span class="tt2">${T("제니스월드", "ZenithWorld")}</span><span class="mono">12-12 · ${T("조합 1개", "1 fund")}</span></div>`));
 
   /* ── 히어로: 추세추종 대가 아트 스트립 (어록 출처: books_digest) ── */
   (function masters() {
@@ -643,18 +643,18 @@
         ${OVER("gv")}</svg>`,
     };
     const MASTERS = [
-      { k: "liv", init: "L", en: "LIVERMORE", n: "제시 리버모어", s: "테이프 리딩 · 피라미딩 · 1877–1940", q: "큰돈은 생각이 아니라, 버티고 앉아 있는 데서 나온다" },
-      { k: "dar", init: "D", en: "DARVAS", n: "니콜라스 다바스", s: "박스이론 · 트레일링 스탑 · 1920–1977", q: "비싸게 사서, 더 비싸게 판다" },
-      { k: "wei", init: "W", en: "WEINSTEIN", n: "스탠 와인스타인", s: "스테이지 분석 · 30주 이동평균", q: "끝내 눌림을 주지 않는 종목이 가장 강한 추진력을 보여준다" },
-      { k: "min", init: "M", en: "MINERVINI", n: "마크 미너비니", s: "SEPA · VCP · 전미 투자 챔피언", q: "틀리는 것은 불가피하다. 틀린 채로 머무는 것은 선택이다" },
-      { k: "gra", init: "G", en: "GRANVILLE", n: "조셉 그랜빌", s: "OBV · 거래량 선행 분석 · 1923–2013", q: "열에 아홉, 주가가 약한 이유를 알게 됐을 때 천장은 이미 한참 지나 있다" },
+      { k: "liv", init: "L", en: "LIVERMORE", n: "제시 리버모어", ne: "Jesse Livermore", s: "테이프 리딩 · 피라미딩 · 1877–1940", se: "Tape reading · Pyramiding · 1877–1940", q: "큰돈은 생각이 아니라, 버티고 앉아 있는 데서 나온다", qe: "It never was my thinking that made the big money for me. It always was my sitting" },
+      { k: "dar", init: "D", en: "DARVAS", n: "니콜라스 다바스", ne: "Nicolas Darvas", s: "박스이론 · 트레일링 스탑 · 1920–1977", se: "Box theory · Trailing stops · 1920–1977", q: "비싸게 사서, 더 비싸게 판다", qe: "Buy high, sell higher" },
+      { k: "wei", init: "W", en: "WEINSTEIN", n: "스탠 와인스타인", ne: "Stan Weinstein", s: "스테이지 분석 · 30주 이동평균", se: "Stage analysis · 30-week MA", q: "끝내 눌림을 주지 않는 종목이 가장 강한 추진력을 보여준다", qe: "The stock that refuses to give you a pullback is showing the greatest strength" },
+      { k: "min", init: "M", en: "MINERVINI", n: "마크 미너비니", ne: "Mark Minervini", s: "SEPA · VCP · 전미 투자 챔피언", se: "SEPA · VCP · US Investing Champion", q: "틀리는 것은 불가피하다. 틀린 채로 머무는 것은 선택이다", qe: "Being wrong is acceptable, but staying wrong is totally unacceptable" },
+      { k: "gra", init: "G", en: "GRANVILLE", n: "조셉 그랜빌", ne: "Joseph Granville", s: "OBV · 거래량 선행 분석 · 1923–2013", se: "OBV · Volume precedes price · 1923–2013", q: "열에 아홉, 주가가 약한 이유를 알게 됐을 때 천장은 이미 한참 지나 있다", qe: "Nine times out of ten, by the time you learn why a stock is weak, the top is long past" },
     ];
     const PHOTO = !new URLSearchParams(location.search).has("artsvg");
     el.innerHTML = MASTERS.map((m, i) => `<div class="mcard${i === 0 ? " on" : ""}" data-i="${i}">
       <span class="minit">${m.init}</span>
       ${PHOTO ? `<img class="mbg" src="img/masters/${m.k}.jpg" alt="" loading="lazy"><div class="mbg-scrim"></div>`
               : `<div class="mart">${ART[m.k]}</div>`}
-      <div class="mtxt"><div class="mq">“${m.q}”</div><div class="mn">${m.n}</div><div class="ms">${m.s}</div></div>
+      <div class="mtxt"><div class="mq">“${T(m.q, m.qe)}”</div><div class="mn">${T(m.n, m.ne)}</div><div class="ms">${T(m.s, m.se)}</div></div>
       <span class="mvert">${m.en}</span></div>`).join("");
     let mi = 0, mTimer = null;
     const mSet = (i) => { mi = i; el.querySelectorAll(".mcard").forEach((c, j) => c.classList.toggle("on", j === i)); };
@@ -670,23 +670,23 @@
 
   /* ── PORTFOLIO ── */
   const TRACK_TAG = {
-    kr: "본대. 시장의 주도 흐름에 올라탄다", us: "본대. 시장의 주도 흐름에 올라탄다",
-    krs: "같은 본대, 군중의 소리로 순서를 바꾼다", uss: "같은 본대, 군중의 소리로 순서를 바꾼다",
-    krc: "불붙은 날의 잔열을 쫓는다",
-    krd: "첫 파동이 남긴 메아리를 기다린다",
-    krp: "식은 재 속에서 아직 따뜻한 불씨를 줍는다", usp: "식은 재 속에서 아직 따뜻한 불씨를 줍는다",
-    krh: "불씨 중 바람이 부는 쪽만 고른다", ush: "불씨 중 바람이 부는 쪽만 고른다",
-    us2: "긴 밤의 끝, 동이 트는 순간을 산다",
+    kr: T("본대. 시장의 주도 흐름에 올라탄다", "The main force. Rides the market's leading trend"), us: T("본대. 시장의 주도 흐름에 올라탄다", "The main force. Rides the market's leading trend"),
+    krs: T("같은 본대, 군중의 소리로 순서를 바꾼다", "Same force, reordered by the crowd's voice"), uss: T("같은 본대, 군중의 소리로 순서를 바꾼다", "Same force, reordered by the crowd's voice"),
+    krc: T("불붙은 날의 잔열을 쫓는다", "Chases the afterheat of an ignition day"),
+    krd: T("첫 파동이 남긴 메아리를 기다린다", "Waits for the echo of the first wave"),
+    krp: T("식은 재 속에서 아직 따뜻한 불씨를 줍는다", "Picks still-warm embers from cooled ashes"), usp: T("식은 재 속에서 아직 따뜻한 불씨를 줍는다", "Picks still-warm embers from cooled ashes"),
+    krh: T("불씨 중 바람이 부는 쪽만 고른다", "Only the embers where the wind blows"), ush: T("불씨 중 바람이 부는 쪽만 고른다", "Only the embers where the wind blows"),
+    us2: T("긴 밤의 끝, 동이 트는 순간을 산다", "Buys the moment dawn breaks after a long night"),
   };
   /* 전략 설명 — 지표명·설정치·데이터 출처는 비공개, 개념만 */
   const TRACK_DESC = {
-    kr: "시장 전체가 상승 국면일 때만 움직인다. 신고가 부근까지 올라온 주도주가 잠시 쉬어가는 자리에서 들어가고, 추세가 꺾였다는 신호가 나오면 기계적으로 나온다. 실적이 받쳐주는 종목만 고른다.",
-    krs: "FLAGSHIP과 같은 종목군을 보되, 투자자들 사이에서 화제가 되는 정도를 측정해 매수 우선순위를 바꾼다. 같은 재료라면 군중이 몰리기 시작한 쪽을 먼저 잡는 실험 트랙.",
-    krc: "거래가 폭발하며 강하게 불붙은 날을 포착해 바로 다음 날 올라탄다. 짧게 들고, 힘이 식으면 미련 없이 던진다. 속도가 생명인 단기 추격 전략.",
-    krd: "한 번 크게 분출한 종목이 조정받는 구간을 기다린다. 파는 사람이 줄어든 채 가격만 내려와 있으면 두 번째 파동을 노리고 줍는 눌림목 전략.",
-    krp: "시장이 약세일 때만 가동된다. 가격은 조용한데 돈이 꾸준히 들어오는 매집의 발자국이 보이는 종목을 미리 사서 기다리는 선취매 전략.",
-    krh: "EMBER와 같은 매집 신호를 보되, 지금 수급이 몰리는 업종·테마에 속한 종목만 고른다. 불씨에 바람까지 부는 자리를 노린다.",
-    us2: "약세장에서 매집 흔적이 보인 종목을 감시 목록에 올려두고, 추세가 실제로 위로 돌아서며 거래가 붙는 것을 확인한 뒤에야 산다. 바닥을 예측하지 않고 전환을 확인하고 진입한다.",
+    kr: T("시장 전체가 상승 국면일 때만 움직인다. 신고가 부근까지 올라온 주도주가 잠시 쉬어가는 자리에서 들어가고, 추세가 꺾였다는 신호가 나오면 기계적으로 나온다. 실적이 받쳐주는 종목만 고른다.", "Moves only when the whole market is in an uptrend. Enters where a leader near its highs pauses to rest, exits mechanically when the trend breaks. Only stocks backed by earnings."),
+    krs: T("FLAGSHIP과 같은 종목군을 보되, 투자자들 사이에서 화제가 되는 정도를 측정해 매수 우선순위를 바꾼다. 같은 재료라면 군중이 몰리기 시작한 쪽을 먼저 잡는 실험 트랙.", "Same universe as FLAGSHIP, but buy priority is reordered by how much investors are talking. Given the same setup, grab the one the crowd is starting to pile into. An experimental track."),
+    krc: T("거래가 폭발하며 강하게 불붙은 날을 포착해 바로 다음 날 올라탄다. 짧게 들고, 힘이 식으면 미련 없이 던진다. 속도가 생명인 단기 추격 전략.", "Catches ignition days of exploding volume and jumps on the very next open. Holds briefly, dumps without regret once the heat fades. A short-term chase where speed is everything."),
+    krd: T("한 번 크게 분출한 종목이 조정받는 구간을 기다린다. 파는 사람이 줄어든 채 가격만 내려와 있으면 두 번째 파동을 노리고 줍는 눌림목 전략.", "Waits out the correction after a big initial burst. If price has drifted down while sellers dried up, buys for the second wave. A pullback-entry strategy."),
+    krp: T("시장이 약세일 때만 가동된다. 가격은 조용한데 돈이 꾸준히 들어오는 매집의 발자국이 보이는 종목을 미리 사서 기다리는 선취매 전략.", "Runs only in bear markets. Buys early where accumulation footprints show: price quiet, money steadily flowing in. A pre-positioning strategy."),
+    krh: T("EMBER와 같은 매집 신호를 보되, 지금 수급이 몰리는 업종·테마에 속한 종목만 고른다. 불씨에 바람까지 부는 자리를 노린다.", "Same accumulation signals as EMBER, but only in sectors and themes where flows are concentrating now. Embers with wind behind them."),
+    us2: T("약세장에서 매집 흔적이 보인 종목을 감시 목록에 올려두고, 추세가 실제로 위로 돌아서며 거래가 붙는 것을 확인한 뒤에야 산다. 바닥을 예측하지 않고 전환을 확인하고 진입한다.", "Watchlists names showing bear-market accumulation, then buys only after the trend actually turns up on rising volume. Confirms the turn instead of predicting the bottom."),
   };
   TRACK_DESC.us = TRACK_DESC.kr; TRACK_DESC.uss = TRACK_DESC.krs;
   TRACK_DESC.usp = TRACK_DESC.krp; TRACK_DESC.ush = TRACK_DESC.krh;
@@ -724,7 +724,7 @@
     const vals = t.series.map((r) => r[1]);
     const [stTxt, stCls] = STATUS[t.status];
     const psub = $("paper-sub");
-    if (psub) psub.textContent = (TRACK_TAG[t.id] ? TRACK_TAG[t.id] + " · " : "") + "시가 체결 · 슬리피지 미반영";
+    if (psub) psub.textContent = (TRACK_TAG[t.id] ? TRACK_TAG[t.id] + " · " : "") + T("시가 체결 · 슬리피지 미반영", "Open fills · slippage not modeled");
     const tde = $("tdesc");
     if (tde) tde.textContent = TRACK_DESC[t.id] || "";
     $("tstats").innerHTML = [
@@ -737,7 +737,7 @@
     drawEq(t);
     const pos = t.pos.slice().sort((a, b) => (b.ret || 0) - (a.ret || 0));
     $("positions").innerHTML = pos.length ? `<table class="g">
-      <tr><th>종목</th><th>진입일</th><th>보유일</th><th>진입가</th><th>현재가</th><th>수익률</th></tr>` +
+      <tr><th>${T("종목", "Stock")}</th><th>${T("진입일", "Entry")}</th><th>${T("보유일", "Days")}</th><th>${T("진입가", "Entry px")}</th><th>${T("현재가", "Price")}</th><th>${T("수익률", "Return")}</th></tr>` +
       pos.map((p) => {
         const det = stockDetail(p, t.mkt);
         const tv = t.mkt === "kr" ? "https://kr.tradingview.com/chart/?symbol=KRX%3A" + p.t
@@ -753,14 +753,14 @@
           <div class="sklink">${ext} <a href="${tv}" target="_blank" rel="noopener">TradingView ↗</a></div>
           <div class="pchart" data-m="${t.mkt}" data-tk="${esc(p.t)}"></div></td></tr>`;
       }).join("") + "</table>"
-      : "<span class='mini'>보유 종목 없음 (현금 100%)</span>";
+      : `<span class='mini'>${T("보유 종목 없음 (현금 100%)", "No positions (100% cash)")}</span>`;
 
     /* 매수 후보 + 예약 주문 */
     const pend = t.pend || [];
     $("pendbox").innerHTML = pend.length ? `<div class="panel">` + pend.map((o) =>
       `<div class="jrow"><span class="chip ${o.type === "buy" ? "ok" : "halt"}">${esc(String(o.type).toUpperCase())}</span>
         <span class="nm">${logoImg(t.mkt, o.t)}${esc(o.n)} <span class="mini mono">${esc(o.t)}</span></span>
-        <span class="mini">다음 시가 체결 예약</span>
+        <span class="mini">${T("다음 시가 체결 예약", "Queued for next open")}</span>
         <span class="why ${esc(o.why)}">${esc(o.why || "signal")}</span>
         <span class="mini mono">${mdDate(o.d)}</span></div>`).join("") + `</div>` : "";
     const ctype = t.ctype || "screen";
@@ -769,27 +769,27 @@
       /* us2 전환 트랙: 시장 공통 스크린 대신 전용 감시 리스트 */
       const wl = t.watch || [];
       $("cand-sub").textContent = wl.length
-        ? `전환 감시 ${wl.length}종목 · 약세장 매집 신호로 등재(마지막 신호 후 120거래일 유효) · MA150 괴리 순`
-        : "감시 종목 없음 (약세장 매집 신호 대기)";
+        ? T(`전환 감시 ${wl.length}종목 · 약세장 매집 신호로 등재(마지막 신호 후 120거래일 유효) · MA150 괴리 순`, `${wl.length} on turn watch · listed by bear-market accumulation signals (valid 120 sessions after last signal) · sorted by MA150 gap`)
+        : T("감시 종목 없음 (약세장 매집 신호 대기)", "Watchlist empty (waiting for accumulation signals)");
       $("cands").innerHTML = wl.length ? `<table class="g">
-        <tr><th>종목</th><th>등재일</th><th>현재가</th><th>MA150 괴리</th><th>주간거래량</th></tr>` +
+        <tr><th>${T("종목", "Stock")}</th><th>${T("등재일", "Listed")}</th><th>${T("현재가", "Price")}</th><th>${T("MA150 괴리", "MA150 gap")}</th><th>${T("주간거래량", "Wkly vol")}</th></tr>` +
         wl.map((r) => `<tr><td class="nm mono">${logoImg("us", r.t)}${esc(r.t)}</td><td>${mdDate(r.listed)}</td>
           <td class="mono">${fmtPx("us", r.px)}</td>
           <td class="${pctCls(r.gap || 0)}" style="font-weight:600">${r.gap == null ? "—" : pct(r.gap)}</td>
-          <td class="mono">${r.vr == null ? "—" : r.vr.toFixed(1) + "배"}</td></tr>`).join("") + "</table>"
+          <td class="mono">${r.vr == null ? "—" : r.vr.toFixed(1) + T("배", "×")}</td></tr>`).join("") + "</table>"
         : "<span class='mini'>—</span>";
     } else if (ctype === "own") {
       /* 플로우 트랙(krc·krd·krp·krh·usp·ush): 자체 신호라 공통 스크린 미표시 */
-      $("cand-sub").textContent = "이 트랙은 자체 신호(약세장 한정 스캔)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시";
+      $("cand-sub").textContent = T("이 트랙은 자체 신호(약세장 한정 스캔)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (bear-market-only scan). New signals appear as queued orders above");
       $("cands").innerHTML = "<span class='mini'>—</span>";
     } else {
     const cand = t.mkt === "kr" ? (D.kr && D.kr.today || []) : (D.today || []);
     const cdate = t.mkt === "kr" ? (D.kr && D.kr.updated) : D.updated;
     const bearNote = rgT && rgT.bull === false
-      ? ` · 약세장 현금 모드(${rgT.idx} < 200일선), 모의투자 신규 후보 스캔 중단` : "";
+      ? T(` · 약세장 현금 모드(${rgT.idx} < 200일선), 모의투자 신규 후보 스캔 중단`, ` · bear-market cash mode (${rgT.idx} < 200DMA); new-candidate scans paused`) : "";
     $("cand-sub").textContent = cand.length
-      ? `스크리너 통과 종목 ${cand.length}개 (${cdate} 기준)${bearNote} · ★ = 매수 예약`
-      : `스크리너 통과 종목 없음${bearNote} (마지막 ${cdate || "—"})`;
+      ? T(`스크리너 통과 종목 ${cand.length}개 (${cdate} 기준)${bearNote} · ★ = 매수 예약`, `${cand.length} screener passes (as of ${cdate})${bearNote} · ★ = queued buy`)
+      : T(`스크리너 통과 종목 없음${bearNote} (마지막 ${cdate || "—"})`, `No screener passes${bearNote} (last: ${cdate || "—"})`);
     const pendSet = new Set(pend.filter((o) => o.type === "buy").map((o) => o.t));
     $("cands").innerHTML = cand.length ? cand.slice(0, 15).map((r) => {
       const chg = r.chg == null ? "" : `<span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>`;
@@ -800,7 +800,7 @@
         <span class="nm">${logoImg(t.mkt, r.t)}${esc(r.n)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
         <span class="mono mini">${fmtPx(t.mkt, r.close)}</span>${chg}
         <span class="score">${r.s}</span>
-        <span class="mini mono" style="width:38px;text-align:right">${r.streak}일째</span></div>
+        <span class="mini mono" style="width:38px;text-align:right">${r.streak}${T("일째", "d")}</span></div>
         ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
     }).join("") : "<span class='mini'>—</span>";
     }
@@ -817,7 +817,7 @@
     };
     const jr = t.journal.slice().reverse();
     $("journal").innerHTML = jr.length ? `<table class="g">
-      <tr><th>종목</th><th>진입</th><th>청산</th><th>수익률</th><th>매크로</th><th>사유</th></tr>` +
+      <tr><th>${T("종목", "Stock")}</th><th>${T("진입", "Entry")}</th><th>${T("청산", "Exit")}</th><th>${T("수익률", "Return")}</th><th>${T("매크로", "Macro")}</th><th>${T("사유", "Reason")}</th></tr>` +
       jr.map((j) => {
         const det = j.spk ? stockDetail({ spark: j.spk, hi52: j.hi52, lo52: j.lo52, fin: j.fin, ret: j.ret }, t.mkt) : "";
         return `<tr${det ? ' class="xrow"' : ""}><td class="nm">${logoImg(t.mkt, j.t)}${esc(j.n)} <span class="mini mono">${esc(j.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</td>
@@ -827,7 +827,7 @@
         <td><span class="why ${esc(j.why)}">${esc(j.why)}</span></td></tr>
         ${det ? `<tr class="xdet"><td colspan="6">${det}</td></tr>` : ""}`;
       }).join("") + "</table>"
-      : "<span class='mini'>아직 체결 없음</span>";
+      : `<span class='mini'>${T("아직 체결 없음", "No trades yet")}</span>`;
   }
 
   /* 메인 equity 차트 + 호버 ── */
@@ -881,48 +881,48 @@
     const sd = (r.spk || r.fin)
       ? stockDetail({ spark: r.spk, hi52: r.hi52, lo52: r.lo52, fin: r.fin, chg: r.chg }, mkt)
       : "";
-    const crowdSrc = mkt === "kr" ? "네이버 종목토론실" : "StockTwits·레딧 집계";
+    const crowdSrc = mkt === "kr" ? T("네이버 종목토론실", "Naver stock forum") : T("StockTwits·레딧 집계", "StockTwits·Reddit aggregates");
     const split = r.c != null
-      ? `<div class="mini" style="margin:4px 0 6px">언급 분해: 개미 <b>${r.c}</b> (${crowdSrc}) · 미디어 <b>${r.m || 0}</b> (헤드라인)${r.cm ? ' · <b style="color:var(--acc)">개미×미디어 공통</b>' : ""}</div>`
-      : `<div class="mini" style="margin:4px 0 6px">언급 분해(개미/미디어)는 2026-12-11 집계분부터 제공</div>`;
+      ? `<div class="mini" style="margin:4px 0 6px">${T("언급 분해: 개미", "Breakdown: crowd")} <b>${r.c}</b> (${crowdSrc}) · ${T("미디어", "media")} <b>${r.m || 0}</b> (${T("헤드라인", "headlines")})${r.cm ? ` · <b style="color:var(--acc)">${T("개미×미디어 공통", "crowd×media overlap")}</b>` : ""}</div>`
+      : `<div class="mini" style="margin:4px 0 6px">${T("언급 분해(개미/미디어)는 2026-12-11 집계분부터 제공", "Crowd/media breakdown available from the 2026-12-11 run")}</div>`;
     return split + sd + extLinks(mkt, r.t) + `<div class="pchart" data-m="${mkt}" data-tk="${esc(r.t)}"></div>`;
   }
   function pulseRows(rows, mkt) {
     return rows.slice(0, 25).map((r) => {
       const chg = r.chg == null ? "" : `<span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>`;
       const det = pulseDet(r, mkt);
-      const cmChip = r.cm ? '<span class="chip ok" style="font-size:9px;padding:1px 6px">개미×미디어</span>' : "";
+      const cmChip = r.cm ? `<span class="chip ok" style="font-size:9px;padding:1px 6px">${T("개미×미디어", "crowd×media")}</span>` : "";
       return `<div class="crow${det ? "" : " nodet"}"><div class="prow">${r.star ? '<span class="star">★</span>' : ""}
-        <span class="nm">${stkSpan(mkt, r.t, r.n, `소셜 언급 ${r.s}점 · ${r.streak}일째 등재`, r.chg)} <span class="tk">${esc(r.t)}</span>${cmChip}${det ? '<span class="rcaret">▾</span>' : ""}</span>
+        <span class="nm">${stkSpan(mkt, r.t, r.n, T(`소셜 언급 ${r.s}점 · ${r.streak}일째 등재`, `social mentions ${r.s} · listed ${r.streak}d running`), r.chg)} <span class="tk">${esc(r.t)}</span>${cmChip}${det ? '<span class="rcaret">▾</span>' : ""}</span>
         <span class="flat" style="width:52px">${spark(r.hist, 52, 20, { fill: false })}</span>
-        ${r.c != null ? `<span class="mini mono" style="white-space:nowrap">개미 ${r.c} · 미디어 ${r.m || 0}</span>` : ""}
-        ${chg}<span class="score" title="${r.c != null ? `개미 ${r.c} · 미디어 ${r.m}` : "언급 점수"}">${r.s}</span>
-        <span class="mini mono" style="width:38px;text-align:right">${r.streak}일째</span></div>
+        ${r.c != null ? `<span class="mini mono" style="white-space:nowrap">${T("개미", "crowd")} ${r.c} · ${T("미디어", "media")} ${r.m || 0}</span>` : ""}
+        ${chg}<span class="score" title="${r.c != null ? `${T("개미", "crowd")} ${r.c} · ${T("미디어", "media")} ${r.m}` : T("언급 점수", "mention score")}">${r.s}</span>
+        <span class="mini mono" style="width:38px;text-align:right">${r.streak}${T("일째", "d")}</span></div>
         ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
     }).join("");
   }
   function pulseLead(lead, mkt) {
-    if (!lead || !lead.rows.length) return `<div class="mini" style="padding:8px 0">누적 데이터 적립 대기 중</div>`;
+    if (!lead || !lead.rows.length) return `<div class="mini" style="padding:8px 0">${T("누적 데이터 적립 대기 중", "Accumulating data")}</div>`;
     const note = lead.avg_talk != null
-      ? `<div class="mini" style="margin:2px 0 6px">첫 등재 후 평균 수익률: 언급 종목 <b>${lead.avg_talk > 0 ? "+" : ""}${lead.avg_talk}%</b> (${lead.n_talk}개)` +
-        (lead.avg_zero != null ? ` vs 무언급 ${lead.avg_zero > 0 ? "+" : ""}${lead.avg_zero}% (${lead.n_zero}개)` : "") + `</div>` : "";
+      ? `<div class="mini" style="margin:2px 0 6px">${T("첫 등재 후 평균 수익률: 언급 종목", "Avg return since first listing: talked")} <b>${lead.avg_talk > 0 ? "+" : ""}${lead.avg_talk}%</b> (${lead.n_talk})` +
+        (lead.avg_zero != null ? ` ${T("vs 무언급", "vs untalked")} ${lead.avg_zero > 0 ? "+" : ""}${lead.avg_zero}% (${lead.n_zero})` : "") + `</div>` : "";
     return note + lead.rows.slice(0, 15).map((r) => {
         const det = pulseDet(r, mkt);
         const fd = r.first ? String(r.first).slice(5) : null;   // MM-DD
         const cC = r.c != null ? r.c : (r.m != null ? r.cum - (r.m || 0) : null);
-        const split = cC != null ? `<span class="mini mono" style="white-space:nowrap">개미 ${cC} · 미디어 ${r.m || 0}</span>` : "";
+        const split = cC != null ? `<span class="mini mono" style="white-space:nowrap">${T("개미", "crowd")} ${cC} · ${T("미디어", "media")} ${r.m || 0}</span>` : "";
         return `<div class="crow${det ? "" : " nodet"}"><div class="prow">
-          <span class="nm">${stkSpan(mkt, r.t, r.n, `누적 언급 ${r.cum}점 · ${r.days}일 등재 · 첫 등재 ${r.first || "—"}`)} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
-          ${fd ? `<span class="mini mono" style="white-space:nowrap" title="첫 등재일 ${r.first}">${fd}~</span>` : ""}
-          ${split}<span class="score" title="누적 언급 점수">${r.cum}</span>
-          <span class="mono ${r.ret == null ? "flat" : pctCls(r.ret)}" style="width:62px;text-align:right" title="첫 등재일(${r.first || "—"}) 종가 대비">${r.ret == null ? "—" : (r.ret > 0 ? "+" : "") + r.ret + "%"}</span></div>
+          <span class="nm">${stkSpan(mkt, r.t, r.n, T(`누적 언급 ${r.cum}점 · ${r.days}일 등재 · 첫 등재 ${r.first || "—"}`, `cumulative mentions ${r.cum} · ${r.days}d listed · first ${r.first || "—"}`))} <span class="tk">${esc(r.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</span>
+          ${fd ? `<span class="mini mono" style="white-space:nowrap" title="${T("첫 등재일", "first listed")} ${r.first}">${fd}~</span>` : ""}
+          ${split}<span class="score" title="${T("누적 언급 점수", "cumulative mentions")}">${r.cum}</span>
+          <span class="mono ${r.ret == null ? "flat" : pctCls(r.ret)}" style="width:62px;text-align:right" title="${T("첫 등재일", "vs first-listing close")}(${r.first || "—"})${T(" 종가 대비", "")}">${r.ret == null ? "—" : (r.ret > 0 ? "+" : "") + r.ret + "%"}</span></div>
           ${det ? `<div class="cdet">${det}</div>` : ""}</div>`;
       }).join("");
   }
   function pulseGrid(todayHtml, cumHtml, asof) {
     return `<div class="grid2 pulsegrid">
-      <div class="panel"><div class="note"><b>오늘 · 언급량</b> · 스크리너 통과 종목 (${asof || "—"})</div>${todayHtml || '<div class="mini" style="padding:8px 0">통과 종목 없음</div>'}</div>
-      <div class="panel"><div class="note"><b>누적 TOP</b> · 전 기간 합산 · 수익률은 첫 등재일 종가 기준</div>${cumHtml}</div>
+      <div class="panel"><div class="note"><b>${T("오늘 · 언급량", "Today · Mentions")}</b> · ${T("스크리너 통과 종목", "screener-passed stocks")} (${asof || "—"})</div>${todayHtml || `<div class="mini" style="padding:8px 0">${T("통과 종목 없음", "No passes today")}</div>`}</div>
+      <div class="panel"><div class="note"><b>${T("누적 TOP", "Cumulative TOP")}</b> · ${T("전 기간 합산 · 수익률은 첫 등재일 종가 기준", "all-time totals · returns vs first-listing close")}</div>${cumHtml}</div>
     </div>`;
   }
   function renderPulse(mkt) {
@@ -930,13 +930,13 @@
     const bear = (m) => RG[m] && RG[m].bull === false;
     const tit = (t) => `<h2 style="margin-top:4px">${t}</h2>`;
     if (mkt === "us") {
-      $("pulse-sub").textContent = `미국 · 스크리너(52주 신고가 근접 + 정배열 눌림 + 거래대금 + 실적) 통과 종목을 대상으로, 개미 언급(StockTwits·레딧 집계)과 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시. 지수 레짐과 무관하게 매일 집계합니다` + (bear("us")
-        ? ` · 지금은 약세장 현금 모드(S&P500 < 200일선)라 모의투자 신규 진입만 멈춘 상태` : ``) + ` (마지막 수집 ${D.updated})`;
+      $("pulse-sub").textContent = T(`미국 · 스크리너(52주 신고가 근접 + 정배열 눌림 + 거래대금 + 실적) 통과 종목을 대상으로, 개미 언급(StockTwits·레딧 집계)과 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시. 지수 레짐과 무관하게 매일 집계합니다`, `US · Screener-passed stocks (near 52-week high + aligned-MA pullback + liquidity + earnings), with crowd mentions (StockTwits·Reddit aggregates) and media headline mentions counted separately. Both = crowd×media badge. Collected daily regardless of index regime`) + (bear("us")
+        ? T(` · 지금은 약세장 현금 모드(S&P500 < 200일선)라 모의투자 신규 진입만 멈춘 상태`, ` · currently bear-market cash mode (S&P500 < 200DMA), so only new paper entries are paused`) : ``) + ` (${T("마지막 수집", "last collected")} ${D.updated})`;
       body.innerHTML = pulseGrid(pulseRows(D.today || [], "us"), pulseLead(D.lead, "us"), D.updated);
     } else {
       const K = D.kr || {};
-      $("pulse-sub").textContent = `한국 · 모의투자 스크리너를 통과한 후보 종목만 대상으로, 네이버 종목토론실(개미)과 글로벌 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시 (${K.updated || "—"})` + (bear("kr")
-        ? ` · 지금은 약세장 현금 모드(KOSPI < 200일선)라 모의투자 신규 진입은 멈추고 언급 집계만 계속합니다` : "");
+      $("pulse-sub").textContent = T(`한국 · 모의투자 스크리너를 통과한 후보 종목만 대상으로, 네이버 종목토론실(개미)과 글로벌 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시 (${K.updated || "—"})`, `Korea · Paper-screener candidates only, with Naver stock-forum (crowd) and global media headline mentions counted separately. Both = crowd×media badge (${K.updated || "—"})`) + (bear("kr")
+        ? T(` · 지금은 약세장 현금 모드(KOSPI < 200일선)라 모의투자 신규 진입은 멈추고 언급 집계만 계속합니다`, ` · bear-market cash mode (KOSPI < 200DMA): new entries paused, mention tracking continues`) : "");
       body.innerHTML = pulseGrid(pulseRows(K.today || [], "kr"), pulseLead(K.lead, "kr"), K.updated);
     }
   }
@@ -945,7 +945,7 @@
     if (!el) return;
     const B = D.buzz;
     if (!B || !B.d1 || !B.d1.length) {
-      el.innerHTML = `<div class="panel"><div class="note">레딧 언급 랭킹은 다음 집계부터 표시됩니다.</div></div>`;
+      el.innerHTML = `<div class="panel"><div class="note">${T("레딧 언급 랭킹은 다음 집계부터 표시됩니다.", "Reddit mention rankings appear from the next run.")}</div></div>`;
       return;
     }
     const tbs = (B.d1 || []).map((r) => r.tb).filter((v) => v != null).sort((a, b) => a - b);
@@ -955,41 +955,41 @@
         const diff = med == null ? 0 : r.tb - med;
         const cls = med == null ? "flat" : diff >= 10 ? "pos" : diff <= -10 ? "neg" : "flat";
         const strong = Math.abs(diff) >= 25 ? " strong" : "";
-        const rel = med == null ? "" : ` · 오늘 중앙값 ${med}% 대비 ${diff >= 0 ? "+" : ""}${diff}%p`;
-        const word = cls === "pos" ? "강세" : cls === "neg" ? "약세" : "중립";
-        return `<span class="mini mono tone ${cls}${strong}" style="min-width:64px;text-align:right" title="StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율 ${r.tb}%${rel} · 판정은 중앙값 대비 상대 기준">${word} ${r.tb}%</span>`;
+        const rel = med == null ? "" : T(` · 오늘 중앙값 ${med}% 대비 ${diff >= 0 ? "+" : ""}${diff}%p`, ` · vs today median ${med}%: ${diff >= 0 ? "+" : ""}${diff}%p`);
+        const word = cls === "pos" ? T("강세", "Bullish") : cls === "neg" ? T("약세", "Bearish") : T("중립", "Neutral");
+        return `<span class="mini mono tone ${cls}${strong}" style="min-width:64px;text-align:right" title="${T(`StockTwits 유저 긍부정 태그 ${r.tbn}건 중 강세 비율 ${r.tb}%`, `${r.tb}% bullish of ${r.tbn} StockTwits sentiment tags`)}${rel}${T(" · 판정은 중앙값 대비 상대 기준", " · label is relative to the median")}">${word} ${r.tb}%</span>`;
       }
       const v = r.tst;
-      if (v == null) return `<span class="mini mono tone flat" style="min-width:64px;text-align:right" title="긍부정 태그 표본 부족(5건 미만)">톤 —</span>`;
+      if (v == null) return `<span class="mini mono tone flat" style="min-width:64px;text-align:right" title="${T("긍부정 태그 표본 부족(5건 미만)", "Too few sentiment tags (<5)")}">${T("톤", "tone")} —</span>`;
       const c = v >= 0.05 ? "pos" : v <= -0.05 ? "neg" : "flat";
-      return `<span class="mini mono tone ${c}" style="min-width:64px;text-align:right" title="레딧 WSB 댓글 톤(Tradestie VADER)">${c === "pos" ? "강세톤" : c === "neg" ? "약세톤" : "중립"}</span>`;
+      return `<span class="mini mono tone ${c}" style="min-width:64px;text-align:right" title="${T("레딧 WSB 댓글 톤(Tradestie VADER)", "Reddit WSB comment tone (Tradestie VADER)")}">${c === "pos" ? T("강세톤", "Bullish") : c === "neg" ? T("약세톤", "Bearish") : T("중립", "Neutral")}</span>`;
     };
     const both = new Set((B.md1 || []).map((r) => r.t).filter((t) => (B.d1 || []).some((x) => x.t === t)));
-    const bChip = (t) => both.has(t) ? ' <span class="chip ok" style="font-size:9px;padding:1px 6px">개미×미디어</span>' : "";
+    const bChip = (t) => both.has(t) ? ` <span class="chip ok" style="font-size:9px;padding:1px 6px">${T("개미×미디어", "crowd×media")}</span>` : "";
     const row = (r, i, kind) => `<div class="crow nodet"><div class="prow">
       <span class="mini mono" style="width:22px">${i + 1}</span>
       <span class="nm">${stkSpan("us", r.t, r.n,
-        kind === "d1" ? `레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`
-        : kind === "cum" ? `레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계`
-        : kind === "md1" ? `오늘 미디어 헤드라인 언급 ${r.m}건`
-        : `미디어 누적 언급 ${r.m}건 · ${r.days}일 집계`, null, r.t)} <span class="tk">${esc(r.n)}</span>${(kind === "d1" || kind === "md1") ? bChip(r.t) : ""}</span>
+        kind === "d1" ? T(`레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`, `Reddit 24h mentions ${r.m.toLocaleString()} · market-wide #${i + 1}`)
+        : kind === "cum" ? T(`레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계`, `Reddit cumulative mentions ${r.m.toLocaleString()} · ${r.days}d tracked`)
+        : kind === "md1" ? T(`오늘 미디어 헤드라인 언급 ${r.m}건`, `Media headline mentions today: ${r.m}`)
+        : T(`미디어 누적 언급 ${r.m}건 · ${r.days}일 집계`, `Media cumulative mentions ${r.m} · ${r.days}d tracked`), null, r.t)} <span class="tk">${esc(r.n)}</span>${(kind === "d1" || kind === "md1") ? bChip(r.t) : ""}</span>
       ${kind === "d1"
-        ? `${tone(r)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="전일 대비 증감">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="24시간 언급">${r.m.toLocaleString()}</span>`
+        ? `${tone(r)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="${T("전일 대비 증감", "change vs prior day")}">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="${T("24시간 언급", "24h mentions")}">${r.m.toLocaleString()}</span>`
         : kind === "md1"
-        ? `<span class="score" title="오늘 헤드라인 언급">${r.m}</span>`
-        : `<span class="mini mono" style="width:60px;text-align:right">${r.days}일</span><span class="score" title="누적 언급">${r.m.toLocaleString()}</span>`}
+        ? `<span class="score" title="${T("오늘 헤드라인 언급", "headline mentions today")}">${r.m}</span>`
+        : `<span class="mini mono" style="width:60px;text-align:right">${r.days}${T("일", "d")}</span><span class="score" title="${T("누적 언급", "cumulative mentions")}">${r.m.toLocaleString()}</span>`}
       </div></div>`;
     const panel = (title, list, kind, empty) =>
       `<div class="panel"><div class="note">${title}</div>` +
       ((list && list.length) ? list.map((r, i) => row(r, i, kind)).join("")
         : `<div class="mini" style="padding:8px 0">${empty}</div>`) + `</div>`;
     const toneNote = med == null ? "" :
-      `<div class="mini" style="margin-top:4px;font-weight:400">톤 = StockTwits 유저가 태그한 긍부정 중 강세 비율(%). 태그는 보유자 위주라 수치가 강세 쪽으로 치우치므로, 강세·중립·약세 판정은 오늘 20종목 중앙값 <b>${med}%</b> 대비 ±10%p 상대 기준입니다. 숫자가 50%를 넘어도 중앙값보다 크게 낮으면 약세로 표시됩니다.</div>`;
+      `<div class="mini" style="margin-top:4px;font-weight:400">${T(`톤 = StockTwits 유저가 태그한 긍부정 중 강세 비율(%). 태그는 보유자 위주라 수치가 강세 쪽으로 치우치므로, 강세·중립·약세 판정은 오늘 20종목 중앙값 <b>${med}%</b> 대비 ±10%p 상대 기준입니다. 숫자가 50%를 넘어도 중앙값보다 크게 낮으면 약세로 표시됩니다.`, `Tone = % bullish among StockTwits user sentiment tags. Tags skew bullish (holders tag most), so Bullish/Neutral/Bearish labels are relative: ±10%p vs today\u2019s 20-stock median of <b>${med}%</b>. A number above 50% can still read Bearish if it sits far below the median.`)}</div>`;
     el.innerHTML =
-      panel(`<b>개미 · 오늘 TOP 20</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")}${provLogo("tradestie.com", "Tradestie")} · 레딧 24시간 언급 (${B.updated})${toneNote}`, B.d1, "d1", "") +
-      panel(`<b>개미 · 누적 TOP 20</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")} · 일별 합산 (${B.since}부터)`, B.cum, "cum", "") +
-      panel(`<b>미디어 · 오늘 TOP 20</b> ${provLogo("wsj.com", "WSJ")}${provLogo("marketwatch.com", "MarketWatch")} · WSJ·MarketWatch 헤드라인 (${B.updated})`, B.md1, "md1", "오늘 헤드라인에서 매칭된 종목이 없습니다.") +
-      panel(`<b>미디어 · 누적 TOP 20</b> ${provLogo("wsj.com", "WSJ")}${provLogo("marketwatch.com", "MarketWatch")} · 일별 합산 (${B.msince || B.updated}부터)`, B.mcum, "mcum", "다음 집계부터 적립됩니다.");
+      panel(`<b>${T("개미 · 오늘 TOP 20", "Crowd · Today TOP 20")}</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")}${provLogo("tradestie.com", "Tradestie")} · ${T("레딧 24시간 언급", "Reddit 24h mentions")} (${B.updated})${toneNote}`, B.d1, "d1", "") +
+      panel(`<b>${T("개미 · 누적 TOP 20", "Crowd · Cumulative TOP 20")}</b> ${provLogo("reddit.com", "Reddit")}${provLogo("apewisdom.io", "ApeWisdom")} · ${T(`일별 합산 (${B.since}부터)`, `daily totals (since ${B.since})`)}`, B.cum, "cum", "") +
+      panel(`<b>${T("미디어 · 오늘 TOP 20", "Media · Today TOP 20")}</b> ${provLogo("wsj.com", "WSJ")}${provLogo("marketwatch.com", "MarketWatch")} · ${T("WSJ·MarketWatch 헤드라인", "WSJ·MarketWatch headlines")} (${B.updated})`, B.md1, "md1", T("오늘 헤드라인에서 매칭된 종목이 없습니다.", "No stocks matched in today\u2019s headlines.")) +
+      panel(`<b>${T("미디어 · 누적 TOP 20", "Media · Cumulative TOP 20")}</b> ${provLogo("wsj.com", "WSJ")}${provLogo("marketwatch.com", "MarketWatch")} · ${T(`일별 합산 (${B.msince || B.updated}부터)`, `daily totals (since ${B.msince || B.updated})`)}`, B.mcum, "mcum", T("다음 집계부터 적립됩니다.", "Accumulates from the next run."));
   }
   document.querySelectorAll("#pulseseg button").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("#pulseseg button").forEach((x) => x.classList.toggle("on", x === b));
@@ -1010,9 +1010,9 @@
   function renderNews() {
     const N = D.news || {};
     $("news-movers").innerHTML = (N.movers || []).length
-      ? N.movers.map(newsRow).join("") : "<span class='mini'>선별된 뉴스 없음</span>";
+      ? N.movers.map(newsRow).join("") : `<span class='mini'>${T("선별된 뉴스 없음", "No curated news")}</span>`;
     $("news-tech").innerHTML = (N.tech || []).length
-      ? N.tech.map(newsRow).join("") : "<span class='mini'>선별된 뉴스 없음</span>";
+      ? N.tech.map(newsRow).join("") : `<span class='mini'>${T("선별된 뉴스 없음", "No curated news")}</span>`;
     const th = N.theme || [];
     $("news-theme").innerHTML = th.length ? th.map((x) => {
       const nw = x.news || {};
@@ -1023,16 +1023,16 @@
              <div class="nmeta">${esc(nw.ts)} ${nw.src ? "· <b>" + esc(nw.src) + "</b>" : ""}</div>
              <div class="nt">${esc(nw.t)}</div></a>`
                : `<div class="nt" style="padding-top:6px">${esc(nw.t)}</div>`)
-        : `<div class="mini" style="padding-top:6px">연결된 당일 기사 없음. 수급 오귀속 또는 무재료 쏠림 가능성</div>`;
+        : `<div class="mini" style="padding-top:6px">${T("연결된 당일 기사 없음. 수급 오귀속 또는 무재료 쏠림 가능성", "No linked same-day article. Possible flow misattribution or catalyst-free surge")}</div>`;
       return `<div class="panel">
         <div class="fname"><span class="chip ${esc(x.mkt)}">${esc(x.mkt.toUpperCase())}</span>
           ${themes} ${heat}
           <span class="mono ${pctCls((x.chg || 0) / 100)}">${pct((x.chg || 0) / 100)}</span></div>
-        <div class="mini" style="margin-top:3px">주도주 <b style="color:var(--ink)">${x.t ? stkSpan(x.mkt || "kr", x.t, x.stock, `${(x.themes || []).join(" · ")} 주도주${x.share ? ` · 테마 내 ${x.share}%` : ""}`, x.schg) : esc(x.stock)}</b>
+        <div class="mini" style="margin-top:3px">${T("주도주", "Leader")} <b style="color:var(--ink)">${x.t ? stkSpan(x.mkt || "kr", x.t, x.stock, T(`${(x.themes || []).join(" · ")} 주도주${x.share ? ` · 테마 내 ${x.share}%` : ""}`, `${(x.themes || []).join(" · ")} leader${x.share ? ` · ${x.share}% of theme` : ""}`), x.schg) : esc(x.stock)}</b>
           <span class="mono ${pctCls((x.schg || 0) / 100)}">${pct((x.schg || 0) / 100)}</span>
-          ${x.share ? `· 테마 내 ${x.share}%` : ""}${(x.themes || []).length >= 3 ? ` · <span style="color:var(--warn)">⚠ 테마 ${x.themes.length}곳 자석</span>` : ""}</div>
+          ${x.share ? T(`· 테마 내 ${x.share}%`, `· ${x.share}% of theme`) : ""}${(x.themes || []).length >= 3 ? ` · <span style="color:var(--warn)">${T(`⚠ 테마 ${x.themes.length}곳 자석`, `⚠ magnet in ${x.themes.length} themes`)}</span>` : ""}</div>
         ${body}</div>`;
-    }).join("") : "<div class='panel mini'>해설 가능한 테마 없음</div>";
+    }).join("") : `<div class='panel mini'>${T("해설 가능한 테마 없음", "No themes to explain")}</div>`;
   }
 
   /* 보유·후보·저널·시그널 종목 상세 토글 */
@@ -1218,15 +1218,15 @@
   }
   function kcChart(box, mkt, tk, iv) {
     box._kcMkt = mkt;
-    box.innerHTML = "<div class='mini' style='padding:8px'>차트 로딩 중…</div>";
+    box.innerHTML = `<div class='mini' style='padding:8px'>${T("차트 로딩 중…", "Loading chart…")}</div>`;
     Promise.all([kcLib(), kcData(mkt, tk)]).then(([, data]) => {
       const st = data.stocks[tk];
-      if (!st) { box.innerHTML = "<div class='mini' style='padding:8px'>차트 데이터 없음</div>"; return; }
+      if (!st) { box.innerHTML = `<div class='mini' style='padding:8px'>${T("차트 데이터 없음", "No chart data")}</div>`; return; }
       const dates = st.d || data.cal.slice(st.s, st.s + st.c.length);
       box._kcBars = dates.map((t, i) => ({ time: t, open: st.o[i], high: st.h[i], low: st.l[i], close: st.c[i], v: st.v[i] }));
       const init = ["D", "W", "M"].includes(iv) ? iv : "D";
       box.innerHTML = `<div class="skimgtabs">` +
-        [["D", "일봉"], ["W", "주봉"], ["M", "월봉"]].map(([u, l]) =>
+        [["D", T("일봉", "Daily")], ["W", T("주봉", "Weekly")], ["M", T("월봉", "Monthly")]].map(([u, l]) =>
           `<button data-u="${u}" class="${u === init ? "on" : ""}">${l}</button>`).join("") +
         `</div><div class="kcchart" style="height:320px"></div>`;
       box.querySelector(".skimgtabs").addEventListener("click", (e) => {
@@ -1235,7 +1235,7 @@
         kcRender(box, b.dataset.u);
       });
       kcRender(box, init);
-    }).catch(() => { box.innerHTML = "<div class='mini' style='padding:8px'>차트 로드 실패. 잠시 후 다시 열어보세요</div>"; });
+    }).catch(() => { box.innerHTML = `<div class='mini' style='padding:8px'>${T("차트 로드 실패. 잠시 후 다시 열어보세요", "Chart load failed. Try again shortly")}</div>`; });
   }
 
   /* ── 종목 드릴다운 패널: .stk 클릭 → 인터랙티브 차트 + 맥락 + 외부 링크 ── */
@@ -1257,7 +1257,7 @@
       if (d.chg != null && d.chg !== "") {
         const c = parseFloat(d.chg);
         chgEl.className = "mono " + pctCls(c / 100);
-        chgEl.textContent = pct(c / 100) + " 당일";
+        chgEl.textContent = pct(c / 100) + " " + T("당일", "today");
       } else { chgEl.className = "mono"; chgEl.textContent = ""; }
       $("stkp-ctx").textContent = d.ctx || "";
       const links = d.mkt === "kr"
@@ -1296,18 +1296,18 @@
     if (window.SKETCH_DATA) { cb(); return; }
     if (SK.loading) return;
     SK.loading = true;
-    $("sk-hint").textContent = "종목 데이터 로딩 중… (~1.7MB, 최초 1회)";
+    $("sk-hint").textContent = T("종목 데이터 로딩 중… (~1.7MB, 최초 1회)", "Loading stock data… (~1.7MB, first time only)");
     const sc = document.createElement("script");
     sc.src = "sketch.js?f2v=" + (D.generated || "").replace(/\D/g, "");
     sc.onload = () => {
       if (!window.SKETCH_DATA || window.SKETCH_DATA.v !== 2) { // 구버전 데이터 가드
         window.SKETCH_DATA = null; SK.loading = false;
-        $("sk-hint").textContent = "서버 데이터 갱신 대기 중입니다. 잠시 후 새로고침 해주세요";
+        $("sk-hint").textContent = T("서버 데이터 갱신 대기 중입니다. 잠시 후 새로고침 해주세요", "Waiting for server data refresh. Please reload shortly");
         return;
       }
-      $("sk-hint").textContent = "준비 완료. SCAN을 누르세요"; cb();
+      $("sk-hint").textContent = T("준비 완료. SCAN을 누르세요", "Ready. Press SCAN"); cb();
     };
-    sc.onerror = () => { $("sk-hint").textContent = "데이터 로드 실패. 새로고침 해보세요"; SK.loading = false; };
+    sc.onerror = () => { $("sk-hint").textContent = T("데이터 로드 실패. 새로고침 해보세요", "Data load failed. Try reloading"); SK.loading = false; };
     document.body.appendChild(sc);
   }
 
@@ -1380,12 +1380,12 @@
   }
 
   function skRun() {
-    if (SK.pts.length < 5) { $("sk-hint").textContent = "먼저 모양을 그려주세요"; return; }
+    if (SK.pts.length < 5) { $("sk-hint").textContent = T("먼저 모양을 그려주세요", "Draw a shape first"); return; }
     if (!window.SKETCH_DATA) { skLoad(skRun); return; }
     const t32 = skTarget();
-    if (!t32) { $("sk-hint").textContent = "선이 너무 짧습니다. 더 길게 그려주세요"; return; }
+    if (!t32) { $("sk-hint").textContent = T("선이 너무 짧습니다. 더 길게 그려주세요", "Line too short. Draw it longer"); return; }
     const tz = skZ(t32), tdz = skDz(t32);
-    if (!tz || !tdz) { $("sk-hint").textContent = "선이 너무 평평합니다. 모양을 그려주세요"; return; }
+    if (!tz || !tdz) { $("sk-hint").textContent = T("선이 너무 평평합니다. 모양을 그려주세요", "Line too flat. Draw a shape"); return; }
     const tf = skSel("sk-tf"), mk = skSel("sk-mkt"), nb = skBars(tf);
     const mkts = mk === "all" ? ["kr", "us"] : [mk];
     const hits = [];
@@ -1405,11 +1405,11 @@
     }
     hits.sort((a, b) => b[0] - a[0]);
     const pass = hits.filter((h) => h[0] >= SK_MIN);
-    const tfName = { d: "일봉", w: "주봉", m: "월봉" }[tf];
+    const tfName = { d: T("일봉", "daily"), w: T("주봉", "weekly"), m: T("월봉", "monthly") }[tf];
     const show = pass.length ? pass.slice(0, 30) : hits.slice(0, 5);
     $("sk-hint").textContent = pass.length
-      ? `${comma(scanned)}종목 중 ${pass.length}종목 일치 (${tfName} ${nb}봉 · 유사도 ≥ ${SK_MIN * 100}%)`
-      : `${comma(scanned)}종목 중 유사도 ${SK_MIN * 100}% 이상 없음. 가장 가까운 5종목만 표시 (${tfName} ${nb}봉)`;
+      ? T(`${comma(scanned)}종목 중 ${pass.length}종목 일치 (${tfName} ${nb}봉 · 유사도 ≥ ${SK_MIN * 100}%)`, `${pass.length} of ${comma(scanned)} stocks match (${tfName}, ${nb} bars · similarity ≥ ${SK_MIN * 100}%)`)
+      : T(`${comma(scanned)}종목 중 유사도 ${SK_MIN * 100}% 이상 없음. 가장 가까운 5종목만 표시 (${tfName} ${nb}봉)`, `No stock above ${SK_MIN * 100}% similarity among ${comma(scanned)}. Showing 5 closest (${tfName}, ${nb} bars)`);
     const tgtMinMax = skMinMax(t32);
     const iv = { d: "D", w: "W", m: "M" }[tf];
     $("sk-res").innerHTML = show.map(([r, m, i], rank) => {
@@ -1428,7 +1428,7 @@
         <span class="meta num">${fmtPx(m, S.px[i])} <span class="${pctCls(S.chg[i] / 100)}">${pct(S.chg[i] / 100)}</span></span>
         <span class="ov">${skOverlay(tgtMinMax, ser, S.chg[i])}</span></div>
       <div class="skdet"><div class="sklink">${links}</div><div class="skifr"></div></div>`;
-    }).join("") || "<div class='panel mini'>결과 없음. 봉 수를 줄이거나 다른 시장을 선택해 보세요</div>";
+    }).join("") || `<div class='panel mini'>${T("결과 없음. 봉 수를 줄이거나 다른 시장을 선택해 보세요", "No results. Try fewer bars or another market")}</div>`;
   }
 
   function skMinMax(z) {
@@ -1448,7 +1448,7 @@
 
   /* ── DEALS: backroom-api Worker 연동 (티저 + 구독 + 검색) — 풀판 주소는 비공개 유지 ── */
   const DAPI = "https://api.moneyballx.com";
-  const DTAG = { review: ["예비심사", ""], uw: ["주관계약", "t2"], fund: ["펀드만기", "t3"] };
+  const DTAG = { review: [T("예비심사", "REVIEW"), ""], uw: [T("주관계약", "MANDATE"), "t2"], fund: [T("펀드만기", "FUND MAT."), "t3"] };
   const DL = { token: null, email: null, page: 1, pages: 1, init: false };
   try {
     const s = JSON.parse(localStorage.getItem("mb_dsub") || "null");
@@ -1487,10 +1487,10 @@
     DL.init = true;
     // 블러 더미 (실데이터 아님 — 소스 노출 방지)
     const dummy = [["review", "██████████", "2026-11-··"], ["uw", "████████", "2026-11-··"],
-      ["fund", "██████████████", "만기 D-··"], ["review", "████████████", "2026-10-··"],
-      ["uw", "██████", "2026-10-··"], ["fund", "████████", "만기 D-··"]];
+      ["fund", "██████████████", T("만기 D-··", "mat. D-··")], ["review", "████████████", "2026-10-··"],
+      ["uw", "██████", "2026-10-··"], ["fund", "████████", T("만기 D-··", "mat. D-··")]];
     $("dlock").innerHTML = dummy.map(([t, n, d]) => dRow({ type: t, name: n, date: d })).join("")
-      + `<div class="lockov">▮ LOCKED // MEMBERS ONLY<span class="mini">전체 리스트 · 검색은 무료 가입 계정으로 열립니다</span></div>`;
+      + `<div class="lockov">▮ LOCKED // MEMBERS ONLY<span class="mini">${T("전체 리스트 · 검색은 무료 가입 계정으로 열립니다", "Full list and search open with a free account")}</span></div>`;
     renderAuth(false);
     loadTeaser();
   }
@@ -1501,7 +1501,7 @@
       $("dl-rows").innerHTML = r.data.rows.map(dRow).join("");
       $("dl-asof").textContent = r.data.asof ? "as of " + r.data.asof : "";
     } else {
-      $("dl-rows").innerHTML = "<div class='mini' style='padding:10px'>라이브 샘플 준비 중(백엔드 연결 대기)</div>";
+      $("dl-rows").innerHTML = `<div class='mini' style='padding:10px'>${T("라이브 샘플 준비 중(백엔드 연결 대기)", "Preparing live sample (waiting for backend)")}</div>`;
     }
   }
 
@@ -1510,11 +1510,11 @@
     if (DL.token) { renderSearch(); return; }
     box.innerHTML = showLogin ? `<div class="dlog">
       <div class="dlt">// SUBSCRIBER LOGIN</div>
-      <div class="row"><input id="dg-em" type="email" placeholder="등록 이메일" autocomplete="email">
-      <button id="dg-req">인증코드 받기</button></div>
+      <div class="row"><input id="dg-em" type="email" placeholder="${T("등록 이메일", "Registered email")}" autocomplete="email">
+      <button id="dg-req">${T("인증코드 받기", "Send code")}</button></div>
       <div class="row" id="dg-step2" style="display:none;margin-top:8px">
-      <input id="dg-code" inputmode="numeric" placeholder="인증코드 6자리">
-      <button id="dg-ok">확인</button></div>
+      <input id="dg-code" inputmode="numeric" placeholder="${T("인증코드 6자리", "6-digit code")}">
+      <button id="dg-ok">${T("확인", "Verify")}</button></div>
       <div class="mini" id="dg-msg"></div></div>` : "";
     if (!showLogin) return;
     $("dg-req").onclick = async () => {
@@ -1523,8 +1523,8 @@
       $("dg-req").disabled = true;
       const r = await dApi("/api/auth/request", { body: { email: em } });
       $("dg-req").disabled = false;
-      if (r.ok) { $("dg-step2").style.display = ""; $("dg-msg").textContent = "등록된 이메일이면 인증코드가 발송됩니다"; }
-      else $("dg-msg").textContent = r.status === 429 ? "요청이 너무 잦습니다" : "요청 실패. 잠시 후 다시";
+      if (r.ok) { $("dg-step2").style.display = ""; $("dg-msg").textContent = T("등록된 이메일이면 인증코드가 발송됩니다", "If registered, a code is on its way"); }
+      else $("dg-msg").textContent = r.status === 429 ? T("요청이 너무 잦습니다", "Too many requests") : T("요청 실패. 잠시 후 다시", "Request failed. Try again shortly");
     };
     $("dg-ok").onclick = async () => {
       const em = $("dg-em").value.trim(), code = $("dg-code").value.trim();
@@ -1533,7 +1533,7 @@
         DL.token = r.data.token; DL.email = em;
         try { localStorage.setItem("mb_dsub", JSON.stringify({ token: r.data.token, email: em, exp: r.data.exp || Date.now() + 864e5 })); } catch (e) {}
         renderSearch();
-      } else $("dg-msg").textContent = "인증 실패. 코드를 확인해주세요";
+      } else $("dg-msg").textContent = T("인증 실패. 코드를 확인해주세요", "Verification failed. Check the code");
     };
   }
 
@@ -1547,16 +1547,16 @@
   function renderSearch() {
     dGate(true);  // 구독자: 잠금·구독유도 제거, 전체 리스트 모드
     $("dsearch").innerHTML = `<div class="dlog">
-      <div class="dwho"><span>// FULL ACCESS · ${esc(DL.email || "")}</span><a href="#deals" id="dg-out">로그아웃</a></div>
-      <div class="dsbar"><input id="ds-q" placeholder="회사명 · 키워드 검색">
-      <select id="ds-t"><option value="all">전체</option><option value="review">예비심사</option>
-      <option value="uw">주관계약</option><option value="fund">펀드만기</option></select>
+      <div class="dwho"><span>// FULL ACCESS · ${esc(DL.email || "")}</span><a href="#deals" id="dg-out">${T("로그아웃", "Log out")}</a></div>
+      <div class="dsbar"><input id="ds-q" placeholder="${T("회사명 · 키워드 검색", "Company · keyword search")}">
+      <select id="ds-t"><option value="all">${T("전체", "All")}</option><option value="review">${T("예비심사", "Review")}</option>
+      <option value="uw">${T("주관계약", "Mandate")}</option><option value="fund">${T("펀드만기", "Fund mat.")}</option></select>
       <button id="ds-go">SEARCH ▸</button>
-      <button id="ds-full" title="탭·재무필터·CSV를 갖춘 전체 스크리너">풀 스크리너 열기 ▸</button>
+      <button id="ds-full" title="${T("탭·재무필터·CSV를 갖춘 전체 스크리너", "Full screener with tabs, financial filters, CSV")}">${T("풀 스크리너 열기 ▸", "Open full screener ▸")}</button>
       <span class="mini" id="ds-full-msg"></span></div>
       <div id="ds-res"></div>
       <div class="dpg" id="ds-pg" style="display:none">
-      <button id="ds-prev">‹ 이전</button><span id="ds-info"></span><button id="ds-next">다음 ›</button></div></div>`;
+      <button id="ds-prev">‹ ${T("이전", "Prev")}</button><span id="ds-info"></span><button id="ds-next">${T("다음", "Next")} ›</button></div></div>`;
     $("dg-out").onclick = (e) => { e.preventDefault(); dLogout(); };
     const go = (p) => dSearch(p);
     $("ds-go").onclick = () => go(1);
@@ -1579,19 +1579,19 @@
 
   async function dSearch(page) {
     const q = $("ds-q").value.trim(), t = $("ds-t").value;
-    $("ds-res").innerHTML = "<div class='mini' style='padding:8px'>검색 중…</div>";
+    $("ds-res").innerHTML = `<div class='mini' style='padding:8px'>${T("검색 중…", "Searching…")}</div>`;
     const r = await dApi(`/api/sub/search?q=${encodeURIComponent(q)}&type=${t}&page=${page}`, { auth: true });
-    if (r.status === 401) { dLogout(); renderAuth(true); $("dg-msg").textContent = "세션이 만료됐습니다. 다시 로그인해주세요"; return; }
-    if (r.status === 429) { $("ds-res").innerHTML = "<div class='mini' style='padding:8px'>요청이 너무 잦습니다. 잠시 후 다시</div>"; return; }
-    if (!r.ok) { $("ds-res").innerHTML = "<div class='mini' style='padding:8px'>검색 실패. 잠시 후 다시 시도해주세요</div>"; return; }
+    if (r.status === 401) { dLogout(); renderAuth(true); $("dg-msg").textContent = T("세션이 만료됐습니다. 다시 로그인해주세요", "Session expired. Please log in again"); return; }
+    if (r.status === 429) { $("ds-res").innerHTML = `<div class='mini' style='padding:8px'>${T("요청이 너무 잦습니다. 잠시 후 다시", "Too many requests. Try again shortly")}</div>`; return; }
+    if (!r.ok) { $("ds-res").innerHTML = `<div class='mini' style='padding:8px'>${T("검색 실패. 잠시 후 다시 시도해주세요", "Search failed. Try again shortly")}</div>`; return; }
     const rows = r.data.rows || [];
     DL.page = r.data.page || page; DL.pages = r.data.pages || 1;
     $("ds-res").innerHTML = rows.length
       ? `<div class="panel" style="padding:0">${rows.map(dRow).join("")}</div>`
-      : "<div class='mini' style='padding:8px'>결과 없음</div>";
+      : `<div class='mini' style='padding:8px'>${T("결과 없음", "No results")}</div>`;
     const pg = $("ds-pg");
     pg.style.display = DL.pages > 1 ? "" : "none";
-    $("ds-info").textContent = `${DL.page} / ${DL.pages} · 총 ${comma(r.data.total || rows.length)}건`;
+    $("ds-info").textContent = `${DL.page} / ${DL.pages} · ${T(`총 ${comma(r.data.total || rows.length)}건`, `${comma(r.data.total || rows.length)} total`)}`;
   }
 
   /* ── 회원 게이트 (Firebase 이메일/비밀번호 인증) ── */
@@ -1610,33 +1610,33 @@
   function gateSetMode(mode) {
     gateMode = mode;
     const join = mode === "join";
-    $("g-join").textContent = join ? "무료로 시작하기 →" : "로그인 →";
-    $("g-mode").textContent = join ? "이미 회원이신가요? 로그인" : "처음이신가요? 무료 가입";
+    $("g-join").textContent = join ? T("무료로 시작하기 →", "Start free →") : T("로그인 →", "Log in →");
+    $("g-mode").textContent = join ? T("이미 회원이신가요? 로그인", "Already a member? Log in") : T("처음이신가요? 무료 가입", "New here? Join free");
     $("g-pass").autocomplete = join ? "new-password" : "current-password";
     $("g-reset").hidden = join;
     $("g-stat").textContent = "";
   }
   const FB_ERR = {
-    "auth/email-already-in-use": "이미 가입된 이메일입니다. 아래에서 로그인해주세요",
-    "auth/invalid-credential": "이메일 또는 비밀번호가 맞지 않습니다",
-    "auth/wrong-password": "이메일 또는 비밀번호가 맞지 않습니다",
-    "auth/user-not-found": "가입되지 않은 이메일입니다",
-    "auth/weak-password": "비밀번호는 6자 이상이어야 합니다",
-    "auth/invalid-email": "이메일 형식을 확인해주세요",
-    "auth/too-many-requests": "시도가 너무 많습니다. 잠시 후 다시 해주세요",
-    "auth/network-request-failed": "네트워크 오류입니다. 다시 시도해주세요",
-    "auth/popup-blocked": "팝업이 차단됐습니다. 팝업 허용 후 다시 시도해주세요",
-    "auth/account-exists-with-different-credential": "같은 이메일로 이미 가입돼 있습니다. 이메일 로그인을 이용해주세요",
+    "auth/email-already-in-use": T("이미 가입된 이메일입니다. 아래에서 로그인해주세요", "Email already registered. Log in below"),
+    "auth/invalid-credential": T("이메일 또는 비밀번호가 맞지 않습니다", "Email or password is incorrect"),
+    "auth/wrong-password": T("이메일 또는 비밀번호가 맞지 않습니다", "Email or password is incorrect"),
+    "auth/user-not-found": T("가입되지 않은 이메일입니다", "No account with this email"),
+    "auth/weak-password": T("비밀번호는 6자 이상이어야 합니다", "Password must be 6+ characters"),
+    "auth/invalid-email": T("이메일 형식을 확인해주세요", "Check the email format"),
+    "auth/too-many-requests": T("시도가 너무 많습니다. 잠시 후 다시 해주세요", "Too many attempts. Try again shortly"),
+    "auth/network-request-failed": T("네트워크 오류입니다. 다시 시도해주세요", "Network error. Please retry"),
+    "auth/popup-blocked": T("팝업이 차단됐습니다. 팝업 허용 후 다시 시도해주세요", "Popup blocked. Allow popups and retry"),
+    "auth/account-exists-with-different-credential": T("같은 이메일로 이미 가입돼 있습니다. 이메일 로그인을 이용해주세요", "This email is already registered. Use email login"),
   };
   if ($("g-join")) {
     const doAuth = async () => {
       const email = ($("g-email").value || "").trim();
       const pass = $("g-pass").value || "";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("g-stat").textContent = "이메일 형식을 확인해주세요"; return; }
-      if (pass.length < 6) { $("g-stat").textContent = "비밀번호는 6자 이상이어야 합니다"; return; }
-      if (!window.MB) { $("g-stat").textContent = "인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요"; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("g-stat").textContent = T("이메일 형식을 확인해주세요", "Check the email format"); return; }
+      if (pass.length < 6) { $("g-stat").textContent = T("비밀번호는 6자 이상이어야 합니다", "Password must be 6+ characters"); return; }
+      if (!window.MB) { $("g-stat").textContent = T("인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요", "Auth module loading. Try again in a moment"); return; }
       $("g-join").disabled = true;
-      $("g-stat").textContent = gateMode === "join" ? "가입 중…" : "로그인 중…";
+      $("g-stat").textContent = gateMode === "join" ? T("가입 중…", "Joining…") : T("로그인 중…", "Logging in…");
       try {
         if (gateMode === "join") {
           await window.MB.join(email, pass);
@@ -1647,21 +1647,21 @@
         } else {
           await window.MB.signin(email, pass);
         }
-        $("g-stat").textContent = "환영합니다 ✓";
+        $("g-stat").textContent = T("환영합니다 ✓", "Welcome ✓");
         setTimeout(() => { gateShow(false); $("g-stat").textContent = ""; $("g-pass").value = ""; }, 600);
       } catch (e) {
-        $("g-stat").textContent = FB_ERR[e && e.code] || "실패했습니다. 다시 시도해주세요";
+        $("g-stat").textContent = FB_ERR[e && e.code] || T("실패했습니다. 다시 시도해주세요", "Failed. Please try again");
         if (e && e.code === "auth/email-already-in-use") gateSetMode("signin"), $("g-stat").textContent = FB_ERR[e.code];
       }
       $("g-join").disabled = false;
     };
     $("g-join").addEventListener("click", doAuth);
     if ($("g-naver")) $("g-naver").addEventListener("click", () => {
-      if (!window.MB) { $("g-stat").textContent = "인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요"; return; }
+      if (!window.MB) { $("g-stat").textContent = T("인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요", "Auth module loading. Try again in a moment"); return; }
       window.MB.naver();
     });
     if ($("g-google")) $("g-google").addEventListener("click", async () => {
-      if (!window.MB) { $("g-stat").textContent = "인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요"; return; }
+      if (!window.MB) { $("g-stat").textContent = T("인증 모듈 로딩 중입니다. 잠시 후 다시 눌러주세요", "Auth module loading. Try again in a moment"); return; }
       try {
         const res = await window.MB.google();
         if (res && res._tokenResponse && res._tokenResponse.isNewUser) {
@@ -1670,21 +1670,21 @@
             body: JSON.stringify({ msg: "[JOIN] 신규 회원가입(Google): " + (res.user && res.user.email || ""), website: "" }),
           }).catch(() => {});
         }
-        $("g-stat").textContent = "환영합니다 ✓";
+        $("g-stat").textContent = T("환영합니다 ✓", "Welcome ✓");
         setTimeout(() => { gateShow(false); $("g-stat").textContent = ""; }, 600);
       } catch (e) {
         if (e && (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request")) return;
-        $("g-stat").textContent = FB_ERR[e && e.code] || "Google 로그인에 실패했습니다";
+        $("g-stat").textContent = FB_ERR[e && e.code] || T("Google 로그인에 실패했습니다", "Google sign-in failed");
       }
     });
     [$("g-email"), $("g-pass")].forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") doAuth(); }));
     $("g-mode").addEventListener("click", () => gateSetMode(gateMode === "join" ? "signin" : "join"));
     $("g-reset").addEventListener("click", async () => {
       const email = ($("g-email").value || "").trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("g-stat").textContent = "재설정 메일을 보낼 이메일을 먼저 입력해주세요"; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("g-stat").textContent = T("재설정 메일을 보낼 이메일을 먼저 입력해주세요", "Enter your email first for the reset link"); return; }
       if (!window.MB) return;
-      try { await window.MB.reset(email); $("g-stat").textContent = "재설정 메일을 보냈습니다. 메일함을 확인해주세요"; }
-      catch (e) { $("g-stat").textContent = FB_ERR[e && e.code] || "메일 발송에 실패했습니다"; }
+      try { await window.MB.reset(email); $("g-stat").textContent = T("재설정 메일을 보냈습니다. 메일함을 확인해주세요", "Reset email sent. Check your inbox"); }
+      catch (e) { $("g-stat").textContent = FB_ERR[e && e.code] || T("메일 발송에 실패했습니다", "Failed to send the email"); }
     });
     $("g-back").addEventListener("click", () => {
       gateShow(false);
