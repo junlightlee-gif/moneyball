@@ -1,0 +1,31 @@
+﻿date,ticker,name,score,crowd,media,st,ape,tst,close,chg,dist52
+2026-12-11,ABBV,AbbVie Inc.,1,1,0,1,0,,290.78,-0.77,-0.0316
+2026-12-11,AMGN,Amgen Inc,0,0,0,0,0,,472.32,0.14,-0.0268
+2026-12-11,APPN,Appian Corp,0,0,0,0,0,,55.09,0.24,-0.0451
+2026-12-11,ARMK,Aramark,0,0,0,0,0,,58.65,1.49,-0.0581
+2026-12-11,CHYM,Chime Financial  Inc.,0,0,0,0,0,,33.84,1.23,-0.0789
+2026-12-11,CR,Crane Company,1,1,0,0,1,,219.09,1.73,-0.0455
+2026-12-11,CRVL,CorVel Corporation,0,0,0,0,0,,89.42,1.27,-0.0434
+2026-12-11,CTAS,Cintas Corporation,1,1,0,0,1,,223.09,1.27,-0.0259
+2026-12-11,CWT,California Water Service Group,1,0,1,0,0,,50.36,-0.22,-0.0333
+2026-12-11,EXLS,ExlService Holdings  Inc.,0,0,0,0,0,,44.25,-0.85,-0.0374
+2026-12-11,EXPD,Expeditors International of Washington Inc,0,0,0,0,0,,201.22,0.31,-0.0323
+2026-12-11,GDYN,Grid Dynamics Holdings  Inc.,0,0,0,0,0,,14.54,-2.35,-0.0235
+2026-12-11,GEN,Gen Digital Inc.,0,0,0,0,0,,31.32,-1.6,-0.0454
+2026-12-11,JAKK,JAKKS Pacific Inc,1,1,0,1,0,,33.65,2.69,-0.0846
+2026-12-11,LMT,Lockheed Martin Corp,1,1,0,0,1,,610.34,-1.3,-0.0865
+2026-12-11,MA,Mastercard Incorporated,1,1,0,0,1,,661.33,-0.3,-0.0238
+2026-12-11,MCK,McKesson Corp,0,0,0,0,0,,1071.0,-0.98,-0.0308
+2026-12-11,OSPN,OneSpan Inc.,0,0,0,0,0,,24.8,-1.39,-0.0516
+2026-12-11,PAYO,Payoneer Global Inc,0,0,0,0,0,,7.2,0.0,-0.0041
+2026-12-11,PRMB,Primo Brands Corp,0,0,0,0,0,,23.28,3.24,-0.0783
+2026-12-11,QSR,Restaurant Brands International Inc.,0,0,0,0,0,,79.83,1.47,-0.0126
+2026-12-11,RAL,Ralliant Corporation,0,0,0,0,0,,71.85,2.73,-0.0572
+2026-12-11,RTX,RTX Corporation,1,1,0,0,1,,206.04,0.64,-0.0863
+2026-12-11,SBRA,Sabra Health Care REIT  Inc.,0,0,0,0,0,,21.76,-0.21,-0.0229
+2026-12-11,SN,SharkNinja  Inc.,0,0,0,0,0,,241.23,-2.27,-0.087
+2026-12-11,TDY,Teledyne Technologies Inc,0,0,0,0,0,,656.27,1.59,-0.0507
+2026-12-11,THC,Tenet Healthcare Corp,1,1,0,0,1,,283.36,1.75,-0.0328
+2026-12-11,V,Visa Inc.,1,1,0,1,0,,429.4,-0.26,-0.0235
+2026-12-11,VCEL,Vericel Corporation,0,0,0,0,0,,61.55,3.41,-0.0236
+2026-12-11,YUMC,Yum China Holdings Inc,0,0,0,0,0,,52.25,1.02,-0.0817
