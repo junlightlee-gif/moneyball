@@ -703,7 +703,9 @@ footer .manifesto { font-family: var(--serif); font-style: italic; font-size: 15
 }
 
 /* Reddit Buzz (SIGNALS 하단) */
-#buzzgrid .panel { min-width: 0; }
+#buzzgrid .panel, .pulsegrid .panel { min-width: 0; }
+.pulsegrid .prow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pulsegrid .prow .tk { overflow: hidden; text-overflow: ellipsis; }
 #buzzgrid .prow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #buzzgrid .prow .tk { overflow: hidden; text-overflow: ellipsis; }
 .tone { padding: 2px 8px; border-radius: 999px; }
