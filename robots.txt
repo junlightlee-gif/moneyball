@@ -97,3 +97,5 @@ Disallow: /api/
 Disallow: /data.js
 Disallow: /sketch.js
 Allow: /
+
+Sitemap: https://moneyballx.com/sitemap.xml
