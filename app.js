@@ -1706,6 +1706,32 @@
     });
   }
 
+  /* ── 장중 자동 갱신: 5분마다 data.js 재검증 → flowlive·news만 교체 ── */
+  (function autoFresh() {
+    let lastStamp = ((D.flowlive && D.flowlive.asof) || "") + "|" + (D.generated || "");
+    const refetch = async () => {
+      try {
+        const r = await fetch("data.js", { cache: "no-cache" });
+        if (!r.ok) return;
+        const txt = await r.text();
+        const m = txt.match(/window\.DASH_DATA\s*=\s*/);
+        if (!m) return;
+        const nd = JSON.parse(txt.slice(m.index + m[0].length).replace(/;\s*$/, ""));
+        const stamp = ((nd.flowlive && nd.flowlive.asof) || "") + "|" + (nd.generated || "");
+        if (stamp === lastStamp) return;
+        lastStamp = stamp;
+        D.flowlive = nd.flowlive;
+        D.news = nd.news;
+        const seg = document.querySelector("#flowseg button.on");
+        renderFlow(seg ? seg.dataset.m : "kr");
+        renderNews();
+      } catch (e) {}
+    };
+    setTimeout(refetch, 4000);
+    setInterval(refetch, 5 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refetch(); });
+  })();
+
   /* ── 라우팅 ── */
   function setPage() {
     const p = (location.hash || "#home").slice(1);
