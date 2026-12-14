@@ -427,18 +427,18 @@
 2026-12-13,GOOS,Canada Goose Holdings Inc.,1
 2026-12-13,SEG,Seaport Entertainment Group Inc,1
 2026-12-13,PGZ,Principal Real Estate Income Fund,1
-2026-12-14,NVDA,NVIDIA Corporation,11
-2026-12-14,WFCF,Where Food Comes From Inc,4
+2026-12-14,NVDA,NVIDIA Corporation,10
+2026-12-14,EWCZ,European Wax Center Inc,4
 2026-12-14,CUBI,Customers Bancorp  Inc.,4
+2026-12-14,EEA,The European Equity Fund Inc,4
+2026-12-14,MSFT,Microsoft Corporation,3
 2026-12-14,TSLA,Tesla Inc,3
 2026-12-14,WRLD,World Acceptance Corp,3
-2026-12-14,HCAT,Health Catalyst  Inc.,3
-2026-12-14,HIT,Health In Tech Inc,3
+2026-12-14,WFCF,Where Food Comes From Inc,3
 2026-12-14,JPM,JPMorgan Chase & Co.,3
 2026-12-14,BA,Boeing Co,3
 2026-12-14,NYT,The New York Times Company,3
 2026-12-14,WKC,World Kinect Corporation,3
-2026-12-14,MSFT,Microsoft Corporation,2
 2026-12-14,MU,Micron Technology  Inc.,2
 2026-12-14,PEP,PepsiCo  Inc.,2
 2026-12-14,BKR,Baker Hughes Company,2
@@ -446,7 +446,6 @@
 2026-12-14,QMCO,Quantum Corp,2
 2026-12-14,QUCY,Quantum Cyber NV,2
 2026-12-14,QXL,Quantum X Labs Inc,2
-2026-12-14,FTFT,Future Fintech Group Inc,2
 2026-12-14,QNTM,Quantum Biopharma Ltd,2
 2026-12-14,ORCL,Oracle Corporation,2
 2026-12-14,XPRO,Expro Ltd,2
@@ -461,15 +460,18 @@
 2026-12-14,ECHO,EchoStar Corporation,1
 2026-12-14,PFG,Principal Financial Group Inc,1
 2026-12-14,TW,Tradeweb Markets Inc,1
+2026-12-14,GMAB,Genmab A/S ADR,1
 2026-12-14,CHTR,Charter Communications  Inc.,1
 2026-12-14,BPOP,Popular  Inc.,1
 2026-12-14,SIMO,Silicon Motion Technology Corporation ADR,1
 2026-12-14,DRS,Leonardo DRS Inc,1
 2026-12-14,STRC,Strategy Variable Rate Perpetual Stretch Prf Shs Series A,1
+2026-12-14,CBC,Central Bancompany  Inc.,1
 2026-12-14,SLAB,Silicon Laboratories Inc.,1
 2026-12-14,DUOL,Duolingo  Inc.,1
 2026-12-14,VLY,Valley National Bancorp,1
 2026-12-14,RYTM,Rhythm Pharmaceuticals  Inc.,1
+2026-12-14,TTD,Trade Desk Inc,1
 2026-12-14,CENX,Century Aluminum Company,1
 2026-12-14,WING,Wingstop Inc.,1
 2026-12-14,SLDE,Slide Insurance Holdings  Inc.,1
@@ -477,6 +479,7 @@
 2026-12-14,RNW,Renew Energy Global PLC,1
 2026-12-14,DRVN,Driven Brands Holdings Inc.,1
 2026-12-14,TOP,TOP Financial Group Ltd,1
+2026-12-14,CENTA,Central Garden & Pet Co Class A,1
 2026-12-14,UROY,Uranium Royalty Corp,1
 2026-12-14,JBLU,JetBlue Airways Corporation,1
 2026-12-14,STRF,Strategy 10 00 Perpetual Strife Prf Shs Series A,1
@@ -490,23 +493,26 @@
 2026-12-14,CLYM,Climb Bio Inc,1
 2026-12-14,CLMB,Climb Global Solutions Inc,1
 2026-12-14,OBT,Orange County Bancorp Inc,1
+2026-12-14,CENT,Central Garden & Pet Co,1
 2026-12-14,SERV,Serve Robotics Inc.,1
 2026-12-14,IPSC,Century Therapeutics  Inc.,1
 2026-12-14,AENT,Alliance Entertainment Holding Corp,1
 2026-12-14,CHTRP,Charter Communications Cumulative Redeemable Prf Shs Series A,1
 2026-12-14,VLYPN,Valley National Bancorp 8 250 Fixed Rate Reset Non Cumulative 8.250,1
 2026-12-14,SCPQ,Social Commerce Partners Corp,1
+2026-12-14,HCAT,Health Catalyst  Inc.,1
 2026-12-14,BYND,Beyond Meat  Inc.,1
 2026-12-14,BPOPM,Popular Capital Trust II 6 125 Cumulative Monthly Income Pref Shs,1
 2026-12-14,RGP,Resources Connection  Inc.,1
 2026-12-14,VLYPP,Valley National 6 25 Fixed to Floating Rate Non Cumulative Perpetual Pref Shs,1
 2026-12-14,VLYPO,Valley National 5.50% Fixed to Floating Rate Non Cum Perp Pref Shs Series B,1
+2026-12-14,CPBI,Central Plains Bancshares Inc,1
+2026-12-14,HIT,Health In Tech Inc,1
 2026-12-14,CNTY,Century Casinos Inc,1
-2026-12-14,NHTC,Natural Health Trends Corp,1
-2026-12-14,NAII,Natural Alternatives International Inc,1
+2026-12-14,FTFT,Future Fintech Group Inc,1
 2026-12-14,FCUV,Focus Universal Inc,1
 2026-12-14,XAIR,Beyond Air Inc,1
-2026-12-14,EWCZ,European Wax Center Inc,1
+2026-12-14,ABBV,AbbVie Inc.,1
 2026-12-14,BAC,Bank of America Corporation,1
 2026-12-14,NVS,Novartis AG ADR,1
 2026-12-14,BABA,Alibaba Group Holding Limited ADR,1
@@ -515,9 +521,7 @@
 2026-12-14,WM,Waste Management Inc,1
 2026-12-14,BCS,Barclays PLC ADR,1
 2026-12-14,GM,General Motors Co,1
-2026-12-14,DB,Deutsche Bank AG,1
 2026-12-14,CIEN,Ciena Corporation,1
-2026-12-14,CARR,Carrier Global Corporation,1
 2026-12-14,HMC,HONDA MOTOR CO.  LTD. ADR,1
 2026-12-14,WCN,Waste Connections  Inc.,1
 2026-12-14,STLA,Stellantis N.v,1
@@ -529,15 +533,12 @@
 2026-12-14,APLE,Apple Hospitality REIT Inc,1
 2026-12-14,CWT,California Water Service Group,1
 2026-12-14,STUB,Stubhub Holdings  Inc,1
+2026-12-14,CEPU,Central Puerto S.A. ADR,1
 2026-12-14,NBHC,National Bank Holdings Corp,1
 2026-12-14,TPB,Turning Point Brands  Inc.,1
-2026-12-14,NGVC,Natural Grocers by Vitamin Cottage Inc,1
-2026-12-14,NGS,Natural Gas Services Group  Inc.,1
+2026-12-14,CPF,Central Pacific Financial Corp,1
 2026-12-14,JOF,Japan Smaller Capitalization Closed Fund,1
 2026-12-14,GOOS,Canada Goose Holdings Inc.,1
 2026-12-14,SEG,Seaport Entertainment Group Inc,1
-2026-12-14,RC,Ready Capital Corp,1
-2026-12-14,EEA,The European Equity Fund Inc,1
+2026-12-14,CEE,Central and Eastern Europe Fund Inc,1
 2026-12-14,PGZ,Principal Real Estate Income Fund,1
-2026-12-14,RCB,Ready Capital 6 20 Senior Notes due 2026,1
-2026-12-14,RCD,Ready Capital 9.00% Senior Notes due 2029,1

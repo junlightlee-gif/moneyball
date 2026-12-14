@@ -1762,8 +1762,8 @@
     const baseLbl = st.base_label === "순매도일" ? T("순매도일", "net-sell days") : T("전체 평균", "all days");
     const LV = {
       bull_strong: [T("강세 우위", "Bullish bias"),
-        T(`외국인 선물 20일 누적 순매수가 과거 상위 10% 수준입니다. 2018년 이후 이 구간에서 KOSPI200의 ${st.h}일 후 수익률은 평균 ${sg(st.mean)}%, 승률 ${st.win}% (n=${comma(st.n)}, ${baseLbl} ${sg(st.base_mean)}%·${st.base_win}%).`,
-          `Foreign futures 20-day cumulative net buying is in the historical top 10%. Since 2018, KOSPI200 returned ${sg(st.mean)}% on average over the next ${st.h} days from this zone, with a ${st.win}% win rate (n=${comma(st.n)}; ${baseLbl} ${sg(st.base_mean)}%, ${st.base_win}%).`)],
+        T(`외국인 선물 20일 누적 순매수가 과거 상위 10% 수준입니다. 2018년 이후 이 구간에서 KOSPI의 ${st.h}일 후 수익률은 평균 ${sg(st.mean)}%, 승률 ${st.win}% (n=${comma(st.n)}, ${baseLbl} ${sg(st.base_mean)}%·${st.base_win}%).`,
+          `Foreign futures 20-day cumulative net buying is in the historical top 10%. Since 2018, the KOSPI returned ${sg(st.mean)}% on average over the next ${st.h} days from this zone, with a ${st.win}% win rate (n=${comma(st.n)}; ${baseLbl} ${sg(st.base_mean)}%, ${st.base_win}%).`)],
       favour: [T("단기 우호", "Short-term favourable"),
         T(`최근 5일 외국인 선물 순매수 우위. 과거 순매수일 이후 ${st.h}일 평균 ${sg(st.mean)}% (승률 ${st.win}%), 순매도일 ${sg(st.base_mean)}%.`,
           `Foreigners have been net buyers of futures over the last 5 days. Historically, the ${st.h}-day average after net-buy days was ${sg(st.mean)}% (win rate ${st.win}%), versus ${sg(st.base_mean)}% after net-sell days.`)],
@@ -1841,18 +1841,18 @@
         </div>`;
       })();
 
-    /* 2단 동기 차트: 위 K200 라인, 아래 roll20 막대 (SVG 2개, 사이에 제목·범례) */
+    /* 2단 동기 차트: 위 KOSPI 라인, 아래 roll20 막대 (SVG 2개, 사이에 제목·범례) */
     const S = ff.series, n = S.length;
     const W = 680, L = 8, R = 56, T1 = 12, H1 = 124, H2 = 96, B = 20;
     const cw = (W - L - R) / Math.max(1, n);
     const px = (i) => L + (i + 0.5) * cw;
-    const ks = S.map((r) => r.k200).filter((v) => v != null);
+    const ks = S.map((r) => r.kospi).filter((v) => v != null);
     const kmn = Math.min(...ks), kmx = Math.max(...ks), ksp = kmx - kmn || 1;
     const ky = (v) => T1 + (1 - (v - kmn) / ksp) * (H1 - T1 - 6);
     let path = "", pen = false, firstX = null, lastX = null;
     S.forEach((r, i) => {
-      if (r.k200 == null) { pen = false; return; }
-      path += `${pen ? "L" : "M"}${px(i).toFixed(1)},${ky(r.k200).toFixed(1)}`; pen = true;
+      if (r.kospi == null) { pen = false; return; }
+      path += `${pen ? "L" : "M"}${px(i).toFixed(1)},${ky(r.kospi).toFixed(1)}`; pen = true;
       if (firstX == null) firstX = px(i); lastX = px(i);
     });
     const area = path && firstX != null ? `${path}L${lastX.toFixed(1)},${H1}L${firstX.toFixed(1)},${H1}Z` : "";
@@ -1863,26 +1863,26 @@
       const v = r.roll || 0, y = ry(v);
       return `<rect x="${(px(i) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(0.5, Math.abs(y - y0)).toFixed(1)}" fill="${v >= 0 ? "#16C784" : "#EA3943"}"/>`;
     }).join("");
-    const lastI = (() => { for (let i = n - 1; i >= 0; i--) if (S[i].k200 != null) return i; return -1; })();
+    const lastI = (() => { for (let i = n - 1; i >= 0; i--) if (S[i].kospi != null) return i; return -1; })();
     const tx = (x, y, s, a = "start", c = "") => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ""}>${s}</text>`;
     const kfmt = (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : String(Math.round(v));
     const lastDot = lastI < 0 ? "" : (() => {
-      const cx = px(lastI), cy = ky(S[lastI].k200), ly = cy < T1 + 18 ? cy + 18 : cy - 10;
+      const cx = px(lastI), cy = ky(S[lastI].kospi), ly = cy < T1 + 18 ? cy + 18 : cy - 10;
       return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="#7AA2FF" opacity=".22" class="ff-pulse"/>
         <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="#9DBBFF" stroke="#4D7CFF" stroke-width="1.4"/>
-        ${tx((cx - 8).toFixed(1), ly.toFixed(1), S[lastI].k200.toFixed(2), "end", "ff-kv")}`;
+        ${tx((cx - 8).toFixed(1), ly.toFixed(1), comma(Math.round(S[lastI].kospi)), "end", "ff-kv")}`;
     })();
-    const rd0 = (r) => `${esc(r.d)} · K200 <b>${r.k200 == null ? "-" : r.k200.toFixed(2)}</b> · ${T("20일 누적", "20D cum.")} <b class="${cl(r.roll)}">${sgi(r.roll)}</b> · ${T("당일", "day")} <b class="${cl(r.f)}">${sgi(r.f)}</b>`;
+    const rd0 = (r) => `${esc(r.d)} · KOSPI <b>${r.kospi == null ? "-" : comma(Math.round(r.kospi))}</b> · ${T("20일 누적", "20D cum.")} <b class="${cl(r.roll)}">${sgi(r.roll)}</b> · ${T("당일", "day")} <b class="${cl(r.f)}">${sgi(r.f)}</b>`;
     const chart = `<div class="ff-chart">
       <div class="ff-read mini mono" id="ffread">${rd0(S[n - 1])}</div>
-      <div class="ff-ct"><span class="ff-ct-t">${T("KOSPI200 종가", "KOSPI200 close")}</span></div>
+      <div class="ff-ct"><span class="ff-ct-t">${T("KOSPI 종가", "KOSPI close")}</span></div>
       <svg id="ffsvg" class="ff-svg" viewBox="0 0 ${W} ${H1 + 2}">
         <defs>
           <linearGradient id="ffkl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4D7CFF"/><stop offset="1" stop-color="#7AA2FF"/></linearGradient>
           <linearGradient id="ffka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4D7CFF" stop-opacity=".30"/><stop offset="1" stop-color="#4D7CFF" stop-opacity="0"/></linearGradient>
         </defs>
         <line x1="${L}" y1="${H1}" x2="${W - R}" y2="${H1}" stroke="var(--line)" stroke-width="1"/>
-        ${tx(W - R + 6, ky(kmx) + 4, kmx.toFixed(0))}${tx(W - R + 6, ky(kmn) + 2, kmn.toFixed(0))}
+        ${tx(W - R + 6, ky(kmx) + 4, comma(Math.round(kmx)))}${tx(W - R + 6, ky(kmn) + 2, comma(Math.round(kmn)))}
         ${area ? `<path d="${area}" fill="url(#ffka)"/>` : ""}
         <path d="${path}" fill="none" stroke="url(#ffkl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
         ${lastDot}
@@ -1911,7 +1911,7 @@
     const chip = (lbl, dd, d) => d ? `<span class="ff-exp mono">${lbl} D-${dd} · ${md(d)}</span>` : "";
     box.innerHTML = `
       <div class="ff-head">
-        <span class="ff-title">${T("외국인 선물 포지션", "Foreign Futures Positioning")} <span class="mono">K200</span></span>
+        <span class="ff-title">${T("외국인 선물 포지션", "Foreign Futures Positioning")} <span class="mono">${T("K200 선물", "K200 futures")}</span></span>
         <span class="mini mono">${esc(ff.asof || "")}</span>
         <span class="ff-exps">${chip(T("옵션만기", "Opt. expiry"), ex.dday, ex.next)}${chip(T("동시만기", "Quad witching"), ex.q_dday, ex.next_q)}</span>
       </div>
