@@ -1779,60 +1779,132 @@
     const lvKey = LV[ff.level] ? ff.level : "neutral";
     const [lvName, lvMsg] = LV[lvKey];
 
-    /* 백분위 게이지 */
-    const gauge = ff.roll20_pct == null ? "" : (() => {
-      const p = Math.max(0, Math.min(100, ff.roll20_pct));
-      return `<div class="ff-gauge">
-        <span class="mini mono">${T("20일 누적", "20D cum.")} <b class="${cl(ff.roll20)}">${sgi(ff.roll20)}</b>${T("계약", " cntr")}</span>
-        <div class="ff-bar"><i style="left:10%"></i><i style="left:50%"></i><i style="left:90%"></i><b style="left:${p}%"></b></div>
-        <span class="mini mono"><b>${p}</b>pct</span></div>`;
-    })();
+    /* 레벨 라벨(영문 대문자 병기) */
+    const LVEN = { bull_strong: "BULLISH", favour: "FAVOURABLE", neutral: "NEUTRAL", caution: "CAUTION" };
+    const lvLabel = `<div class="ff-lvl ${lvKey}">${MBLANG === "ko" ? `${lvName} <span class="mono">${LVEN[lvKey]}</span>` : `<span class="mono">${LVEN[lvKey]}</span>`}</div>`;
+    const cum20 = ff.roll20 == null ? "" :
+      `<div class="ff-cum mini">${T("현재 20일 누적", "Current 20D cum.")} <b class="mono ${cl(ff.roll20)}">${sgi(ff.roll20)}</b> ${T("계약", "contracts")}</div>`;
+    const rule = `<div class="ff-rule mini">${T("판정 기준: 백분위 90 이상이면 강세, 만기 후 누적이 하위 10%면 경계, 최근 5일 순매수 우위면 단기 우호, 그 외 중립.",
+      "Level rule: percentile 90+ is bullish, post-expiry cumulative in the bottom 10% is caution, 5-day net buying is short-term favourable, otherwise neutral.")}</div>`;
 
-    /* 2단 동기 차트: 위 K200 라인, 아래 roll20 막대 */
+    /* 반원 게이지: 바늘 = roll20 백분위 */
+    const pct = ff.roll20_pct == null ? null : Math.max(0, Math.min(100, Number(ff.roll20_pct)));
+    const top = pct == null
+      ? `<div class="ff-top nog"><div class="ff-side">${lvLabel}<p class="ff-msg">${lvMsg}</p>${rule}</div></div>`
+      : (() => {
+        const GX = 120, GY = 118, GR = 94, GW = 16;
+        const pt = (p, r) => { const a = Math.PI * (1 - p / 100); return [GX + r * Math.cos(a), GY - r * Math.sin(a)]; };
+        const f2 = (v) => v.toFixed(2);
+        const arc = (p0, p1, r) => { const [x0, y0] = pt(p0, r), [x1, y1] = pt(p1, r); return `M${f2(x0)},${f2(y0)} A${r},${r} 0 0 1 ${f2(x1)},${f2(y1)}`; };
+        const Z = [[0, 10, "#EA3943", "#F5606A"], [10, 60, "#64748B", "#F5A524"], [60, 90, "#A3E635", "#7EE04A"], [90, 100, "#3BE39A", "#16C784"]];
+        const gap = 0.5;
+        const defs = Z.map(([a, b, c0, c1], i) => {
+          const [x0, y0] = pt(a, GR), [x1, y1] = pt(b, GR);
+          return `<linearGradient id="ffz${i}" gradientUnits="userSpaceOnUse" x1="${f2(x0)}" y1="${f2(y0)}" x2="${f2(x1)}" y2="${f2(y1)}"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`;
+        }).join("");
+        const zones = Z.map(([a, b], i) =>
+          `<path d="${arc(a === 0 ? 0 : a + gap, b === 100 ? 100 : b - gap, GR)}" stroke="url(#ffz${i})" stroke-width="${GW}" fill="none"/>`).join("");
+        const ticks = [];
+        for (let p = 0; p <= 100; p += 5) {
+          const big = p % 10 === 0, [ax, ay] = pt(p, GR - GW / 2 - 4), [bx, by] = pt(p, GR - GW / 2 - (big ? 10 : 7));
+          ticks.push(`<line x1="${f2(ax)}" y1="${f2(ay)}" x2="${f2(bx)}" y2="${f2(by)}" stroke="var(--line-strong)" stroke-width="${big ? 1.4 : 1}"/>`);
+        }
+        const lbls = [10, 60, 90].map((p) => { const [x, y] = pt(p, GR + GW / 2 + 8); return `<text x="${f2(x)}" y="${f2(y + 3)}" text-anchor="middle">${p}</text>`; }).join("");
+        const deg = ((pct - 50) * 1.8).toFixed(1);
+        return `<div class="ff-top">
+          <div class="ff-g" style="--ffdeg:${deg}deg">
+            <svg class="ff-gsvg" viewBox="0 0 240 132" role="img" aria-label="${T("외국인 선물 20일 누적 순매수 백분위", "Foreign futures 20D cumulative net buying percentile")} ${pct}">
+              <defs>${defs}</defs>
+              <path d="${arc(0, 100, GR)}" stroke="var(--tint2)" stroke-width="${GW + 8}" fill="none" stroke-linecap="round"/>
+              ${zones}${ticks.join("")}
+              <g class="ff-glbl">${lbls}</g>
+              <g class="ff-ndl">
+                <path d="M${GX - 4.5},${GY} L${GX - 1},${GY - GR + 6} L${GX + 1},${GY - GR + 6} L${GX + 4.5},${GY} Z" fill="var(--ink)"/>
+              </g>
+              <circle cx="${GX}" cy="${GY}" r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>
+              <circle cx="${GX}" cy="${GY}" r="3.5" class="ff-hub ${lvKey}"/>
+            </svg>
+            <div class="ff-gnum">
+              <span class="ff-end mini">${T("순매도 쏠림", "Net short")}</span>
+              <b class="mono">${pct}</b>
+              <span class="ff-end r mini">${T("순매수 쏠림", "Net long")}</span>
+            </div>
+            <div class="ff-gcap mini">${T("과거 대비 백분위", "historical percentile")}</div>
+            ${lvLabel}
+          </div>
+          <div class="ff-side">
+            <div class="ff-what mini">${T("바늘 = 외국인 선물 20일 누적 순매수의 2018년 이후 백분위", "Needle = percentile of foreign futures 20-day cumulative net buying since 2018")}</div>
+            <p class="ff-msg">${lvMsg}</p>
+            ${cum20}
+            ${rule}
+          </div>
+        </div>`;
+      })();
+
+    /* 2단 동기 차트: 위 K200 라인, 아래 roll20 막대 (SVG 2개, 사이에 제목·범례) */
     const S = ff.series, n = S.length;
-    const W = 680, L = 8, R = 52, T1 = 10, H1 = 120, G = 14, H2 = 84, B = 18, H = T1 + H1 + G + H2 + B;
+    const W = 680, L = 8, R = 56, T1 = 12, H1 = 124, H2 = 96, B = 20;
     const cw = (W - L - R) / Math.max(1, n);
     const px = (i) => L + (i + 0.5) * cw;
     const ks = S.map((r) => r.k200).filter((v) => v != null);
     const kmn = Math.min(...ks), kmx = Math.max(...ks), ksp = kmx - kmn || 1;
-    const ky = (v) => T1 + 4 + (1 - (v - kmn) / ksp) * (H1 - 8);
-    let path = "", pen = false;
+    const ky = (v) => T1 + (1 - (v - kmn) / ksp) * (H1 - T1 - 6);
+    let path = "", pen = false, firstX = null, lastX = null;
     S.forEach((r, i) => {
       if (r.k200 == null) { pen = false; return; }
       path += `${pen ? "L" : "M"}${px(i).toFixed(1)},${ky(r.k200).toFixed(1)}`; pen = true;
+      if (firstX == null) firstX = px(i); lastX = px(i);
     });
+    const area = path && firstX != null ? `${path}L${lastX.toFixed(1)},${H1}L${firstX.toFixed(1)},${H1}Z` : "";
     const rmax = Math.max(1, ...S.map((r) => Math.abs(r.roll || 0)));
-    const y0 = T1 + H1 + G + H2 / 2, ry = (v) => y0 - (v / rmax) * (H2 / 2 - 2);
+    const y0 = 4 + (H2 - 8) / 2, ry = (v) => y0 - (v / rmax) * ((H2 - 8) / 2);
     const bw = Math.max(0.6, cw * 0.72);
     const bars = S.map((r, i) => {
       const v = r.roll || 0, y = ry(v);
-      return `<rect x="${(px(i) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(0.5, Math.abs(y - y0)).toFixed(1)}" fill="var(${v >= 0 ? "--up" : "--dn"})" opacity="0.85"/>`;
+      return `<rect x="${(px(i) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(0.5, Math.abs(y - y0)).toFixed(1)}" fill="${v >= 0 ? "#16C784" : "#EA3943"}"/>`;
     }).join("");
-    const lastK = [...S].reverse().find((r) => r.k200 != null);
-    const tx = (x, y, s, a = "start") => `<text x="${x}" y="${y}" font-size="10" font-family="var(--mono)" fill="var(--mut)" text-anchor="${a}">${s}</text>`;
-    const yb = T1 + H1 + G;
+    const lastI = (() => { for (let i = n - 1; i >= 0; i--) if (S[i].k200 != null) return i; return -1; })();
+    const tx = (x, y, s, a = "start", c = "") => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ""}>${s}</text>`;
     const kfmt = (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : String(Math.round(v));
+    const lastDot = lastI < 0 ? "" : (() => {
+      const cx = px(lastI), cy = ky(S[lastI].k200), ly = cy < T1 + 18 ? cy + 18 : cy - 10;
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="#7AA2FF" opacity=".22" class="ff-pulse"/>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="#9DBBFF" stroke="#4D7CFF" stroke-width="1.4"/>
+        ${tx((cx - 8).toFixed(1), ly.toFixed(1), S[lastI].k200.toFixed(2), "end", "ff-kv")}`;
+    })();
+    const rd0 = (r) => `${esc(r.d)} · K200 <b>${r.k200 == null ? "-" : r.k200.toFixed(2)}</b> · ${T("20일 누적", "20D cum.")} <b class="${cl(r.roll)}">${sgi(r.roll)}</b> · ${T("당일", "day")} <b class="${cl(r.f)}">${sgi(r.f)}</b>`;
     const chart = `<div class="ff-chart">
-      <div class="ff-read mini mono" id="ffread">${T("K200 종가 · 외국인 선물 20일 누적 순매수(계약)", "K200 close · foreign futures 20D cum. net buy (cntr)")}</div>
-      <svg id="ffsvg" viewBox="0 0 ${W} ${H}">
-        <line x1="${L}" y1="${T1 + H1}" x2="${W - R}" y2="${T1 + H1}" stroke="var(--line)" stroke-width="1"/>
+      <div class="ff-read mini mono" id="ffread">${rd0(S[n - 1])}</div>
+      <div class="ff-ct"><span class="ff-ct-t">${T("KOSPI200 종가", "KOSPI200 close")}</span></div>
+      <svg id="ffsvg" class="ff-svg" viewBox="0 0 ${W} ${H1 + 2}">
+        <defs>
+          <linearGradient id="ffkl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4D7CFF"/><stop offset="1" stop-color="#7AA2FF"/></linearGradient>
+          <linearGradient id="ffka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4D7CFF" stop-opacity=".30"/><stop offset="1" stop-color="#4D7CFF" stop-opacity="0"/></linearGradient>
+        </defs>
+        <line x1="${L}" y1="${H1}" x2="${W - R}" y2="${H1}" stroke="var(--line)" stroke-width="1"/>
         ${tx(W - R + 6, ky(kmx) + 4, kmx.toFixed(0))}${tx(W - R + 6, ky(kmn) + 2, kmn.toFixed(0))}
-        <path d="${path}" fill="none" stroke="var(--acc-ink)" stroke-width="1.8" stroke-linejoin="round"/>
-        ${lastK ? `<circle cx="${px(S.lastIndexOf(lastK)).toFixed(1)}" cy="${ky(lastK.k200).toFixed(1)}" r="2.6" fill="var(--acc-ink)"/>` : ""}
-        ${tx(L, T1 + 10, "K200")}
+        ${area ? `<path d="${area}" fill="url(#ffka)"/>` : ""}
+        <path d="${path}" fill="none" stroke="url(#ffkl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        ${lastDot}
+        <line class="ffxh" x1="0" y1="0" x2="0" y2="${H1}" stroke="var(--ink2)" stroke-width="1" opacity="0"/>
+      </svg>
+      <div class="ff-ct">
+        <span class="ff-ct-t">${T("외국인 선물 20일 누적 순매수 (계약)", "Foreign futures 20D cumulative net buying (contracts)")}</span>
+        <span class="ff-leg"><span class="ff-chip up"><i></i>${T("순매수 우위", "net buying")}</span><span class="ff-chip dn"><i></i>${T("순매도 우위", "net selling")}</span></span>
+      </div>
+      <svg id="ffsvg2" class="ff-svg" viewBox="0 0 ${W} ${H2 + B}">
         ${bars}
-        <line x1="${L}" y1="${y0}" x2="${W - R}" y2="${y0}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3"/>
-        ${tx(W - R + 6, yb + 8, "+" + kfmt(rmax))}${tx(W - R + 6, y0 + 3, "0")}${tx(W - R + 6, yb + H2, "-" + kfmt(rmax))}
-        ${tx(L, yb + 10, T("20일 누적", "20D cum."))}
-        ${tx(L, H - 4, esc(S[0].d))}${tx(W - R, H - 4, esc(S[n - 1].d), "end")}
-        <line id="ffxh" x1="0" y1="${T1}" x2="0" y2="${yb + H2}" stroke="var(--ink2)" stroke-width="1" opacity="0"/>
+        <line x1="${L}" y1="${y0}" x2="${W - R}" y2="${y0}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>
+        ${tx(W - R + 6, 12, "+" + kfmt(rmax))}${tx(W - R + 6, y0 + 4, "0")}${tx(W - R + 6, H2 - 2, "-" + kfmt(rmax))}
+        ${tx(L, H2 + B - 4, esc(S[0].d))}${tx(W - R, H2 + B - 4, esc(S[n - 1].d), "end")}
+        <line class="ffxh" x1="0" y1="0" x2="0" y2="${H2}" stroke="var(--ink2)" stroke-width="1" opacity="0"/>
       </svg></div>`;
 
     const flowCell = (lbl, v, extra = "") =>
-      `<span><span class="mini">${lbl}</span> <b class="mono ${cl(v)}">${MBLANG === "ko" ? sgi(v) : (v == null ? "-" : (v > 0 ? "+" : "") + comma(v / 10, 1))}</b><span class="mini">${T("억", "bn KRW")}${extra}</span></span>`;
-    const today = `<div class="ff-today"><span class="mini">${T("당일 외국인", "Foreigners today")}</span>
+      `<div class="ff-tc"><span class="mini">${lbl}</span><span><b class="mono ${cl(v)}">${MBLANG === "ko" ? sgi(v) : (v == null ? "-" : (v > 0 ? "+" : "") + comma(v / 10, 1))}</b><span class="mini"> ${T("억", "bn KRW")}${extra}</span></span></div>`;
+    const today = `<div class="ff-today"><div class="ff-tc ff-th"><span class="mini">${T("당일 외국인", "Foreigners today")}</span></div>
       ${flowCell(T("현물", "Spot"), td.spot)}
-      ${flowCell(T("선물", "Futures"), td.fut_krw, ` (<span class="${cl(td.fut_cntr)}">${sgi(td.fut_cntr)}</span>${T("계약", " cntr")})`)}
+      ${flowCell(T("선물", "Futures"), td.fut_krw, ` (<span class="mono ${cl(td.fut_cntr)}">${sgi(td.fut_cntr)}</span>${T("계약", " cntr")})`)}
       ${flowCell(T("콜", "Calls"), td.call)}
       ${flowCell(T("풋", "Puts"), td.put)}</div>`;
 
@@ -1843,24 +1915,35 @@
         <span class="mini mono">${esc(ff.asof || "")}</span>
         <span class="ff-exps">${chip(T("옵션만기", "Opt. expiry"), ex.dday, ex.next)}${chip(T("동시만기", "Quad witching"), ex.q_dday, ex.next_q)}</span>
       </div>
-      <div class="ff-lv"><span class="ff-badge ${lvKey}">${lvName}</span><p>${lvMsg}</p></div>
-      ${gauge}
+      ${top}
       ${chart}
       ${today}
       <div class="ff-foot">${T("포지션은 일별 순매수 누적 추정치(KRX는 투자자별 미결제약정 미공개). 과거 통계는 2018~2026 표본이며 미래 수익을 보장하지 않습니다. 강세 신호는 2021~2023 횡보장에서 유효하지 않았습니다.",
         "Positions are estimates built by accumulating daily net buying (KRX does not publish open interest by investor type). Historical statistics use a 2018~2026 sample and do not guarantee future returns. The bullish signal did not work in the 2021~2023 range-bound market.")}</div>`;
     box.hidden = false;
 
-    /* 호버: 세로선 + 상단 판독줄 */
-    const svg = $("ffsvg"), rd = $("ffread"), xh = $("ffxh"), def = rd.innerHTML;
-    svg.addEventListener("pointermove", (e) => {
-      const rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * W;
-      const i = Math.max(0, Math.min(n - 1, Math.floor((x - L) / cw)));
-      const r = S[i];
-      xh.setAttribute("x1", px(i)); xh.setAttribute("x2", px(i)); xh.setAttribute("opacity", "0.5");
-      rd.innerHTML = `${esc(r.d)} · K200 <b>${r.k200 == null ? "-" : r.k200.toFixed(2)}</b> · ${T("20일 누적", "20D cum.")} <b class="${cl(r.roll)}">${sgi(r.roll)}</b> · ${T("당일", "day")} <b class="${cl(r.f)}">${sgi(r.f)}</b>`;
+    /* 게이지 바늘: 패널이 처음 보일 때 1회 스윕 */
+    const g = box.querySelector(".ff-g");
+    if (g) {
+      const go = () => requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add("on")));
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); go(); } });
+        io.observe(g);
+      } else go();
+    }
+
+    /* 호버: 두 차트 공통 세로선 + 상단 판독줄 */
+    const svgs = [$("ffsvg"), $("ffsvg2")], rd = $("ffread"), def = rd.innerHTML;
+    const xhs = box.querySelectorAll(".ffxh");
+    svgs.forEach((svg) => {
+      svg.addEventListener("pointermove", (e) => {
+        const rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * W;
+        const i = Math.max(0, Math.min(n - 1, Math.floor((x - L) / cw)));
+        xhs.forEach((xh) => { xh.setAttribute("x1", px(i)); xh.setAttribute("x2", px(i)); xh.setAttribute("opacity", "0.5"); });
+        rd.innerHTML = rd0(S[i]);
+      });
+      svg.addEventListener("pointerleave", () => { xhs.forEach((xh) => xh.setAttribute("opacity", "0")); rd.innerHTML = def; });
     });
-    svg.addEventListener("pointerleave", () => { xh.setAttribute("opacity", "0"); rd.innerHTML = def; });
   }
   try { renderFF(); } catch (e) { console.warn("ff", e); if ($("ffpanel")) $("ffpanel").hidden = true; }
 
