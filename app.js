@@ -1749,6 +1749,121 @@
   }
   window.addEventListener("hashchange", setPage);
 
+  /* ── FLOWS: 외국인 선물 포지션 현황판 (D.ff 없으면 숨김) ── */
+  function renderFF() {
+    const box = $("ffpanel"), ff = D.ff;
+    if (!box) return;
+    if (!ff || !ff.series || !ff.stats) { box.hidden = true; return; }
+    const st = ff.stats, td = ff.today || {}, ex = ff.expiry || {};
+    const sg = (v, dp = 2) => v == null ? "-" : (v > 0 ? "+" : "") + Number(v).toFixed(dp);
+    const sgi = (v) => v == null ? "-" : (v > 0 ? "+" : "") + comma(v);
+    const cl = (v) => v > 0 ? "pos" : v < 0 ? "neg" : "flat";
+    const md = (d) => d ? String(d).slice(5).replace("-", "/") : "-";
+    const baseLbl = st.base_label === "순매도일" ? T("순매도일", "net-sell days") : T("전체 평균", "all days");
+    const LV = {
+      bull_strong: [T("강세 우위", "Bullish bias"),
+        T(`외국인 선물 20일 누적 순매수가 과거 상위 10% 수준입니다. 2018년 이후 이 구간에서 KOSPI200의 ${st.h}일 후 수익률은 평균 ${sg(st.mean)}%, 승률 ${st.win}% (n=${comma(st.n)}, ${baseLbl} ${sg(st.base_mean)}%·${st.base_win}%).`,
+          `Foreign futures 20-day cumulative net buying is in the historical top 10%. Since 2018, KOSPI200 returned ${sg(st.mean)}% on average over the next ${st.h} days from this zone, with a ${st.win}% win rate (n=${comma(st.n)}; ${baseLbl} ${sg(st.base_mean)}%, ${st.base_win}%).`)],
+      favour: [T("단기 우호", "Short-term favourable"),
+        T(`최근 5일 외국인 선물 순매수 우위. 과거 순매수일 이후 ${st.h}일 평균 ${sg(st.mean)}% (승률 ${st.win}%), 순매도일 ${sg(st.base_mean)}%.`,
+          `Foreigners have been net buyers of futures over the last 5 days. Historically, the ${st.h}-day average after net-buy days was ${sg(st.mean)}% (win rate ${st.win}%), versus ${sg(st.base_mean)}% after net-sell days.`)],
+      neutral: [T("중립", "Neutral"),
+        T(`외국인 선물 포지션에 뚜렷한 쏠림이 없습니다. 참고용 기준선: ${st.h}일 평균 ${sg(st.base_mean)}%, 승률 ${st.base_win}%.`,
+          `No clear skew in foreign futures positioning. Reference baseline: ${st.h}-day average ${sg(st.base_mean)}%, win rate ${st.base_win}%.`)],
+      caution: [T("경계", "Caution"),
+        T(`분기만기 이후 누적 순매도가 과거 하위 10% 수준입니다. 과거 이 구간 ${st.h}일 평균 ${sg(st.mean)}%, 승률 ${st.win}%` +
+            (st.weak ? ". 단 통계적 유의성은 약해 하락 단정 근거는 아닙니다." : "."),
+          `Cumulative net selling since the last quarterly expiry is in the historical bottom 10%. From this zone the ${st.h}-day average was ${sg(st.mean)}% with a ${st.win}% win rate` +
+            (st.weak ? ". Statistical significance is weak, so this is not grounds to call a decline." : "."))],
+    };
+    const lvKey = LV[ff.level] ? ff.level : "neutral";
+    const [lvName, lvMsg] = LV[lvKey];
+
+    /* 백분위 게이지 */
+    const gauge = ff.roll20_pct == null ? "" : (() => {
+      const p = Math.max(0, Math.min(100, ff.roll20_pct));
+      return `<div class="ff-gauge">
+        <span class="mini mono">${T("20일 누적", "20D cum.")} <b class="${cl(ff.roll20)}">${sgi(ff.roll20)}</b>${T("계약", " cntr")}</span>
+        <div class="ff-bar"><i style="left:10%"></i><i style="left:50%"></i><i style="left:90%"></i><b style="left:${p}%"></b></div>
+        <span class="mini mono"><b>${p}</b>pct</span></div>`;
+    })();
+
+    /* 2단 동기 차트: 위 K200 라인, 아래 roll20 막대 */
+    const S = ff.series, n = S.length;
+    const W = 680, L = 8, R = 52, T1 = 10, H1 = 120, G = 14, H2 = 84, B = 18, H = T1 + H1 + G + H2 + B;
+    const cw = (W - L - R) / Math.max(1, n);
+    const px = (i) => L + (i + 0.5) * cw;
+    const ks = S.map((r) => r.k200).filter((v) => v != null);
+    const kmn = Math.min(...ks), kmx = Math.max(...ks), ksp = kmx - kmn || 1;
+    const ky = (v) => T1 + 4 + (1 - (v - kmn) / ksp) * (H1 - 8);
+    let path = "", pen = false;
+    S.forEach((r, i) => {
+      if (r.k200 == null) { pen = false; return; }
+      path += `${pen ? "L" : "M"}${px(i).toFixed(1)},${ky(r.k200).toFixed(1)}`; pen = true;
+    });
+    const rmax = Math.max(1, ...S.map((r) => Math.abs(r.roll || 0)));
+    const y0 = T1 + H1 + G + H2 / 2, ry = (v) => y0 - (v / rmax) * (H2 / 2 - 2);
+    const bw = Math.max(0.6, cw * 0.72);
+    const bars = S.map((r, i) => {
+      const v = r.roll || 0, y = ry(v);
+      return `<rect x="${(px(i) - bw / 2).toFixed(1)}" y="${Math.min(y, y0).toFixed(1)}" width="${bw.toFixed(2)}" height="${Math.max(0.5, Math.abs(y - y0)).toFixed(1)}" fill="var(${v >= 0 ? "--up" : "--dn"})" opacity="0.85"/>`;
+    }).join("");
+    const lastK = [...S].reverse().find((r) => r.k200 != null);
+    const tx = (x, y, s, a = "start") => `<text x="${x}" y="${y}" font-size="10" font-family="var(--mono)" fill="var(--mut)" text-anchor="${a}">${s}</text>`;
+    const yb = T1 + H1 + G;
+    const kfmt = (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : String(Math.round(v));
+    const chart = `<div class="ff-chart">
+      <div class="ff-read mini mono" id="ffread">${T("K200 종가 · 외국인 선물 20일 누적 순매수(계약)", "K200 close · foreign futures 20D cum. net buy (cntr)")}</div>
+      <svg id="ffsvg" viewBox="0 0 ${W} ${H}">
+        <line x1="${L}" y1="${T1 + H1}" x2="${W - R}" y2="${T1 + H1}" stroke="var(--line)" stroke-width="1"/>
+        ${tx(W - R + 6, ky(kmx) + 4, kmx.toFixed(0))}${tx(W - R + 6, ky(kmn) + 2, kmn.toFixed(0))}
+        <path d="${path}" fill="none" stroke="var(--acc-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+        ${lastK ? `<circle cx="${px(S.lastIndexOf(lastK)).toFixed(1)}" cy="${ky(lastK.k200).toFixed(1)}" r="2.6" fill="var(--acc-ink)"/>` : ""}
+        ${tx(L, T1 + 10, "K200")}
+        ${bars}
+        <line x1="${L}" y1="${y0}" x2="${W - R}" y2="${y0}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3"/>
+        ${tx(W - R + 6, yb + 8, "+" + kfmt(rmax))}${tx(W - R + 6, y0 + 3, "0")}${tx(W - R + 6, yb + H2, "-" + kfmt(rmax))}
+        ${tx(L, yb + 10, T("20일 누적", "20D cum."))}
+        ${tx(L, H - 4, esc(S[0].d))}${tx(W - R, H - 4, esc(S[n - 1].d), "end")}
+        <line id="ffxh" x1="0" y1="${T1}" x2="0" y2="${yb + H2}" stroke="var(--ink2)" stroke-width="1" opacity="0"/>
+      </svg></div>`;
+
+    const flowCell = (lbl, v, extra = "") =>
+      `<span><span class="mini">${lbl}</span> <b class="mono ${cl(v)}">${MBLANG === "ko" ? sgi(v) : (v == null ? "-" : (v > 0 ? "+" : "") + comma(v / 10, 1))}</b><span class="mini">${T("억", "bn KRW")}${extra}</span></span>`;
+    const today = `<div class="ff-today"><span class="mini">${T("당일 외국인", "Foreigners today")}</span>
+      ${flowCell(T("현물", "Spot"), td.spot)}
+      ${flowCell(T("선물", "Futures"), td.fut_krw, ` (<span class="${cl(td.fut_cntr)}">${sgi(td.fut_cntr)}</span>${T("계약", " cntr")})`)}
+      ${flowCell(T("콜", "Calls"), td.call)}
+      ${flowCell(T("풋", "Puts"), td.put)}</div>`;
+
+    const chip = (lbl, dd, d) => d ? `<span class="ff-exp mono">${lbl} D-${dd} · ${md(d)}</span>` : "";
+    box.innerHTML = `
+      <div class="ff-head">
+        <span class="ff-title">${T("외국인 선물 포지션", "Foreign Futures Positioning")} <span class="mono">K200</span></span>
+        <span class="mini mono">${esc(ff.asof || "")}</span>
+        <span class="ff-exps">${chip(T("옵션만기", "Opt. expiry"), ex.dday, ex.next)}${chip(T("동시만기", "Quad witching"), ex.q_dday, ex.next_q)}</span>
+      </div>
+      <div class="ff-lv"><span class="ff-badge ${lvKey}">${lvName}</span><p>${lvMsg}</p></div>
+      ${gauge}
+      ${chart}
+      ${today}
+      <div class="ff-foot">${T("포지션은 일별 순매수 누적 추정치(KRX는 투자자별 미결제약정 미공개). 과거 통계는 2018~2026 표본이며 미래 수익을 보장하지 않습니다. 강세 신호는 2021~2023 횡보장에서 유효하지 않았습니다.",
+        "Positions are estimates built by accumulating daily net buying (KRX does not publish open interest by investor type). Historical statistics use a 2018~2026 sample and do not guarantee future returns. The bullish signal did not work in the 2021~2023 range-bound market.")}</div>`;
+    box.hidden = false;
+
+    /* 호버: 세로선 + 상단 판독줄 */
+    const svg = $("ffsvg"), rd = $("ffread"), xh = $("ffxh"), def = rd.innerHTML;
+    svg.addEventListener("pointermove", (e) => {
+      const rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * W;
+      const i = Math.max(0, Math.min(n - 1, Math.floor((x - L) / cw)));
+      const r = S[i];
+      xh.setAttribute("x1", px(i)); xh.setAttribute("x2", px(i)); xh.setAttribute("opacity", "0.5");
+      rd.innerHTML = `${esc(r.d)} · K200 <b>${r.k200 == null ? "-" : r.k200.toFixed(2)}</b> · ${T("20일 누적", "20D cum.")} <b class="${cl(r.roll)}">${sgi(r.roll)}</b> · ${T("당일", "day")} <b class="${cl(r.f)}">${sgi(r.f)}</b>`;
+    });
+    svg.addEventListener("pointerleave", () => { xh.setAttribute("opacity", "0"); rd.innerHTML = def; });
+  }
+  try { renderFF(); } catch (e) { console.warn("ff", e); if ($("ffpanel")) $("ffpanel").hidden = true; }
+
   renderFlow("kr");
   renderNews();
   renderPulse("us");

@@ -898,3 +898,47 @@ letter-spacing:.5px;cursor:pointer;transition:color .15s,border-color .15s}
 .lang button.on{color:var(--ink);border-color:var(--acc-line);background:var(--acc-soft)}
 .lang svg{border-radius:2px;display:block;flex:none}
 @media(max-width:860px){.lang button b{display:none}.lang button{padding:4px 6px}}
+
+/* ── FLOWS: 외국인 선물 포지션 현황판 ── */
+.ff { padding: 16px 18px; margin-bottom: 18px; }
+.ff-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 12px; }
+.ff-title { font-weight: 800; font-size: 14.5px; color: var(--ink); }
+.ff-title .mono { font-size: 11px; color: var(--mut); font-weight: 500; margin-left: 2px; }
+.ff-exps { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.ff-exp { font-size: 10.5px; color: var(--ink2); border: 1px solid var(--line-strong);
+  background: var(--tint); border-radius: 999px; padding: .18em .7em; white-space: nowrap; }
+.ff-lv { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; margin-bottom: 12px;
+  background: var(--tint); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.ff-lv p { font-size: 12.5px; color: var(--ink2); line-height: 1.6; margin: 0; }
+.ff-badge { flex: none; font-family: var(--mono); font-size: 11px; font-weight: 700;
+  padding: .25em .75em; border-radius: 6px; white-space: nowrap; border: 1px solid transparent; }
+.ff-badge.bull_strong { color: var(--bg); background: var(--up); }
+.ff-badge.favour { color: var(--up-ink); background: var(--up-soft); border-color: color-mix(in srgb, var(--up) 40%, transparent); }
+.ff-badge.neutral { color: var(--mut); background: var(--tint2); border-color: var(--line-strong); }
+.ff-badge.caution { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.ff-gauge { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ff-gauge > .mini { white-space: nowrap; }
+.ff-gauge b { color: var(--ink); font-weight: 700; }
+.ff-gauge b.pos { color: var(--up-ink); } .ff-gauge b.neg { color: var(--dn-ink); }
+.ff-bar { position: relative; flex: 1; min-width: 80px; height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--dn) 35%, var(--tint2)) 0 10%, var(--tint2) 10% 90%, color-mix(in srgb, var(--up) 35%, var(--tint2)) 90%); }
+.ff-bar i { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--line-strong); }
+.ff-bar b { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: var(--ink); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--ink2); }
+.ff-chart { margin-bottom: 10px; }
+.ff-read { min-height: 18px; margin-bottom: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ff-read b { color: var(--ink); font-weight: 600; }
+.ff-read b.pos { color: var(--up-ink); } .ff-read b.neg { color: var(--dn-ink); }
+#ffsvg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.ff-today { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline;
+  padding: 9px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12.5px; }
+.ff-today b { font-weight: 700; }
+.ff-foot { font-size: 11px; color: var(--mut); line-height: 1.55; margin-top: 10px; }
+@media (max-width: 600px) {
+  .ff { padding: 12px; }
+  .ff-exps { margin-left: 0; width: 100%; }
+  .ff-lv { flex-direction: column; gap: 8px; }
+  .ff-gauge { flex-wrap: wrap; gap: 6px 10px; }
+  .ff-bar { order: 3; flex-basis: 100%; }
+}
+@media (max-width: 600px) { #ffsvg text { font-size: 17px; } }
