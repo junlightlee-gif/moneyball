@@ -542,21 +542,23 @@
 2026-12-14,SEG,Seaport Entertainment Group Inc,1
 2026-12-14,CEE,Central and Eastern Europe Fund Inc,1
 2026-12-14,PGZ,Principal Real Estate Income Fund,1
-2026-12-15,NVDA,NVIDIA Corporation,10
+2026-12-15,NVDA,NVIDIA Corporation,11
 2026-12-15,ORCL,Oracle Corporation,8
 2026-12-15,BA,Boeing Co,5
 2026-12-15,AAPL,Apple Inc.,4
 2026-12-15,APLE,Apple Hospitality REIT Inc,4
 2026-12-15,MSFT,Microsoft Corporation,3
 2026-12-15,SPCX,Space Exploration Technologies Corp,3
+2026-12-15,RYTM,Rhythm Pharmaceuticals  Inc.,3
 2026-12-15,HCAT,Health Catalyst  Inc.,3
 2026-12-15,HIT,Health In Tech Inc,3
 2026-12-15,JPM,JPMorgan Chase & Co.,3
+2026-12-15,AZN,AstraZeneca PLC,3
 2026-12-15,NYT,The New York Times Company,3
 2026-12-15,CUBI,Customers Bancorp  Inc.,3
-2026-12-15,TSLA,Tesla Inc,2
 2026-12-15,CFFN,Capitol Federal Financial Inc,2
 2026-12-15,WRLD,World Acceptance Corp,2
+2026-12-15,GEMI,Gemini Space Station Inc,2
 2026-12-15,SCPQ,Social Commerce Partners Corp,2
 2026-12-15,WFCF,Where Food Comes From Inc,2
 2026-12-15,GS,The Goldman Sachs Group  Inc.,2
@@ -565,7 +567,7 @@
 2026-12-15,WKC,World Kinect Corporation,2
 2026-12-15,GSBD,Goldman Sachs BDC  Inc.,2
 2026-12-15,GOOS,Canada Goose Holdings Inc.,2
-2026-12-15,AIV,Apartment Investment and Management Co,2
+2026-12-15,TSLA,Tesla Inc,1
 2026-12-15,COST,Costco Wholesale Corp,1
 2026-12-15,PEP,PepsiCo  Inc.,1
 2026-12-15,SBUX,Starbucks Corp,1
@@ -583,7 +585,7 @@
 2026-12-15,SLAB,Silicon Laboratories Inc.,1
 2026-12-15,DUOL,Duolingo  Inc.,1
 2026-12-15,VLY,Valley National Bancorp,1
-2026-12-15,RYTM,Rhythm Pharmaceuticals  Inc.,1
+2026-12-15,TTD,Trade Desk Inc,1
 2026-12-15,CENX,Century Aluminum Company,1
 2026-12-15,WING,Wingstop Inc.,1
 2026-12-15,SLDE,Slide Insurance Holdings  Inc.,1
@@ -600,9 +602,7 @@
 2026-12-15,GO,Grocery Outlet Holding Corp.,1
 2026-12-15,STRK,Strategy 8 00 Perpetual Strike Prf Shs Series A,1
 2026-12-15,STRD,Strategy 10 00 Perpetual Stride Prf Shs Series A,1
-2026-12-15,PSEC,Prospect Capital Corporation,1
 2026-12-15,SPTX,Seaport Therapeutics Inc,1
-2026-12-15,GEMI,Gemini Space Station Inc,1
 2026-12-15,SERV,Serve Robotics Inc.,1
 2026-12-15,IPSC,Century Therapeutics  Inc.,1
 2026-12-15,AENT,Alliance Entertainment Holding Corp,1
@@ -626,8 +626,6 @@
 2026-12-15,ABBV,AbbVie Inc.,1
 2026-12-15,NVS,Novartis AG ADR,1
 2026-12-15,BABA,Alibaba Group Holding Limited ADR,1
-2026-12-15,AZN,AstraZeneca PLC,1
-2026-12-15,RIO,Rio Tinto plc ADR,1
 2026-12-15,BCS,Barclays PLC ADR,1
 2026-12-15,GM,General Motors Co,1
 2026-12-15,CIEN,Ciena Corporation,1
@@ -645,4 +643,5 @@
 2026-12-15,JOF,Japan Smaller Capitalization Closed Fund,1
 2026-12-15,NOA,North American Construction Group Ltd,1
 2026-12-15,SEG,Seaport Entertainment Group Inc,1
+2026-12-15,AIV,Apartment Investment and Management Co,1
 2026-12-15,EEA,The European Equity Fund Inc,1
