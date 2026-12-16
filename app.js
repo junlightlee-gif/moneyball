@@ -255,7 +255,7 @@
     if (!nzEl.innerHTML) nzEl.innerHTML = `<div class='panel mini'>${T("집계 준비 중(리더보드 데이터 누적 대기)", "Preparing (accumulating leaderboard data)")}</div>`;
     const dv = nzDiv("kr", D.kr && D.kr.today) + nzDiv("us", D.today);
     $("nz-div").innerHTML = dv
-      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">${T('선정 기준: 오늘 스크리너 통과 리스트에서 "말" = 언급 점수 1위, "돈" = 당일 등락률 1위. 둘이 같은 종목이면 말과 돈이 일치한 날, 다르면 소음과 신호가 갈라진 날입니다. 통과 종목 전부 언급이 0이면 "언급 신호 없음"으로 표시하고 수익 1위만 보여줍니다.', 'Selection: from today\u2019s screener-pass list, "talk" = top mention score, "money" = top daily change. Same stock = talk and money agree; different = noise and signal diverge. If no passed stock has any mentions, only the top gainer is shown.')}</div></div>` : "";
+      ? `<div class="panel">${dv}<div class="mini" style="padding-top:6px">${T('선정 기준: 오늘 전략 통과 리스트에서 "말" = 언급 점수 1위, "돈" = 당일 등락률 1위. 둘이 같은 종목이면 말과 돈이 일치한 날, 다르면 소음과 신호가 갈라진 날입니다. 통과 종목 전부 언급이 0이면 "언급 신호 없음"으로 표시하고 수익 1위만 보여줍니다.', 'Selection: from today\u2019s screener-pass list, "talk" = top mention score, "money" = top daily change. Same stock = talk and money agree; different = noise and signal diverge. If no passed stock has any mentions, only the top gainer is shown.')}</div></div>` : "";
   }
 
   /* ── TODAY: 트랙 한 줄 요약 (홈 개편 후 섹션 없으면 생략) ── */
@@ -834,8 +834,8 @@
     const bearNote = rgT && rgT.bull === false
       ? T(` · 약세장 현금 모드(${rgT.idx} < 200일선), 모의투자 신규 후보 스캔 중단`, ` · bear-market cash mode (${rgT.idx} < 200DMA); new-candidate scans paused`) : "";
     $("cand-sub").textContent = cand.length
-      ? T(`스크리너 통과 종목 ${cand.length}개 (${cdate} 기준)${bearNote} · ★ = 매수 예약`, `${cand.length} screener passes (as of ${cdate})${bearNote} · ★ = queued buy`)
-      : T(`스크리너 통과 종목 없음${bearNote} (마지막 ${cdate || "—"})`, `No screener passes${bearNote} (last: ${cdate || "—"})`);
+      ? T(`전략 통과 종목 ${cand.length}개 (${cdate} 기준)${bearNote} · ★ = 매수 예약`, `${cand.length} strategy passes (as of ${cdate})${bearNote} · ★ = queued buy`)
+      : T(`전략 통과 종목 없음${bearNote} (마지막 ${cdate || "—"})`, `No strategy passes${bearNote} (last: ${cdate || "—"})`);
     const pendSet = new Set(pend.filter((o) => o.type === "buy").map((o) => o.t));
     $("cands").innerHTML = cand.length ? cand.slice(0, 15).map((r) => {
       const chg = r.chg == null ? "" : `<span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>`;
@@ -967,7 +967,7 @@
   }
   function pulseGrid(todayHtml, cumHtml, asof) {
     return `<div class="grid2 pulsegrid">
-      <div class="panel"><div class="note"><b>${T("오늘 · 언급량", "Today · Mentions")}</b> · ${T("스크리너 통과 종목", "screener-passed stocks")} (${asof || "—"})</div>${todayHtml || `<div class="mini" style="padding:8px 0">${T("통과 종목 없음", "No passes today")}</div>`}</div>
+      <div class="panel"><div class="note"><b>${T("오늘 · 언급량", "Today · Mentions")}</b> · ${T("전략 통과 종목", "strategy-passed stocks")} (${asof || "—"})</div>${todayHtml || `<div class="mini" style="padding:8px 0">${T("통과 종목 없음", "No passes today")}</div>`}</div>
       <div class="panel"><div class="note"><b>${T("누적 TOP", "Cumulative TOP")}</b> · ${T("전 기간 합산 · 수익률은 첫 등재일 종가 기준", "all-time totals · returns vs first-listing close")}</div>${cumHtml}</div>
     </div>`;
   }
@@ -976,12 +976,12 @@
     const bear = (m) => RG[m] && RG[m].bull === false;
     const tit = (t) => `<h2 style="margin-top:4px">${t}</h2>`;
     if (mkt === "us") {
-      $("pulse-sub").textContent = T(`미국 · 스크리너(52주 신고가 근접 + 정배열 눌림 + 거래대금 + 실적) 통과 종목을 대상으로, 개미 언급(StockTwits·레딧 집계)과 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시. 지수 레짐과 무관하게 매일 집계합니다`, `US · Screener-passed stocks (near 52-week high + aligned-MA pullback + liquidity + earnings), with crowd mentions (StockTwits·Reddit aggregates) and media headline mentions counted separately. Both = crowd×media badge. Collected daily regardless of index regime`) + (bear("us")
+      $("pulse-sub").textContent = T(`미국 · 전략 조건(52주 신고가 근접 + 정배열 눌림 + 거래대금 + 실적) 통과 종목을 대상으로, 개미 언급(StockTwits·레딧 집계)과 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시. 지수 레짐과 무관하게 매일 집계합니다`, `US · Strategy-passed stocks (near 52-week high + aligned-MA pullback + liquidity + earnings), with crowd mentions (StockTwits·Reddit aggregates) and media headline mentions counted separately. Both = crowd×media badge. Collected daily regardless of index regime`) + (bear("us")
         ? T(` · 지금은 약세장 현금 모드(S&P500 < 200일선)라 모의투자 신규 진입만 멈춘 상태`, ` · currently bear-market cash mode (S&P500 < 200DMA), so only new paper entries are paused`) : ``) + ` (${T("마지막 수집", "last collected")} ${D.updated})`;
       body.innerHTML = pulseGrid(pulseRows(D.today || [], "us"), pulseLead(D.lead, "us"), D.updated);
     } else {
       const K = D.kr || {};
-      $("pulse-sub").textContent = T(`한국 · 모의투자 스크리너를 통과한 후보 종목만 대상으로, 네이버 종목토론실(개미)과 글로벌 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시 (${K.updated || "—"})`, `Korea · Paper-screener candidates only, with Naver stock-forum (crowd) and global media headline mentions counted separately. Both = crowd×media badge (${K.updated || "—"})`) + (bear("kr")
+      $("pulse-sub").textContent = T(`한국 · 모의투자 전략 조건을 통과한 후보 종목만 대상으로, 네이버 종목토론실(개미)과 글로벌 미디어 헤드라인 언급을 나눠 셉니다. 둘 다 잡히면 개미×미디어 표시 (${K.updated || "—"})`, `Korea · Paper-strategy candidates only, with Naver stock-forum (crowd) and global media headline mentions counted separately. Both = crowd×media badge (${K.updated || "—"})`) + (bear("kr")
         ? T(` · 지금은 약세장 현금 모드(KOSPI < 200일선)라 모의투자 신규 진입은 멈추고 언급 집계만 계속합니다`, ` · bear-market cash mode (KOSPI < 200DMA): new entries paused, mention tracking continues`) : "");
       body.innerHTML = pulseGrid(pulseRows(K.today || [], "kr"), pulseLead(K.lead, "kr"), K.updated);
     }
@@ -1598,7 +1598,7 @@
       <select id="ds-t"><option value="all">${T("전체", "All")}</option><option value="review">${T("예비심사", "Review")}</option>
       <option value="uw">${T("주관계약", "Mandate")}</option><option value="fund">${T("펀드만기", "Fund mat.")}</option></select>
       <button id="ds-go">SEARCH ▸</button>
-      <button id="ds-full" title="${T("탭·재무필터·CSV를 갖춘 전체 스크리너", "Full screener with tabs, financial filters, CSV")}">${T("풀 스크리너 열기 ▸", "Open full screener ▸")}</button>
+      <button id="ds-full" title="${T("탭·재무필터·CSV를 갖춘 전체 조건검색", "Full screening terminal with tabs, financial filters, CSV")}">${T("조건검색 터미널 열기 ▸", "Open screening terminal ▸")}</button>
       <span class="mini" id="ds-full-msg"></span></div>
       <div id="ds-res"></div>
       <div class="dpg" id="ds-pg" style="display:none">
