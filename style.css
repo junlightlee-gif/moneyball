@@ -20,7 +20,7 @@
   --ok: #2FCB7E; --warn: #FFB020; --halt: #FF5C5C;
   --panel: var(--card); --panel2: var(--tint2);
   --mono: "JetBrains Mono", "Consolas", monospace;
-  --serif: "Instrument Serif", Georgia, serif;
+  --serif: "Source Serif 4", Georgia, serif;
   --r: 14px; --r-sm: 10px;
 }
 * { box-sizing: border-box; margin: 0; }
