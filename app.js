@@ -21,6 +21,45 @@
     Object.keys(ph).forEach((id) => { const el = document.getElementById(id); if (el) el.placeholder = ph[id]; });
   }
 
+  /* ── 공용 (i) 툴팁: .itip > .itip-c 내용을 단일 플로팅 박스(#mbtip)로 표시.
+     데스크톱 = 호버·포커스, 모바일 = 탭 토글. 카드 링크 안에서도 이동을 막는다. ── */
+  (function infoTips() {
+    let box = null, cur = null, lastPtr = 0;
+    const show = (el) => {
+      const c = el.querySelector(".itip-c");
+      if (!c) return;
+      if (!box) { box = document.createElement("div"); box.id = "mbtip"; box.setAttribute("role", "tooltip"); document.body.appendChild(box); }
+      if (cur && cur !== el) cur.classList.remove("on");
+      cur = el; el.classList.add("on");
+      box.innerHTML = c.innerHTML;
+      box.style.left = "0px"; box.style.top = "0px"; box.classList.add("on");
+      const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      let x = r.right - bw + 6; x = Math.max(12, Math.min(x, vw - 12 - bw));
+      let y = r.bottom + 8; if (y + bh > vh - 8) y = Math.max(8, r.top - bh - 8);
+      box.style.left = x + "px"; box.style.top = y + "px";
+    };
+    const hide = () => { if (cur) cur.classList.remove("on"); cur = null; if (box) box.classList.remove("on"); };
+    const tipOf = (n) => (n && n.closest ? n.closest(".itip") : null);
+    document.addEventListener("pointerdown", () => { lastPtr = Date.now(); }, true);
+    document.addEventListener("pointerover", (e) => { if (e.pointerType !== "mouse") return; const t = tipOf(e.target); if (t && t !== cur) show(t); });
+    document.addEventListener("pointerout", (e) => { if (e.pointerType !== "mouse" || !cur) return; if (tipOf(e.target) === cur && tipOf(e.relatedTarget) !== cur) hide(); });
+    document.addEventListener("click", (e) => {
+      const t = tipOf(e.target);
+      if (t) { e.preventDefault(); e.stopPropagation(); if (cur === t && e.pointerType !== "mouse") hide(); else show(t); return; }
+      if (cur) hide();
+    }, true);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { hide(); return; }
+      const t = tipOf(e.target);
+      if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); cur === t ? hide() : show(t); }
+    }, true);
+    document.addEventListener("focusin", (e) => { const t = tipOf(e.target); if (t && Date.now() - lastPtr > 600) show(t); });
+    document.addEventListener("focusout", (e) => { if (cur && tipOf(e.target) === cur) hide(); });
+    window.addEventListener("scroll", hide, { passive: true });
+    window.addEventListener("resize", hide);
+  })();
+
   /* ── 부팅 시퀀스 (클릭/키로 스킵) ── */
   (function boot() {
     const el = document.getElementById("boot"), log = document.getElementById("bootlog");
@@ -573,7 +612,7 @@
   (function masters() {
     const el = $("mstrip");
     if (!el) return;
-    const O = "#2962FF", A = "#4D7CFF", G = "#717A89";
+    const O = "#E8C35A", A = "#F2D27A", G = "#717A89";
     const FX = (k) => `<defs>
       <pattern id="${k}-h" width="4.6" height="4.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <line x1="0" y1="0" x2="0" y2="4.6" stroke="${A}" stroke-width=".55" opacity=".55"/></pattern>
@@ -724,7 +763,7 @@
     const vals = t.series.map((r) => r[1]);
     const [stTxt, stCls] = STATUS[t.status];
     const psub = $("paper-sub");
-    if (psub) psub.textContent = (TRACK_TAG[t.id] ? TRACK_TAG[t.id] + " · " : "") + T("시가 체결 · 슬리피지 미반영", "Open fills · slippage not modeled");
+    if (psub) psub.textContent = TRACK_TAG[t.id] || "";
     const tde = $("tdesc");
     if (tde) tde.textContent = TRACK_DESC[t.id] || "";
     $("tstats").innerHTML = [
@@ -1087,7 +1126,7 @@
       for (let x = 0; x <= cv.width; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
       for (let y = 0; y <= cv.height; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); }
       if (SK.pts.length > 1) {
-        ctx.strokeStyle = css.getPropertyValue("--amb").trim() || "#4D7CFF";
+        ctx.strokeStyle = css.getPropertyValue("--amb").trim() || "#E8C35A";
         ctx.lineWidth = 2.5; ctx.lineJoin = "round"; ctx.lineCap = "round";
         ctx.beginPath();
         SK.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
@@ -1868,8 +1907,8 @@
     const kfmt = (v) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + "k" : String(Math.round(v));
     const lastDot = lastI < 0 ? "" : (() => {
       const cx = px(lastI), cy = ky(S[lastI].kospi), ly = cy < T1 + 18 ? cy + 18 : cy - 10;
-      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="#7AA2FF" opacity=".22" class="ff-pulse"/>
-        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="#9DBBFF" stroke="#4D7CFF" stroke-width="1.4"/>
+      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="7" fill="#F2D27A" opacity=".22" class="ff-pulse"/>
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="#F2D27A" stroke="#E8C35A" stroke-width="1.4"/>
         ${tx((cx - 8).toFixed(1), ly.toFixed(1), comma(Math.round(S[lastI].kospi)), "end", "ff-kv")}`;
     })();
     const rd0 = (r) => `${esc(r.d)} · KOSPI <b>${r.kospi == null ? "-" : comma(Math.round(r.kospi))}</b> · ${T("20일 누적", "20D cum.")} <b class="${cl(r.roll)}">${sgi(r.roll)}</b> · ${T("당일", "day")} <b class="${cl(r.f)}">${sgi(r.f)}</b>`;
@@ -1878,8 +1917,8 @@
       <div class="ff-ct"><span class="ff-ct-t">${T("KOSPI 종가", "KOSPI close")}</span></div>
       <svg id="ffsvg" class="ff-svg" viewBox="0 0 ${W} ${H1 + 2}">
         <defs>
-          <linearGradient id="ffkl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4D7CFF"/><stop offset="1" stop-color="#7AA2FF"/></linearGradient>
-          <linearGradient id="ffka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4D7CFF" stop-opacity=".30"/><stop offset="1" stop-color="#4D7CFF" stop-opacity="0"/></linearGradient>
+          <linearGradient id="ffkl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A8842E"/><stop offset="1" stop-color="#E8C35A"/></linearGradient>
+          <linearGradient id="ffka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C35A" stop-opacity=".24"/><stop offset="1" stop-color="#E8C35A" stop-opacity="0"/></linearGradient>
         </defs>
         <line x1="${L}" y1="${H1}" x2="${W - R}" y2="${H1}" stroke="var(--line)" stroke-width="1"/>
         ${tx(W - R + 6, ky(kmx) + 4, comma(Math.round(kmx)))}${tx(W - R + 6, ky(kmn) + 2, comma(Math.round(kmn)))}
@@ -1914,12 +1953,12 @@
         <span class="ff-title">${T("외국인 선물 포지션", "Foreign Futures Positioning")} <span class="mono">${T("K200 선물", "K200 futures")}</span></span>
         <span class="mini mono">${esc(ff.asof || "")}</span>
         <span class="ff-exps">${chip(T("옵션만기", "Opt. expiry"), ex.dday, ex.next)}${chip(T("동시만기", "Quad witching"), ex.q_dday, ex.next_q)}</span>
+        <span class="itip" tabindex="0" role="button" aria-label="Notes"><span class="itip-c">${T("포지션은 일별 순매수 누적 추정치(KRX는 투자자별 미결제약정 미공개). 과거 통계는 2018~2026 표본이며 미래 수익을 보장하지 않습니다. 강세 신호는 2021~2023 횡보장에서 유효하지 않았습니다.",
+        "Positions are estimates built by accumulating daily net buying (KRX does not publish open interest by investor type). Historical statistics use a 2018~2026 sample and do not guarantee future returns. The bullish signal did not work in the 2021~2023 range-bound market.")}</span></span>
       </div>
       ${top}
       ${chart}
-      ${today}
-      <div class="ff-foot">${T("포지션은 일별 순매수 누적 추정치(KRX는 투자자별 미결제약정 미공개). 과거 통계는 2018~2026 표본이며 미래 수익을 보장하지 않습니다. 강세 신호는 2021~2023 횡보장에서 유효하지 않았습니다.",
-        "Positions are estimates built by accumulating daily net buying (KRX does not publish open interest by investor type). Historical statistics use a 2018~2026 sample and do not guarantee future returns. The bullish signal did not work in the 2021~2023 range-bound market.")}</div>`;
+      ${today}`;
     box.hidden = false;
 
     /* 게이지 바늘: 패널이 처음 보일 때 1회 스윕 */

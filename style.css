@@ -1,14 +1,14 @@
-/* MONEYBALL — 2026-12 리디자인: 라이트 기본 + 다크 토글, 시그널 오렌지 단일 강조.
+/* MONEYBALL. 2026-12-16 시그니처 골드 전환(코인 톤 #E8C35A 램프). 다크 고정.
    기준: dart-screener/docs/DESIGN_TOKENS.md (deals 스크리너와 동일 토큰) */
 :root {
   color-scheme: dark;
   --bg: #0A0B0E; --card: #15171D; --tint: #1A1D24; --tint2: #21252E;
   --line: #23272F; --line2: #1D2127; --line-strong: #3A4049;
   --ink: #F2F4F8; --ink2: #9BA3B4; --mut: #848D9C; --ph: #5D6573;
-  --acc: #2962FF; --acc-h: #4D7CFF; --acc-soft: #0E1B3D; --acc-ink: #7FA3FF; --acc-line: #2A4BA8;
+  --acc: #E8C35A; --acc-h: #F2D27A; --acc-soft: #241E0F; --acc-ink: #EBCB6E; --acc-line: #A8842E; --on-acc: #141415;
   --up: #2FCB7E; --up-soft: #0F2219; --up-ink: #5BD893;
   --dn: #FF5C5C; --dn-soft: #2A1313; --dn-ink: #FF8A80;
-  --info: #5B9BFF; --info-soft: #121D33; --info-ink: #8AB6FF;
+  --info: #9AA6B8; --info-soft: #1A1E26; --info-ink: #C2CAD6;
   --cyan-soft: #0F2429; --cyan-ink: #5FD0E3;
   --inv-bg: #F2F4F8; --inv-ink: #0A0B0E;
   --row-hover: #171A26;
@@ -16,7 +16,7 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, .4);
   --shadow-lg: 0 16px 40px -16px rgba(0, 0, 0, .7);
   --dotgrid: radial-gradient(circle, rgba(242, 244, 248, .04) 1px, transparent 1px);
-  --amb: #2962FF; --amb-dim: #2A4BA8; --amb-bg: #0E1B3D;
+  --amb: #E8C35A; --amb-dim: #A8842E; --amb-bg: #241E0F;
   --ok: #2FCB7E; --warn: #FFB020; --halt: #FF5C5C;
   --panel: var(--card); --panel2: var(--tint2);
   --mono: "JetBrains Mono", "Consolas", monospace;
@@ -30,7 +30,7 @@ body {
   background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 14px;
   word-break: keep-all;
 }
-::selection { background: var(--acc); color: #fff; }
+::selection { background: var(--acc); color: var(--on-acc); }
 a { color: inherit; }
 button { font-family: inherit; }
 .wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px 90px; }
@@ -111,7 +111,7 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
   transition: flex-grow .55s cubic-bezier(.22, .8, .3, 1); }
 .mcard.on { flex-grow: 4.4; }
 .mcard .minit { position: absolute; right: 8px; top: -6px; font-family: var(--serif);
-  font-size: 118px; line-height: 1.1; color: rgba(41, 98, 255, .13);
+  font-size: 118px; line-height: 1.1; color: rgba(232, 195, 90, .13);
   pointer-events: none; }
 .mcard .mart { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mcard .mart svg { position: absolute; left: 0; right: 0; top: 8px; width: 100%;
@@ -124,7 +124,7 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
 .mcard.on .mtxt { opacity: 1; transform: none; }
 .mcard .mq { font-family: var(--serif); font-style: italic; font-size: 17.5px;
   color: #ECEEF2; line-height: 1.45; word-break: keep-all; }
-.mcard .mn { margin-top: 9px; font-size: 12.5px; font-weight: 800; color: #7FA3FF; }
+.mcard .mn { margin-top: 9px; font-size: 12.5px; font-weight: 800; color: var(--acc-ink); }
 .mcard .ms { font-size: 10px; color: #8A93A2; margin-top: 2px; }
 /* ── 종목 드릴다운 패널 ── */
 .stk { cursor: pointer; border-bottom: 1px dotted var(--line-strong); }
@@ -173,7 +173,7 @@ nav a.on { color: var(--ink); border-bottom-color: var(--acc); }
 .hcta a { display: inline-flex; align-items: center; gap: 6px; height: 44px;
   padding: 0 22px; border-radius: 999px; font-size: 14px; font-weight: 600;
   text-decoration: none; }
-.hcta a.pri { background: var(--acc); color: #fff; }
+.hcta a.pri { background: var(--acc); color: var(--on-acc); }
 .hcta a.pri:hover { background: var(--acc-h); }
 .hcta a.sec { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
 .hcta a.sec:hover { background: var(--tint2); }
@@ -549,7 +549,7 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
   color: var(--ink2); padding: 8px 18px; border-radius: 999px; font-size: 12.5px;
   font-weight: 700; cursor: pointer; }
 .skbar button:hover { background: var(--tint2); }
-.skbar button.skgo { background: var(--acc); border-color: var(--acc); color: #fff; }
+.skbar button.skgo { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
 .skbar button.skgo:hover { background: var(--acc-h); }
 .sknum { display: flex; align-items: center; gap: 6px; font-size: 11.5px;
   color: var(--mut); }
@@ -557,7 +557,7 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
   color: var(--ink); font-family: var(--mono); font-size: 12.5px; padding: 6px 8px;
   border-radius: var(--r-sm); text-align: right; -moz-appearance: textfield; }
 .sknum input:focus { outline: none; border-color: var(--acc);
-  box-shadow: 0 0 0 3px rgba(41, 98, 255, .15); }
+  box-shadow: 0 0 0 3px rgba(232, 195, 90, .18); }
 .skrow { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 2px 12px;
   align-items: center; padding: 9px 14px; border: 1px solid var(--line);
   border-radius: var(--r); background: var(--card); margin-bottom: 6px;
@@ -626,10 +626,10 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
   background: var(--card); border: 1px solid var(--line); color: var(--ink);
   font-size: 13px; padding: 9px 14px; border-radius: 999px; min-width: 0; }
 .wlrow input:focus, .dlog input:focus, .dsbar input:focus { outline: none;
-  border-color: var(--acc); box-shadow: 0 0 0 3px rgba(41, 98, 255, .15); }
+  border-color: var(--acc); box-shadow: 0 0 0 3px rgba(232, 195, 90, .18); }
 .wlrow input { width: 240px; }
 .wlrow button, .dlog button, .dsbar button, .dpg button {
-  border: 1px solid var(--acc); background: var(--acc); color: #fff;
+  border: 1px solid var(--acc); background: var(--acc); color: var(--on-acc);
   font-size: 12.5px; font-weight: 700; padding: 9px 18px; border-radius: 999px;
   cursor: pointer; }
 .wlrow button:hover, .dlog button:hover, .dsbar button:hover { background: var(--acc-h); }
@@ -638,7 +638,7 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
 .dlogin { color: var(--acc-ink); text-decoration: none; }
 .gjoinrow { margin: 4px 0 14px; }
 a.gjoin { display: inline-block; border: 1px solid var(--acc); background: var(--acc);
-  color: #fff; font-size: 13px; font-weight: 700; padding: 10px 24px;
+  color: var(--on-acc); font-size: 13px; font-weight: 700; padding: 10px 24px;
   border-radius: 999px; text-decoration: none; }
 a.gjoin:hover { background: var(--acc-h); }
 a.gjoin.ghost { background: var(--card); color: var(--ink); border-color: var(--line); }
@@ -769,7 +769,7 @@ nav a { font-size: 13.5px; font-weight: 600; }
 .hcta a.sec { background: transparent; border: 1px solid var(--line-strong); }
 .panel, .svcard, .frow, .mcard { border-radius: 16px; }
 h2 { font-size: 19px; font-weight: 800; letter-spacing: -0.015em; }
-.seg button.on { background: var(--acc); color: #fff; }
+.seg button.on { background: var(--acc); color: var(--on-acc); }
 .mcard .mq { font-style: normal; }
 footer .manifesto { font-style: normal; }
 .statbar .st b { font-weight: 800; }
@@ -777,7 +777,7 @@ footer .manifesto { font-style: normal; }
 
 /* 헤더 가입 버튼 */
 .joinbtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 18px;
-  border-radius: 999px; background: var(--acc); color: #fff !important; font-size: 13px; font-weight: 700;
+  border-radius: 999px; background: var(--acc); color: var(--on-acc) !important; font-size: 13px; font-weight: 700;
   text-decoration: none; white-space: nowrap; }
 .joinbtn:hover { background: var(--acc-h); }
 .signin { color: var(--ink2); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
@@ -794,11 +794,11 @@ footer .manifesto { font-style: normal; }
 .featviz .svcviz { border: 0; background: transparent; padding: 0; }
 .featviz .svclive { margin-top: 10px; }
 .fbadge { position: absolute; top: -30px; right: -16px; width: 78px; height: 78px; border-radius: 50%;
-  background: linear-gradient(135deg, #5470FF 0%, #2962FF 100%);
+  background: linear-gradient(135deg, #F2D27A 0%, #C9A243 100%);
   display: flex; align-items: center; justify-content: center; z-index: 2;
-  box-shadow: 0 14px 34px -12px rgba(41, 98, 255, .55); }
+  box-shadow: 0 14px 34px -12px rgba(232, 195, 90, .45); }
 .feat.rev .fbadge { right: auto; left: -16px; }
-.fbadge svg { width: 32px; height: 32px; stroke: #fff; fill: none; stroke-width: 1.7;
+.fbadge svg { width: 32px; height: 32px; stroke: var(--on-acc); fill: none; stroke-width: 1.7;
   stroke-linecap: round; stroke-linejoin: round; }
 .featcopy h3 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; letter-spacing: -0.02em;
   line-height: 1.25; margin: 14px 0; color: var(--ink); }
@@ -855,7 +855,7 @@ footer .manifesto { font-style: normal; }
   border-radius: 12px; border: 1px solid var(--line-strong); background: var(--tint); color: var(--ink);
   font-size: 14px; font-family: inherit; }
 .gate-card input:focus { border-color: var(--acc); outline: none; }
-#g-join { width: 100%; height: 46px; border: 0; border-radius: 999px; background: var(--acc); color: #fff;
+#g-join { width: 100%; height: 46px; border: 0; border-radius: 999px; background: var(--acc); color: var(--on-acc);
   font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
 #g-join:hover { background: var(--acc-h); }
 #g-join:disabled { opacity: .55; }
@@ -902,10 +902,10 @@ letter-spacing:.5px;cursor:pointer;transition:color .15s,border-color .15s}
 /* ── FLOWS: 외국인 선물 포지션 현황판 ── */
 .ff { --ff-up: #16C784; --ff-dn: #EA3943; --ff-up-t: #2EDB94; --ff-dn-t: #FF5A63;
   padding: 16px 18px; margin-bottom: 18px;
-  background: radial-gradient(90% 70% at 0% 0%, rgba(77, 124, 255, .07), transparent 60%),
+  background: radial-gradient(90% 70% at 0% 0%, rgba(232, 195, 90, .06), transparent 60%),
     radial-gradient(70% 60% at 100% 100%, rgba(22, 199, 132, .04), transparent 60%), var(--card);
-  border-color: color-mix(in srgb, #4D7CFF 16%, var(--line));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 24px -12px rgba(77, 124, 255, .25); }
+  border-color: color-mix(in srgb, #E8C35A 16%, var(--line));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03), 0 0 24px -12px rgba(232, 195, 90, .22); }
 .ff .pos { color: var(--ff-up-t); } .ff .neg { color: var(--ff-dn-t); }
 .ff-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 14px; }
 .ff-title { font-weight: 800; font-size: 14.5px; color: var(--ink); }
@@ -940,8 +940,8 @@ letter-spacing:.5px;cursor:pointer;transition:color .15s,border-color .15s}
 .ff-lvl.neutral { color: #9FB0C8; }
 .ff-lvl.caution { color: #EA3943; text-shadow: 0 0 18px rgba(234, 57, 67, .35); }
 .ff-side { min-width: 0; }
-.ff-what { color: var(--ink2); padding: 6px 10px; margin-bottom: 10px; border-left: 2px solid #4D7CFF;
-  background: rgba(77, 124, 255, .07); border-radius: 0 6px 6px 0; line-height: 1.5; }
+.ff-what { color: var(--ink2); padding: 6px 10px; margin-bottom: 10px; border-left: 2px solid #E8C35A;
+  background: rgba(232, 195, 90, .07); border-radius: 0 6px 6px 0; line-height: 1.5; }
 .ff-msg { font-size: 13px; color: var(--ink); line-height: 1.65; margin: 0; }
 .ff-cum { margin-top: 10px; color: var(--mut); }
 .ff-cum b { font-weight: 700; font-size: 1.1em; }
@@ -961,7 +961,7 @@ letter-spacing:.5px;cursor:pointer;transition:color .15s,border-color .15s}
 .ff-chip.dn { color: var(--ff-dn-t); border-color: rgba(234, 57, 67, .45); background: rgba(234, 57, 67, .10); }
 .ff-svg { width: 100%; height: auto; display: block; touch-action: pan-y; overflow: visible; }
 .ff-svg text { font-size: 10px; font-family: var(--mono); fill: var(--mut); }
-.ff-svg text.ff-kv { fill: #9DBBFF; font-weight: 700; font-size: 11px; }
+.ff-svg text.ff-kv { fill: #F2D27A; font-weight: 700; font-size: 11px; }
 .ff-pulse { filter: blur(1.5px); }
 /* 당일 수급 */
 .ff-today { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px;
@@ -987,7 +987,7 @@ letter-spacing:.5px;cursor:pointer;transition:color .15s,border-color .15s}
 }
 
 /* ══ 2026-12-16 홈 리디자인: 3D 금화 히어로 + 기능 카드 그리드 ══════ */
-:root { --gold: #C9A44C; --gold-ink: #DDBE6A; --gold-soft: rgba(201, 164, 76, .14); }
+:root { --gold: var(--acc); --gold-ink: var(--acc-ink); --gold-soft: rgba(232, 195, 90, .14); }
 html[data-theme="light"] { --gold-ink: #9A7A2A; --gold-soft: rgba(201, 164, 76, .16); }
 body { overflow-x: clip; }
 /* 히어로: 테마와 무관하게 항상 다크, 풀블리드 */
@@ -1012,9 +1012,9 @@ body { overflow-x: clip; }
 .ch-copy p { margin-top: 22px; font-size: 16.5px; line-height: 1.7; color: rgba(255, 255, 255, .74);
   max-width: 520px; }
 .ch-cta { display: inline-flex; align-items: center; height: 50px; padding: 0 28px; margin-top: 30px;
-  border-radius: 999px; background: var(--gold); color: #0A0B0E; font-weight: 700; font-size: 15px;
+  border-radius: 999px; background: var(--gold); color: var(--on-acc); font-weight: 700; font-size: 15px;
   text-decoration: none; transition: background .2s; }
-.ch-cta:hover { background: #DBB860; }
+.ch-cta:hover { background: var(--acc-h); }
 .ch-cta:focus-visible { outline-color: #fff; }
 @media (max-width: 767px) {
   .chero { height: clamp(600px, calc(100svh - 120px), 760px); }
@@ -1033,7 +1033,7 @@ body { overflow-x: clip; }
   background: var(--card); border: 1px solid var(--line); border-radius: 24px;
   padding: 52px 40px 26px; color: var(--ink); text-decoration: none; min-height: 560px;
   transition: border-color .25s, transform .25s; }
-.fcard:hover { border-color: rgba(201, 164, 76, .45); transform: translateY(-3px); }
+.fcard:hover { border-color: rgba(232, 195, 90, .45); transform: translateY(-3px); }
 .fc-tag { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .16em; color: var(--mut); }
 .fcard h3 { margin-top: 14px; font-family: var(--serif); font-weight: 400; color: var(--gold-ink);
   font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -0.01em; max-width: 15ch; }
@@ -1060,3 +1060,31 @@ html[data-lang="ko"] .fcard h3 { font-family: inherit; font-weight: 800; letter-
   letter-spacing: .1em; color: var(--ink2); }
 .mcap::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 #p-home .mstrip { margin-bottom: 72px; }
+
+/* ── 공용 (i) 툴팁 (2026-12-16): 각주·출처·투자 유의 문구는 제목 줄 끝 (i)로. 박스는 app.js infoTips()가 #mbtip 하나로 띄운다 ── */
+.itip { position: relative; display: inline-flex; align-items: center; justify-content: center;
+  flex: none; width: 13px; height: 13px; padding: 0; border: 1px solid currentColor; border-radius: 50%;
+  color: var(--mut); opacity: .5; cursor: help; vertical-align: middle; background: none;
+  font: italic 700 8.5px/1 Georgia, "Times New Roman", serif; letter-spacing: 0; text-transform: none;
+  transition: opacity .15s, color .15s; -webkit-tap-highlight-color: transparent; }
+.itip::before { content: "i"; }
+.itip::after { content: ""; position: absolute; inset: -9px; }
+.itip:hover, .itip.on, .itip:focus-visible { opacity: 1; color: var(--ink2); outline: none; }
+.itip > .itip-c { display: none; }
+#mbtip { position: fixed; z-index: 200; left: 0; top: 0; max-width: min(300px, calc(100vw - 24px));
+  padding: 9px 12px; border-radius: 8px; background: #08090B; border: 1px solid var(--line-strong);
+  color: #D5DAE2; font: 400 11.5px/1.6 "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif;
+  letter-spacing: 0; text-align: left; word-break: keep-all; white-space: normal;
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, .8); pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s; }
+#mbtip.on { opacity: 1; visibility: visible; }
+h2 > .itip { float: right; margin-top: 7px; }
+.fcard { position: relative; }
+.fcard > .itip { position: absolute; top: 20px; right: 20px; }
+.ff { position: relative; }
+.ff-head > .itip { align-self: center; margin-left: 2px; }
+.stkp-hr { display: flex; align-items: center; gap: 12px; flex: none; }
+@media (max-width: 600px) {
+  .ff-head { padding-right: 22px; }
+  .ff-head > .itip { position: absolute; top: 16px; right: 14px; margin: 0; }
+}
