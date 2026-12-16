@@ -599,103 +599,103 @@
 2026-12-15,BP,BP,3,46
 2026-12-15,CHTR,Charter Communications,3,2
 2026-12-15,ADSK,Autodesk,3,5
-2026-12-16,NVDA,NVIDIA,975,3772
-2026-12-16,SPY,SPDR S&P 500 ETF Trust,565,1378
-2026-12-16,QQQ,Invesco QQQ ETF,216,491
-2026-12-16,ORCL,Oracle,160,293
-2026-12-16,MU,Micron Technology,137,284
-2026-12-16,TSLA,Tesla,71,214
-2026-12-16,AMD,AMD,71,290
-2026-12-16,GOOG,Alphabet (Google),70,208
-2026-12-16,SPCX,SpaceX,70,194
-2026-12-16,DTE,DTE Energy,66,224
-2026-12-16,GOOGL,Alphabet (Google),60,167
-2026-12-16,MSFT,Microsoft,50,95
-2026-12-16,BYND,Beyond Meat,47,75
-2026-12-16,MSTR,MicroStrategy,43,97
-2026-12-16,VOO,Vanguard S&P 500 ETF,41,302
-2026-12-16,ET,Energy Transfer Partners,39,70
-2026-12-16,SNDK,Sandisk,37,71
-2026-12-16,IT,Gartner,35,85
-2026-12-16,AM,Antero Midstream,31,57
-2026-12-16,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,29,40
-2026-12-16,AMZN,Amazon,26,42
-2026-12-16,CRWV,CoreWeave,25,49
-2026-12-16,NBIS,Nebius Group,24,46
-2026-12-16,AVGO,Broadcom,21,52
-2026-12-16,ES,Eversource Energy,21,23
-2026-12-16,AGI,Alamos Gold,21,54
-2026-12-16,AAPL,Apple,20,37
-2026-12-16,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,20,50
-2026-12-16,ASTS,AST SpaceMobile,20,65
-2026-12-16,DOW,Dow,18,174
-2026-12-16,GLD,SSgA SPDR Gold Shares,18,27
-2026-12-16,RKLB,Rocket Lab USA,18,50
-2026-12-16,INTC,Intel,17,35
-2026-12-16,SOXX,BlackRock Institutional Trust Company N.A. - BTC iShares PHLX Semicond,17,542
-2026-12-16,RDDT,Reddit,17,31
-2026-12-16,IQ,iQIYI,16,25
-2026-12-16,META,Meta Platforms (Facebook),16,40
+2026-12-16,NVDA,NVIDIA,1109,4500
+2026-12-16,SPY,SPDR S&P 500 ETF Trust,582,1420
+2026-12-16,QQQ,Invesco QQQ ETF,226,514
+2026-12-16,ORCL,Oracle,149,276
+2026-12-16,MU,Micron Technology,143,332
+2026-12-16,AMD,AMD,91,458
+2026-12-16,GOOG,Alphabet (Google),84,301
+2026-12-16,SPCX,SpaceX,75,228
+2026-12-16,TSLA,Tesla,74,278
+2026-12-16,DTE,DTE Energy,63,177
+2026-12-16,GOOGL,Alphabet (Google),62,187
+2026-12-16,VOO,Vanguard S&P 500 ETF,57,394
+2026-12-16,MSFT,Microsoft,55,120
+2026-12-16,BYND,Beyond Meat,54,97
+2026-12-16,ET,Energy Transfer Partners,44,51
+2026-12-16,IT,Gartner,42,87
+2026-12-16,MSTR,MicroStrategy,40,70
+2026-12-16,SNDK,Sandisk,38,74
+2026-12-16,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,32,50
+2026-12-16,AMZN,Amazon,28,49
+2026-12-16,AM,Antero Midstream,28,51
+2026-12-16,ES,Eversource Energy,25,26
+2026-12-16,YOU,CLEAR Secure,25,39
+2026-12-16,AVGO,Broadcom,24,59
+2026-12-16,NBIS,Nebius Group,24,47
+2026-12-16,CRWV,CoreWeave,24,46
+2026-12-16,DOW,Dow,23,181
+2026-12-16,NYT,New York Times,23,201
+2026-12-16,AGI,Alamos Gold,22,56
+2026-12-16,AAPL,Apple,21,60
+2026-12-16,VTI,Vanguard Total Stock Market ETF,19,77
+2026-12-16,META,Meta Platforms (Facebook),19,49
+2026-12-16,JPM,JPMorgan Chase,18,470
+2026-12-16,SOXX,BlackRock Institutional Trust Company N.A. - BTC iShares PHLX Semicond,18,27
+2026-12-16,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,18,56
+2026-12-16,ASTS,AST SpaceMobile,18,51
+2026-12-16,INTC,Intel,16,40
+2026-12-16,GLD,SSgA SPDR Gold Shares,16,25
+2026-12-16,RKLB,Rocket Lab USA,16,32
+2026-12-16,TSM,TSMC,15,261
+2026-12-16,ALL,Allstate,15,60
+2026-12-16,NOW,ServiceNow,15,115
+2026-12-16,SSTK,Shutterstock,15,21
 2026-12-16,NET,Cloudflare,15,18
-2026-12-16,YOU,CLEAR Secure,15,31
-2026-12-16,SSTK,Shutterstock,14,18
-2026-12-16,EWY,BlackRock Institutional Trust Company N.A. - iShares MSCI South Korea,14,25
-2026-12-16,GME,GameStop,14,9
-2026-12-16,EU,enCore Energy,13,18
-2026-12-16,JPM,JPMorgan Chase,12,13
-2026-12-16,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",12,67
-2026-12-16,CD,Chindata,12,18
-2026-12-16,API,Agora.io,12,78
-2026-12-16,LINK,Interlink Electronics,12,19
-2026-12-16,TSM,TSMC,11,198
-2026-12-16,NOW,ServiceNow,11,23
-2026-12-16,MS,Morgan Stanley,11,77
-2026-12-16,VTI,Vanguard Total Stock Market ETF,11,27
-2026-12-16,DJT,Trump Media & Technology Group,11,44
-2026-12-16,ALL,Allstate,10,44
-2026-12-16,GS,Goldman Sachs,10,25
-2026-12-16,SOXS,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bear 3X Share,10,13
-2026-12-16,UP,Wheels Up,10,18
-2026-12-16,KO,Coca-Cola,9,21
-2026-12-16,IREN,Iris Energy,9,23
-2026-12-16,CABA,Cabaletta Bio,9,30
-2026-12-16,SMA,SmartStop Self Storage REIT,9,7
-2026-12-16,IQMX,IQM Quantum Computers,9,14
-2026-12-16,IP,International Paper,8,19
-2026-12-16,VC,Visteon,8,20
-2026-12-16,MRVL,Marvell Technology Group,8,31
-2026-12-16,NYT,New York Times,8,20
-2026-12-16,PLTR,Palantir,8,15
-2026-12-16,MAGA,ETF Series Solutions Trust - Point Bridge GOP Stock Tracker ETF,8,19
-2026-12-16,AMC,AMC Entertainment,8,5
-2026-12-16,ARR,ARMOUR Residential REIT,8,11
-2026-12-16,BA,Boeing,7,19
-2026-12-16,IBM,IBM,7,14
-2026-12-16,OR,Osisko Gold Royalties,7,8
-2026-12-16,BB,BlackBerry,7,18
-2026-12-16,SCHD,Schwab Strategic Trust - CSIM Schwab US Dividend Equity ETF,7,70
-2026-12-16,TLT,BlackRock Institutional Trust Company N.A. - BTC iShares 20+ Year Trea,7,15
-2026-12-16,SLS,Sellas Life Sciences,7,9
-2026-12-16,LOT,Lotus Technology,7,18
+2026-12-16,RDDT,Reddit,15,31
+2026-12-16,GME,GameStop,14,12
+2026-12-16,API,Agora.io,14,81
+2026-12-16,EU,enCore Energy,14,20
+2026-12-16,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",13,91
+2026-12-16,DJT,Trump Media & Technology Group,13,62
+2026-12-16,IQ,iQIYI,12,103
+2026-12-16,CD,Chindata,12,20
+2026-12-16,LINK,Interlink Electronics,12,15
+2026-12-16,GS,Goldman Sachs,11,29
+2026-12-16,MRVL,Marvell Technology Group,11,34
+2026-12-16,SOXS,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bear 3X Share,11,15
+2026-12-16,UP,Wheels Up,11,26
+2026-12-16,MS,Morgan Stanley,10,78
+2026-12-16,ASML,ASML,10,69
+2026-12-16,ON,ON Semiconductor,10,17
+2026-12-16,SO,Southern Company,9,61
+2026-12-16,VC,Visteon,9,32
+2026-12-16,PLTR,Palantir,9,17
+2026-12-16,SCHD,Schwab Strategic Trust - CSIM Schwab US Dividend Equity ETF,9,15
+2026-12-16,SLS,Sellas Life Sciences,9,11
+2026-12-16,TIL,Instil Bio,9,30
+2026-12-16,ARR,ARMOUR Residential REIT,9,7
+2026-12-16,SMA,SmartStop Self Storage REIT,9,21
+2026-12-16,IP,International Paper,8,21
+2026-12-16,SMCI,Supermicro,8,12
+2026-12-16,BB,BlackBerry,8,19
+2026-12-16,MAGA,ETF Series Solutions Trust - Point Bridge GOP Stock Tracker ETF,8,22
+2026-12-16,IREN,Iris Energy,8,20
+2026-12-16,LOT,Lotus Technology,8,27
+2026-12-16,IBM,IBM,7,15
+2026-12-16,HR,Healthcare Realty,7,26
+2026-12-16,IBKR,Interactive Brokers,7,10
+2026-12-16,CRWD,CrowdStrike,7,13
+2026-12-16,TQQQ,ProShares Trust - ProShares UltraPro QQQ,7,15
+2026-12-16,OPEN,Opendoor,7,34
+2026-12-16,CABA,Cabaletta Bio,7,24
+2026-12-16,IQMX,IQM Quantum Computers,7,9
+2026-12-16,WMT,Walmart,6,21
+2026-12-16,MA,Mastercard,6,19
 2026-12-16,NFLX,Netflix,6,26
-2026-12-16,RMD,ResMed,6,7
-2026-12-16,SO,Southern Company,6,51
-2026-12-16,ASML,ASML,6,15
-2026-12-16,SMCI,Supermicro,6,8
-2026-12-16,IBKR,Interactive Brokers,6,12
-2026-12-16,CRWD,CrowdStrike,6,12
-2026-12-16,FCF,First Commonwealth Financial Corp,6,10
-2026-12-16,FOR,Forestar Group,6,14
-2026-12-16,OG,Onion Global,6,30
-2026-12-16,LAES,SEALSQ,6,12
-2026-12-16,OXY,Occidental Petroleum,5,8
-2026-12-16,RE,Everest Re,5,17
-2026-12-16,ON,ON Semiconductor,5,7
-2026-12-16,HR,Healthcare Realty,5,7
-2026-12-16,UBER,Uber,5,15
-2026-12-16,TQQQ,ProShares Trust - ProShares UltraPro QQQ,5,11
-2026-12-16,IWM,BlackRock Institutional Trust Company N.A. - BTC iShares Russell 2000,5,14
-2026-12-16,HOOD,Robinhood,5,8
-2026-12-16,PR,Permian Resources,5,9
-2026-12-16,WAY,Waystar,5,4
-2026-12-16,USAR,USA Rare Earth,5,8
+2026-12-16,STX,Seagate Technology,6,7
+2026-12-16,UBER,Uber,6,16
+2026-12-16,OR,Osisko Gold Royalties,6,6
+2026-12-16,VXUS,"Vanguard Group, Inc. - Vanguard Total International Stock ETF",6,25
+2026-12-16,TLT,BlackRock Institutional Trust Company N.A. - BTC iShares 20+ Year Trea,6,14
+2026-12-16,FCF,First Commonwealth Financial Corp,6,11
+2026-12-16,AMC,AMC Entertainment,6,9
+2026-12-16,OG,Onion Global,6,13
+2026-12-16,GLP,Global Partners LP,6,38
+2026-12-16,ARM,Arm Holdings,6,40
+2026-12-16,LAES,SEALSQ,6,8
+2026-12-16,KO,Coca-Cola,5,29
+2026-12-16,BA,Boeing,5,9
+2026-12-16,COST,Costco,5,24
+2026-12-16,ICE,Intercontinental Exchange,5,17
