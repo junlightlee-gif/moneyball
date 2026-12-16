@@ -1088,3 +1088,30 @@ h2 > .itip { float: right; margin-top: 7px; }
   .ff-head { padding-right: 22px; }
   .ff-head > .itip { position: absolute; top: 16px; right: 14px; margin: 0; }
 }
+
+/* ── FLOWS 쏠림 섹션: 장중 잠정 / 마감 확정 서브섹션 (2026-12-16) ── */
+.fsub { margin: 4px 0 18px; }
+.fsh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13.5px;
+  color: var(--ink); margin-bottom: 8px; }
+.fsh b { font-weight: 800; }
+.fsh .fsh-t { font-family: var(--mono); font-size: 11.5px; color: var(--mut); }
+.fsd { font-size: 12px; color: var(--ink2); line-height: 1.6; margin: -2px 0 10px; }
+.fsub-live { padding: 14px 14px 8px; border: 1px dashed var(--line-strong); border-radius: 16px;
+  background: var(--tint); }
+.fsub-live .fsh b { color: var(--ink2); }
+.fsub-live .frow { box-shadow: none; }
+.fsub-live + .fsub-fin { margin-top: 22px; }
+.fsub-fin > .fsh { padding-top: 2px; }
+@media (max-width: 600px) {
+  .fsub-live { padding: 12px 10px 6px; }
+}
+.fsub-live .fhead { grid-template-columns: 18px 1fr auto auto auto auto; }
+.fsub-live .fhead .fname { font-weight: 600; color: var(--ink2); }
+@media (max-width: 600px) {
+  .fsub-live .fhead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; }
+  .fsub-live .fhead > :first-child { width: 16px !important; flex: none; }
+  .fsub-live .fhead .fname { flex: 1 1 calc(100% - 30px); min-width: 0; }
+  .fsub-live .fhead .heat { margin-left: 26px; }
+  .fsub-live .fhead > .mini.mono[style] { width: auto !important; margin-left: auto; }
+}
+.fsub .fsh { font-size: 14.5px; }

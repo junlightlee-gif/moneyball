@@ -429,20 +429,26 @@
        <span class="mini mono" style="width:76px;text-align:right">${Number(m.v).toLocaleString()}억</span></div>`).join("")
       + `<div class="mini" style="margin-top:4px">${T(`장중 누적 거래대금 상위 5 · 등락은 ${esc(LV.asof)} 기준`, `Top 5 by intraday value · changes as of ${esc(LV.asof)}`)}</div>`;
     const live = (lvRows && lvRows.length && LV.day !== side.day)
-      ? `<div class="panel" style="margin-bottom:10px"><div class="note"><b>${T("장중 잠정", "Intraday est.")} ${esc(LV.day)} ${esc(LV.asof)}</b> · ${T("현재 누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 <b>추정</b> 쏠림입니다. 행을 누르면 구성종목(장중 등락)이 열립니다. 확정치는 장 마감 후 아래 카드로 갱신됩니다.", "<b>Estimated</b> heat: intraday value annualized to a full day vs the 20-day average. Click a row for members (intraday changes). Final figures replace the cards below after the close.")}</div>${lvRows.slice(0, 8).map((r, i) =>
+      ? lvRows.slice(0, 8).map((r, i) =>
           `<div class="frow"><div class="fhead" style="cursor:pointer">
            <span class="mini mono" style="width:18px">${i + 1}</span><span class="fname">${esc(r.name)}</span>
            <span class="heat">${r.mult.toFixed(1)}×<span class="mini">${T("(추정)", "(est.)")}</span></span>
            <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
            <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span>
            <span class="fcaret">▼</span></div>
-           <div class="fdet">${r.mem && r.mem.length ? liveMem(r) : `<span class='mini'>${T("구성종목 상세는 다음 장중 갱신부터 제공", "Member detail from the next intraday update")}</span>`}</div></div>`).join("")}</div>`
+           <div class="fdet">${r.mem && r.mem.length ? liveMem(r) : `<span class='mini'>${T("구성종목 상세는 다음 장중 갱신부터 제공", "Member detail from the next intraday update")}</span>`}</div></div>`).join("")
       : "";
-    if ($("flowday")) $("flowday").innerHTML = mkt === "us"
-      ? T(`아래 카드·수치는 <b>${esc(side.day)} 미국장 마감 확정 기준</b>입니다.`, `Cards below are final figures as of the <b>${esc(side.day)} US close</b>.`)
-      : T(`아래 카드·수치는 <b>${esc(side.day)} 마감 확정 기준</b>입니다.`, `Cards below are final figures as of the <b>${esc(side.day)} close</b>.`)
-        + (live ? T(" 오늘 수치는 위 장중 잠정 스트립에 표시됩니다.", " Today's estimates appear in the intraday strip above.") : "");
-    $("flowin").innerHTML = live + side.in.map((r, i) => flowRow(r, i, mkt)).join("");
+    /* 장중 잠정 서브섹션: 잠정 행이 있고 아직 확정일과 다를 때만 노출 */
+    if ($("flowlivebox")) {
+      $("flowlivebox").hidden = !live;
+      $("flowlivehd").innerHTML = live
+        ? `<b>${T("장중 잠정", "Intraday estimate")}</b><span class="fsh-t">${T(`${esc(LV.day)} ${esc(LV.asof)} 기준`, `as of ${esc(LV.day)} ${esc(LV.asof)}`)}</span>`
+        : "";
+      $("flowlive").innerHTML = live;
+    }
+    if ($("flowday")) $("flowday").innerHTML =
+      `<b>${mkt === "us" ? T("미국장 마감 확정", "Final, US close") : T("마감 확정", "Final close")}</b><span class="fsh-t">${T(`${esc(side.day)} 기준`, `as of ${esc(side.day)}`)}</span>`;
+    $("flowin").innerHTML = side.in.map((r, i) => flowRow(r, i, mkt)).join("");
     if ($("flowbig")) $("flowbig").innerHTML = (side.big || []).map((r, i) => flowRow(r, i, mkt)).join("")
       || `<div class='panel mini'>${T("다음 집계부터 제공", "Available from the next run")}</div>`;
     const cum = F.cum && F.cum[mkt];
@@ -461,7 +467,7 @@
       const hits = Object.entries(cnt).filter(([, th]) => th.length >= 3)
         .sort((a, b) => b[1].length - a[1].length).slice(0, 2);
       mg = hits.map(([nm, th]) =>
-        `<div class="callout">⚠ MAGNET · ${T(`<b>${esc(nm)}</b>이(가) 상위 테마 ${th.length}곳의 주도주. 테마 수급이 아니라 종목 개별 이슈가 여러 테마 수치를 끌어올렸을 가능성.`, `<b>${esc(nm)}</b> leads ${th.length} top themes. Likely a single-stock story inflating several theme figures, not true theme flows.`)}</div>`).join("");
+        `<div class="callout">⚠ MAGNET · ${T(`<b>${esc(nm)}</b>이(가) 상위 테마 ${th.length}곳의 주도주입니다. 테마 수급이 아니라 종목 개별 이슈가 여러 테마 수치를 끌어올렸을 가능성이 있습니다.`, `<b>${esc(nm)}</b> leads ${th.length} top themes. Likely a single-stock story inflating several theme figures, not true theme flows.`)}</div>`).join("");
     }
     $("magnet").innerHTML = mg;
   }
@@ -470,6 +476,7 @@
     renderFlow(b.dataset.m);
   }));
   bindExpand($("flowin"));
+  if ($("flowlive")) bindExpand($("flowlive"));
   if ($("flowbig")) bindExpand($("flowbig"));
   bindExpand($("flowcum"));
   bindExpand($("flowout"));
@@ -1950,7 +1957,7 @@
     const chip = (lbl, dd, d) => d ? `<span class="ff-exp mono">${lbl} D-${dd} · ${md(d)}</span>` : "";
     box.innerHTML = `
       <div class="ff-head">
-        <span class="ff-title">${T("외국인 선물 포지션", "Foreign Futures Positioning")} <span class="mono">${T("K200 선물", "K200 futures")}</span></span>
+        <span class="ff-title">${T("KOSPI200 선물", "KOSPI200 futures")} <span class="mono">${T("외국인", "foreigners")}</span></span>
         <span class="mini mono">${esc(ff.asof || "")}</span>
         <span class="ff-exps">${chip(T("옵션만기", "Opt. expiry"), ex.dday, ex.next)}${chip(T("동시만기", "Quad witching"), ex.q_dday, ex.next_q)}</span>
         <span class="itip" tabindex="0" role="button" aria-label="Notes"><span class="itip-c">${T("포지션은 일별 순매수 누적 추정치(KRX는 투자자별 미결제약정 미공개). 과거 통계는 2018~2026 표본이며 미래 수익을 보장하지 않습니다. 강세 신호는 2021~2023 횡보장에서 유효하지 않았습니다.",
@@ -1960,6 +1967,7 @@
       ${chart}
       ${today}`;
     box.hidden = false;
+    if ($("ffsec")) $("ffsec").hidden = false;
 
     /* 게이지 바늘: 패널이 처음 보일 때 1회 스윕 */
     const g = box.querySelector(".ff-g");
@@ -1984,7 +1992,7 @@
       svg.addEventListener("pointerleave", () => { xhs.forEach((xh) => xh.setAttribute("opacity", "0")); rd.innerHTML = def; });
     });
   }
-  try { renderFF(); } catch (e) { console.warn("ff", e); if ($("ffpanel")) $("ffpanel").hidden = true; }
+  try { renderFF(); } catch (e) { console.warn("ff", e); if ($("ffsec")) $("ffsec").hidden = true; }
 
   renderFlow("kr");
   renderNews();

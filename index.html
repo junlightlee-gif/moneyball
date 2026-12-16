@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=IBM+Plex+Mono:wght@600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -140,16 +140,29 @@
 
   <section class="page" id="p-flow">
     <h2>Money Flows</h2>
-    <div class="sub"><span class="lk">쏠림 배율 = 당일 거래대금 ÷ 직전 20일 평균 · 행을 누르면 구성종목 상세 · 👑 = 당일 주도주(거래대금 비중 60% + 등락 40%). <b>KR 테마</b>는 재료 중심 묶음(한 종목이 여러 테마 소속), <b>KR 업종·US 업종</b>은 회사 본업 기준 분류입니다. 주도주 헤드라인이 테마명과 무관하면 수급이 엉뚱한 테마로 집계됐을 가능성이 있습니다.</span><span class="le">Heat = today’s traded value ÷ trailing 20-day average · click a row for members · 👑 = today’s leader (60% value share + 40% change). <b>KR Themes</b> are catalyst-based groups (one stock may belong to several); <b>KR/US Sectors</b> classify by core business. If a leader’s headline looks unrelated to the theme, the flow may be misattributed.</span></div>
-    <div class="panel ff" id="ffpanel" hidden></div>
+    <div class="sub"><span class="lk">돈이 어디로 쏠리는지 추적합니다. 테마·업종 쏠림과 외국인 선물 포지션을 함께 봅니다.</span><span class="le">Tracks where money is concentrating: theme and sector inflows alongside foreign futures positioning.</span></div>
+    <div id="ffsec" hidden>
+      <h2><span class="lk">외국인 선물 포지션</span><span class="le">Foreign Futures Positioning</span></h2>
+      <div class="sub"><span class="lk">외국인의 KOSPI200 선물 누적 순매수를 2018년 이후 백분위로 판정합니다.</span><span class="le">Grades foreign investors’ cumulative KOSPI200 futures net buying as a percentile of history since 2018.</span></div>
+      <div class="panel ff" id="ffpanel" hidden></div>
+    </div>
+    <h2><span class="lk">테마·업종 자금 쏠림</span><span class="le">Theme &amp; Sector Inflows</span><span class="itip" tabindex="0" role="button" aria-label="Notes"><span class="itip-c"><span class="lk">쏠림 배율은 당일 거래대금을 직전 20일 평균으로 나눈 값입니다.<br>행을 누르면 구성종목 상세가 열립니다.<br>👑 주도주는 거래대금 비중 60%와 등락률 40%를 합산한 점수 1위 종목입니다.<br>KR 테마는 재료 중심 묶음이라 한 종목이 여러 테마에 속할 수 있고, KR 업종·US 업종은 회사 본업 기준 분류입니다.<br>주도주 헤드라인이 테마명과 무관하면 수급이 다른 테마로 잘못 집계됐을 수 있습니다.</span><span class="le">Heat is today’s traded value divided by the trailing 20-day average.<br>Click a row for member detail.<br>👑 The leader ranks first on a score of 60% value share and 40% price change.<br>KR Themes are catalyst-based groups, so one stock can belong to several; KR and US Sectors classify by core business.<br>If a leader’s headline looks unrelated to the theme name, the flow may be misattributed.</span></span></span></h2>
+    <div class="sub"><span class="lk">당일 거래대금이 평소 20일 평균의 몇 배인지로 쏠림을 봅니다.</span><span class="le">Measures inflows as today’s traded value relative to its usual 20-day average.</span></div>
     <div class="seg" id="flowseg">
       <button data-m="kr" class="on"><span class="lk">KR 테마</span><span class="le">KR Themes</span></button>
       <button data-m="kri"><span class="lk">KR 업종</span><span class="le">KR Sectors</span></button>
       <button data-m="us"><span class="lk">US 업종</span><span class="le">US Sectors</span></button>
     </div>
-    <div class="sub" id="flowday"></div>
-    <div id="magnet"></div>
-    <div id="flowin"></div>
+    <div class="fsub fsub-live" id="flowlivebox" hidden>
+      <div class="fsh" id="flowlivehd"></div>
+      <div class="fsd"><span class="lk">누적 거래대금을 하루치로 연환산해 20일 평균과 비교한 추정치입니다. 장 마감 후 아래 확정치로 대체됩니다.</span><span class="le">Estimates that annualize intraday traded value to a full day and compare it with the 20-day average. Replaced by the final figures below after the close.</span></div>
+      <div id="flowlive"></div>
+    </div>
+    <div class="fsub fsub-fin">
+      <div class="fsh" id="flowday"></div>
+      <div id="magnet"></div>
+      <div id="flowin"></div>
+    </div>
     <h2>Heavyweights</h2>
     <div class="sub"><span class="lk">쏠림과 무관하게 오늘 거래대금 절대액이 가장 큰 테마·섹터입니다. 로봇·반도체처럼 평소에도 돈이 많이 도는 대형 테마의 당일 흐름은 여기서 확인하세요. 배율이 1× 근처면 평소 수준, 그 이상이면 쏠림 리스트와 겹칩니다.</span><span class="le">The largest themes and sectors by absolute traded value today, regardless of heat. Check big, always-liquid themes like robotics or semiconductors here. Near 1× is normal; above that it overlaps the inflow list.</span></div>
     <div id="flowbig"></div>
@@ -383,7 +396,7 @@ if (mNv) {
 if (location.hash.indexOf("#nverr=") === 0) history.replaceState(null, "", location.pathname + location.search);
 </script>
 <script src="data.js"></script>
-<script src="app.js?v=85"></script>
+<script src="app.js?v=86"></script>
 <script type="module" src="coin-hero.js?v=2"></script>
 </body>
 </html>
