@@ -736,12 +736,36 @@
   };
   TRACK_DESC.us = TRACK_DESC.kr; TRACK_DESC.uss = TRACK_DESC.krs;
   TRACK_DESC.usp = TRACK_DESC.krp; TRACK_DESC.ush = TRACK_DESC.krh;
-  let selTrack = P.length ? P[0].id : null;
-  $("tchips").innerHTML = P.map((t) =>
-    `<button data-t="${t.id}" class="${t.id === selTrack ? "on" : ""}">${t.mkt.toUpperCase()}·${esc(t.label)}</button>`).join("");
-  document.querySelectorAll("#tchips button").forEach((b) => b.addEventListener("click", () => {
-    selTrack = b.dataset.t; renderPaper();
-  }));
+  /* 트랙별 고정 색(다크 배경용 고채도, 골드·상승초록·하락빨강과 겹치지 않게) */
+  const PCOL = {
+    kr: "#3D8BFF", krs: "#9D5CFF", us: "#1ED6F5", uss: "#F048FF", krc: "#FF7F2A", krd: "#B6F23A",
+    krp: "#FF3E8E", usp: "#00E0B8", krh: "#C7B3FF", ush: "#F2F4F8", us2: "#8EA2C0",
+  };
+  const PCOL_X = ["#6FA8FF", "#FF8AD8", "#7CF0FF", "#D9A3FF"];
+  const pcol = (id) => PCOL[id] || PCOL_X[Math.abs([...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0)) % PCOL_X.length];
+  let selTrack = null, eqRange = "all";
+  const togglePort = (id, scroll) => {
+    selTrack = selTrack === id ? null : id;
+    renderPaper();
+    if (selTrack && scroll) $("pdet").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("pd-close").addEventListener("click", () => { const id = selTrack; selTrack = null; renderPaper();
+    const lg = document.querySelector(`#eqleg [data-t="${id}"]`); if (lg) lg.scrollIntoView({ behavior: "smooth", block: "center" }); });
+  $("eqseg").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    eqRange = b.dataset.r;
+    $("eqseg").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    drawAll();
+  });
+  $("eqleg").addEventListener("click", (e) => { const b = e.target.closest(".eqlg"); if (b) togglePort(b.dataset.t, true); });
+  $("eqleg").addEventListener("pointerover", (e) => { const b = e.target.closest(".eqlg"); if (b && e.pointerType === "mouse" && eqFocus) eqFocus(b.dataset.t); });
+  $("eqleg").addEventListener("pointerleave", () => { if (eqFocus) eqFocus(selTrack); });
+  let eqFocus = null, eqHide = null, eqRz = null;
+  document.addEventListener("pointerdown", (e) => { if (eqHide && e.pointerType !== "mouse" && !e.target.closest("#eqall")) eqHide(); });
+  window.addEventListener("resize", () => {
+    clearTimeout(eqRz);
+    eqRz = setTimeout(() => { if ($("p-paper").classList.contains("on")) drawAll(); }, 150);
+  });
 
   /* 종목 상세 블록 — 20일 차트 + 52주 고저 + (KR) 기본 재무 */
   function stockDetail(p, mkt) {
@@ -763,10 +787,21 @@
     return dd;
   }
 
+  function renderLegend() {
+    $("eqleg").innerHTML = P.map((t) => `<button type="button" class="eqlg${t.id === selTrack ? " on" : ""}" data-t="${t.id}" style="--pc:${pcol(t.id)}" aria-expanded="${t.id === selTrack}">
+      <i></i><span class="m">${t.mkt.toUpperCase()}</span><b>${esc(t.label)}</b><span class="mono ${pctCls(t.cum)}">${pct(t.cum)}</span></button>`).join("");
+  }
+
   function renderPaper() {
+    renderLegend();
+    drawAll();
     const t = P.find((x) => x.id === selTrack);
-    if (!t) return;
-    document.querySelectorAll("#tchips button").forEach((b) => b.classList.toggle("on", b.dataset.t === t.id));
+    const box = $("pdet");
+    if (!t) { box.hidden = true; return; }
+    box.hidden = false;
+    box.style.setProperty("--pc", pcol(t.id));
+    box.classList.remove("pdin"); void box.offsetWidth; box.classList.add("pdin");
+    $("pd-name").innerHTML = `<span class="chip ${t.mkt}">${t.mkt.toUpperCase()}</span> <b>${esc(t.label)}</b>`;
     const vals = t.series.map((r) => r[1]);
     const [stTxt, stCls] = STATUS[t.status];
     const psub = $("paper-sub");
@@ -780,7 +815,6 @@
       [`<span class="neg">${pct(maxDD(vals))}</span>`, "Max DD"],
       [`${t.n_pos} · ${Math.round(t.cash / t.equity * 100)}%`, "Pos · Cash"],
     ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
-    drawEq(t);
     const pos = t.pos.slice().sort((a, b) => (b.ret || 0) - (a.ret || 0));
     $("positions").innerHTML = pos.length ? `<table class="g">
       <tr><th>${T("종목", "Stock")}</th><th>${T("진입일", "Entry")}</th><th>${T("보유일", "Days")}</th><th>${T("진입가", "Entry px")}</th><th>${T("현재가", "Price")}</th><th>${T("수익률", "Return")}</th></tr>` +
@@ -876,42 +910,162 @@
       : `<span class='mini'>${T("아직 체결 없음", "No trades yet")}</span>`;
   }
 
-  /* 메인 equity 차트 + 호버 ── */
-  function drawEq(t) {
-    const svg = $("eqchart"), W = 680, H = 240, L = 10, R = 10, T = 16, B = 26;
-    const s = t.series, vals = s.map((r) => r[1]);
-    const mn = Math.min(...vals, t.start), mx = Math.max(...vals, t.start), sp = mx - mn || 1;
-    const px = (i) => L + (i / (s.length - 1)) * (W - L - R);
-    const py = (v) => T + (1 - (v - mn) / sp) * (H - T - B);
-    const pts = vals.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(" ");
-    const col = t.cum >= 0 ? "var(--up)" : "var(--dn)";
-    svg.innerHTML =
-      `<polygon points="${L},${H - B} ${pts} ${W - R},${H - B}" fill="${col}" opacity="0.08"/>
-       <line x1="${L}" y1="${py(t.start)}" x2="${W - R}" y2="${py(t.start)}" stroke="var(--mut)" stroke-dasharray="4 4" stroke-width="1"/>
-       <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
-       <line id="xh" x1="0" y1="${T}" x2="0" y2="${H - B}" stroke="var(--amb)" stroke-width="1" opacity="0"/>
-       <circle id="xd" r="3.2" fill="var(--amb)" opacity="0"/>
-       <text x="${L}" y="${H - 8}" font-size="10" font-family="var(--mono)" fill="var(--mut)">${s[0][0]}</text>
-       <text x="${W - R}" y="${H - 8}" font-size="10" font-family="var(--mono)" fill="var(--mut)" text-anchor="end">${s[s.length - 1][0]}</text>
-       <text x="${W - R}" y="${py(t.start) - 5}" font-size="10" font-family="var(--mono)" fill="var(--mut)" text-anchor="end">START ${fmtEq(t.mkt, t.start)}</text>`;
-    const tt = $("tt");
-    svg.onpointermove = (e) => {
-      const r = svg.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width * W;
-      const i = Math.max(0, Math.min(s.length - 1, Math.round((x - L) / (W - L - R) * (s.length - 1))));
-      const xh = svg.querySelector("#xh"), xd = svg.querySelector("#xd");
-      xh.setAttribute("x1", px(i)); xh.setAttribute("x2", px(i)); xh.setAttribute("opacity", "0.6");
-      xd.setAttribute("cx", px(i)); xd.setAttribute("cy", py(vals[i])); xd.setAttribute("opacity", "1");
-      tt.style.display = "block";
-      tt.style.left = (px(i) / W * r.width) + "px";
-      tt.style.top = (py(vals[i]) / H * r.height) + "px";
-      tt.innerHTML = `${s[i][0]} ${fmtEq(t.mkt, vals[i])}`;
+  /* 통합 자본 곡선: 트랙별 누적 수익률(시작 원금 = 0%)을 날짜축에 겹쳐 그림 ── */
+  function monoPath(p) {
+    const n = p.length, f = (v) => v.toFixed(1);
+    if (n < 2) return "";
+    if (n === 2) return `M${f(p[0][0])},${f(p[0][1])}L${f(p[1][0])},${f(p[1][1])}`;
+    const dx = [], m = [], tg = [];
+    for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
+    tg[0] = m[0]; tg[n - 1] = m[n - 2];
+    for (let i = 1; i < n - 1; i++)
+      tg[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+    let d = `M${f(p[0][0])},${f(p[0][1])}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h = dx[i] / 3;
+      d += `C${f(p[i][0] + h)},${f(p[i][1] + tg[i] * h)} ${f(p[i + 1][0] - h)},${f(p[i + 1][1] - tg[i + 1] * h)} ${f(p[i + 1][0])},${f(p[i + 1][1])}`;
+    }
+    return d;
+  }
+  function drawAll() {
+    const svg = $("eqall"), wrap = $("eqwrap"), tip = $("eqtt");
+    if (!svg) return;
+    tip.style.display = "none";
+    const DAY = 864e5, ts = (d) => Date.parse(d + "T00:00:00Z");
+    const S = P.filter((t) => t.series && t.series.length > 1).map((t) => {
+      const seen = new Set(), pts = [];
+      t.series.forEach(([d, v]) => { const x = ts(d); if (!seen.has(x) && isFinite(x)) { seen.add(x); pts.push({ x, d, v, r: v / t.start - 1 }); } });
+      pts.sort((a, b) => a.x - b.x);
+      return { t, id: t.id, col: pcol(t.id), pts };
+    }).filter((s) => s.pts.length > 1);
+    if (!S.length) { svg.innerHTML = ""; return; }
+    const Wd = Math.round(svg.getBoundingClientRect().width) || 680;
+    const W = Math.max(280, Wd), narrow = W < 520, H = narrow ? 240 : 310;
+    const pl = narrow ? 40 : 48, pr = narrow ? 8 : 14, pt = 14, pb = 26;
+    const xMaxAll = Math.max(...S.map((s) => s.pts[s.pts.length - 1].x));
+    const xMinAll = Math.min(...S.map((s) => s.pts[0].x));
+    const x0 = eqRange === "1m" ? Math.max(xMinAll, xMaxAll - 30 * DAY) : xMinAll, x1 = xMaxAll;
+    const vis = [];
+    S.forEach((s) => s.pts.forEach((p) => { if (p.x >= x0) vis.push(p.r); }));
+    let lo = Math.min(0, ...vis), hi = Math.max(0, ...vis);
+    const padY = (hi - lo || 0.02) * 0.1; lo -= padY; hi += padY;
+    const span = hi - lo, raw = span / (narrow ? 4 : 5);
+    const step = [0.005, 0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find((c) => c >= raw) || 1;
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    const X = (x) => pl + (x - x0) / ((x1 - x0) || 1) * (W - pl - pr);
+    const Y = (r) => pt + (1 - (r - lo) / (hi - lo)) * (H - pt - pb);
+    const base = H - pb;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("height", H);
+
+    let grid = "";
+    for (let v = lo, k = 0; v <= hi + step / 2 && k < 30; v += step, k++) {
+      const y = Y(v).toFixed(1), z = Math.abs(v) < step / 2;
+      grid += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" class="${z ? "eqz" : "eqg"}"/>
+        <text x="${pl - 6}" y="${(+y + 3.5).toFixed(1)}" text-anchor="end" class="eqax${z ? " z" : ""}">${z ? "0%" : (v > 0 ? "+" : "") + (v * 100).toFixed(step < 0.01 ? 1 : 0) + "%"}</text>`;
+    }
+    const nT = narrow ? 3 : 5;
+    for (let k = 0; k <= nT; k++) {
+      const x = x0 + (x1 - x0) * k / nT, dt = new Date(x).toISOString().slice(5, 10).replace("-", "/");
+      grid += `<text x="${X(x).toFixed(1)}" y="${H - 8}" text-anchor="${k === 0 ? "start" : k === nT ? "end" : "middle"}" class="eqax">${dt}</text>`;
+    }
+
+    let defs = `<filter id="eqglow" x="-10%" y="-30%" width="120%" height="160%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="g"/>
+        <feOffset in="SourceAlpha" dy="3" result="o"/><feGaussianBlur in="o" stdDeviation="2.2" result="s"/>
+        <feComponentTransfer in="s" result="sh"><feFuncA type="linear" slope="0.6"/></feComponentTransfer>
+        <feMerge><feMergeNode in="sh"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <linearGradient id="eqbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".035"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="eqclip"><rect x="${pl}" y="0" width="${W - pl - pr + 6}" height="${H - pb + 1}"/></clipPath>`;
+    let lines = "";
+    S.forEach((s) => {
+      const k = s.pts.findIndex((p) => p.x >= x0);
+      const use = s.pts.slice(Math.max(0, k - 1));
+      s.xy = use.map((p) => [X(p.x), Y(p.r)]);
+      s.use = use;
+      if (k < 0 || s.xy.length < 2) { s.xy = null; return; }
+      const d = monoPath(s.xy), lx = s.xy[s.xy.length - 1], fx = s.xy[0];
+      const y0 = Y(0), ext = s.xy.reduce((a, q) => Math.abs(q[1] - y0) > Math.abs(a - y0) ? q[1] : a, y0);
+      defs += `<linearGradient id="eqa-${s.id}" gradientUnits="userSpaceOnUse" x1="0" y1="${ext.toFixed(1)}" x2="0" y2="${y0.toFixed(1)}"><stop offset="0" stop-color="${s.col}" stop-opacity=".30"/><stop offset="1" stop-color="${s.col}" stop-opacity="0"/></linearGradient>`;
+      lines += `<g class="eqs" data-t="${s.id}" style="--pc:${s.col}">
+        <path class="ar" d="${d}L${lx[0].toFixed(1)},${y0.toFixed(1)}L${fx[0].toFixed(1)},${y0.toFixed(1)}Z" fill="url(#eqa-${s.id})"/>
+        <path class="ln" d="${d}" stroke="${s.col}" filter="url(#eqglow)"/>
+        <path class="hit" d="${d}"/>
+        <circle class="end" cx="${lx[0].toFixed(1)}" cy="${lx[1].toFixed(1)}" r="2.6" fill="${s.col}"/></g>`;
+    });
+    svg.innerHTML = `<defs>${defs}</defs>
+      <rect x="${pl}" y="${pt}" width="${W - pl - pr}" height="${H - pt - pb}" fill="url(#eqbg)" rx="4"/>
+      ${grid}<g class="eqlines" clip-path="url(#eqclip)">${lines}</g>
+      <line class="eqx" x1="0" x2="0" y1="${pt}" y2="${base}" opacity="0"/>
+      <circle class="eqhalo" r="9" opacity="0"/><circle class="eqdot" r="4.2" opacity="0"/>`;
+
+    const LS = S.filter((s) => s.xy);
+    const gOf = (id) => svg.querySelector(`.eqs[data-t="${id}"]`);
+    const xl = svg.querySelector(".eqx"), halo = svg.querySelector(".eqhalo"), dot = svg.querySelector(".eqdot");
+    let hov = null, ptype = "mouse", pre = null;
+    const focus = (id) => {
+      svg.classList.toggle("hasfocus", !!id);
+      svg.querySelectorAll(".eqs").forEach((g) => g.classList.toggle("focus", g.dataset.t === id));
+      const g = id && gOf(id);
+      if (g) g.parentNode.appendChild(g);
+      document.querySelectorAll("#eqleg .eqlg").forEach((b) => b.classList.toggle("hi", b.dataset.t === id));
     };
-    svg.onpointerleave = () => {
-      tt.style.display = "none";
-      svg.querySelector("#xh").setAttribute("opacity", "0");
-      svg.querySelector("#xd").setAttribute("opacity", "0");
+    eqFocus = focus;
+    const hide = () => {
+      hov = null; tip.style.display = "none";
+      [xl, halo, dot].forEach((n) => n.setAttribute("opacity", "0"));
+      focus(selTrack);
     };
+    const nearest = (mx, my) => {
+      let best = null;
+      LS.forEach((s) => {
+        const a = s.xy[0][0], b = s.xy[s.xy.length - 1][0];
+        if (mx < a - 14 || mx > b + 14) return;
+        let bi = 0, bd = Infinity;
+        s.xy.forEach((q, i) => { const dd = Math.abs(q[0] - mx); if (dd < bd) { bd = dd; bi = i; } });
+        const q = s.xy[bi], dist = Math.abs(q[1] - my) + bd * 0.25;
+        if (!best || dist < best.dist) best = { s, i: bi, dist };
+      });
+      return best;
+    };
+    const show = (e) => {
+      const r = svg.getBoundingClientRect(), sc = W / r.width;
+      const mx = (e.clientX - r.left) * sc, my = (e.clientY - r.top) * sc;
+      const nb = nearest(mx, my);
+      if (!nb) { hide(); return; }
+      const { s, i } = nb, q = s.xy[i], p = s.use[i], t = s.t;
+      hov = s.id;
+      focus(s.id);
+      xl.setAttribute("x1", q[0]); xl.setAttribute("x2", q[0]); xl.setAttribute("opacity", ".55");
+      [halo, dot].forEach((n) => { n.setAttribute("cx", q[0]); n.setAttribute("cy", q[1]); n.setAttribute("opacity", "1"); n.style.setProperty("--pc", s.col); });
+      const [stTxt, stCls] = STATUS[t.status] || ["", "flat"];
+      const prev = i > 0 ? s.use[i - 1] : null;
+      const dchg = prev ? p.v / prev.v - 1 : null;
+      tip.style.setProperty("--pc", s.col);
+      tip.innerHTML = `<div class="h"><i></i><span class="chip ${t.mkt}">${t.mkt.toUpperCase()}</span><b>${esc(t.label)}</b><span class="chip ${stCls}">${stTxt}</span></div>
+        ${TRACK_TAG[t.id] ? `<div class="tg">${esc(TRACK_TAG[t.id])}</div>` : ""}
+        <div class="r"><span>${p.d}</span><b class="${pctCls(p.r)}">${pct(p.r, 2)}</b>${dchg == null ? "" : `<span class="${pctCls(dchg)}">${T("일간", "day")} ${pct(dchg, 2)}</span>`}</div>
+        <div class="k">${T("현재 누적", "Cum. now")} <b class="${pctCls(t.cum)}">${pct(t.cum, 2)}</b> · 1D <b class="${pctCls(t.day)}">${pct(t.day, 2)}</b> · ${T("평가액", "Equity")} <b>${fmtEq(t.mkt, t.equity)}</b></div>
+        <div class="k">${T("추적 시작", "Tracking since")} ${s.pts[0].d} · ${T("보유", "Pos")} ${t.n_pos}</div>
+        <div class="f">${selTrack === t.id ? (ptype === "mouse" ? T("누르면 상세 접기", "Click to collapse details") : T("한 번 더 탭하면 상세 접기", "Tap again to collapse")) : (ptype === "mouse" ? T("누르면 아래에 상세 펼침", "Click to expand details below") : T("한 번 더 탭하면 아래에 상세 펼침", "Tap again to expand details below"))}</div>`;
+      tip.style.display = "block";
+      const ww = wrap.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+      const wr = wrap.getBoundingClientRect(), ox = r.left - wr.left - wrap.clientLeft, oy = r.top - wr.top - wrap.clientTop;
+      const cx = ox + q[0] / sc, cy = oy + q[1] / sc;
+      let lx = cx + 14; if (lx + tw > ww - 4) lx = cx - tw - 14; if (lx < 4) lx = Math.max(4, Math.min(ww - tw - 4, cx - tw / 2));
+      let ly = cy - th - 12; if (ly < 4) ly = cy + 14;
+      tip.style.left = lx + "px"; tip.style.top = ly + "px";
+    };
+    eqHide = hide;
+    svg.onpointerdown = (e) => { ptype = e.pointerType; pre = hov; if (ptype !== "mouse") show(e); };
+    svg.onpointermove = (e) => { if (e.pointerType === "mouse" || e.buttons) show(e); };
+    svg.onpointerleave = (e) => { if (e.pointerType === "mouse") hide(); };
+    svg.onclick = (e) => {
+      if (ptype !== "mouse") { if (!hov || pre !== hov) return; }
+      else show(e);
+      if (hov) togglePort(hov, true);
+    };
+    focus(selTrack);
   }
 
   /* ── SIGNALS ── */

@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=IBM+Plex+Mono:wght@600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=52">
+<link rel="stylesheet" href="style.css?v=53">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -187,23 +187,34 @@
 
   <section class="page" id="p-paper">
     <h2>Paper Portfolio <span class="itip" tabindex="0" role="button" aria-label="Notes"><span class="itip-c"><span class="lk">시가 체결 · 슬리피지 미반영</span><span class="le">Open fills · slippage not modeled</span></span></span></h2>
-    <div class="sub" id="paper-sub"></div>
-    <div class="chips" id="tchips"></div>
-    <div class="tdesc" id="tdesc"></div>
-    <div class="stats" id="tstats"></div>
-    <div class="panel" style="position:relative">
-      <svg id="eqchart" viewBox="0 0 680 240"></svg>
-      <div class="tt" id="tt"></div>
+    <div class="sub"><span class="lk">모든 트랙의 자본 곡선을 한 차트에 겹쳐 비교합니다. 세로축은 트랙별 시작 원금을 0%로 둔 누적 수익률입니다.</span><span class="le">Every track's equity curve, overlaid on one chart. The vertical axis is cumulative return, with each track's starting capital set to 0%.</span></div>
+    <div class="eqbar">
+      <div class="seg" id="eqseg"><button data-r="all" class="on"><span class="lk">전체</span><span class="le">All</span></button><button data-r="1m">1M</button></div>
     </div>
-    <h2>Holdings</h2>
-    <div class="panel scrollx" id="positions"></div>
-    <h2>Watchlist · Orders</h2>
-    <div class="sub" id="cand-sub"></div>
-    <div id="pendbox"></div>
-    <div class="panel" id="cands"></div>
-    <h2>Trade Log</h2>
-    <div class="sub"><span class="lk">매크로 = 보유기간의 지수 레짐(KR KOSPI · US S&amp;P500, 200일선 기준). 진입→청산 사이에 레짐이 바뀐 거래는 화살표로 표시합니다.</span><span class="le">Macro = index regime during the holding period (KR KOSPI · US S&amp;P500, 200DMA). Trades whose regime flipped between entry and exit show an arrow.</span></div>
-    <div class="panel scrollx" id="journal"></div>
+    <div class="panel eqpanel" id="eqwrap">
+      <svg id="eqall" role="img" aria-label="Equity curves"></svg>
+      <div class="eqtt" id="eqtt"></div>
+    </div>
+    <div class="eqlegend" id="eqleg"></div>
+    <div class="mini eqfoot"><span class="lk">곡선이나 범례를 누르면 해당 트랙의 상세가 아래에 펼쳐지고, 다시 누르면 접힙니다. 모바일은 곡선을 한 번 탭해 확인하고 한 번 더 탭하면 펼쳐집니다. 원금 규모와 통화가 달라 금액 대신 수익률로 겹쳤고, KR은 한국 종가, US는 미국 종가 기준이라 마지막 날짜가 하루 다를 수 있습니다.</span><span class="le">Click a curve or legend item to expand that track's details below; click again to collapse. On mobile, tap a curve once to preview and again to expand. Tracks differ in capital and currency, so they are overlaid by return rather than amount. KR uses Korean closes and US uses US closes, so the last date can differ by a day.</span></div>
+    <div class="pdet" id="pdet" hidden>
+      <div class="pdhead">
+        <span class="pdsw"></span>
+        <div class="pdtit"><div id="pd-name"></div><div class="sub" id="paper-sub"></div></div>
+        <button class="pdclose" id="pd-close" type="button"><span class="lk">접기</span><span class="le">Collapse</span></button>
+      </div>
+      <div class="tdesc" id="tdesc"></div>
+      <div class="stats" id="tstats"></div>
+      <h2>Holdings</h2>
+      <div class="panel scrollx" id="positions"></div>
+      <h2>Watchlist · Orders</h2>
+      <div class="sub" id="cand-sub"></div>
+      <div id="pendbox"></div>
+      <div class="panel" id="cands"></div>
+      <h2>Trade Log</h2>
+      <div class="sub"><span class="lk">매크로 = 보유기간의 지수 레짐(KR KOSPI · US S&amp;P500, 200일선 기준). 진입→청산 사이에 레짐이 바뀐 거래는 화살표로 표시합니다.</span><span class="le">Macro = index regime during the holding period (KR KOSPI · US S&amp;P500, 200DMA). Trades whose regime flipped between entry and exit show an arrow.</span></div>
+      <div class="panel scrollx" id="journal"></div>
+    </div>
     <h2>Risk Baseline</h2>
     <div class="sub"><span class="lk">모의투자 운용에 미리 등록해 둔 리스크 점검선입니다(롤링 21영업일 수익률 기준). 점검선에 닿으면 과정만 점검하고 전략 파라미터는 바꾸지 않습니다.</span><span class="le">Pre-registered risk checkpoints for paper trading (rolling 21-session return). Hitting one triggers a process review only; strategy parameters never change.</span></div>
     <div id="regbox"></div>
@@ -396,7 +407,7 @@ if (mNv) {
 if (location.hash.indexOf("#nverr=") === 0) history.replaceState(null, "", location.pathname + location.search);
 </script>
 <script src="data.js"></script>
-<script src="app.js?v=87"></script>
+<script src="app.js?v=88"></script>
 <script type="module" src="coin-hero.js?v=2"></script>
 </body>
 </html>
