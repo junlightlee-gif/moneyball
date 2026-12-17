@@ -749,29 +749,28 @@
 2026-12-16,AIV,Apartment Investment and Management Co,1
 2026-12-16,PGZ,Principal Real Estate Income Fund,1
 2026-12-17,NVDA,NVIDIA Corporation,7
-2026-12-17,AAPL,Apple Inc.,4
-2026-12-17,JPM,JPMorgan Chase & Co.,4
 2026-12-17,NYT,The New York Times Company,4
-2026-12-17,APLE,Apple Hospitality REIT Inc,4
+2026-12-17,AAPL,Apple Inc.,3
 2026-12-17,TSLA,Tesla Inc,3
 2026-12-17,MU,Micron Technology  Inc.,3
 2026-12-17,RYTM,Rhythm Pharmaceuticals  Inc.,3
 2026-12-17,CACC,Credit Acceptance Corp,3
+2026-12-17,IMPP,Imperial Petroleum Inc,3
 2026-12-17,FTFT,Future Fintech Group Inc,3
+2026-12-17,IMPPP,Imperial Petroleum 8.75 Cumulative Redeemable Perpetual Pref Shs Series A,3
+2026-12-17,JPM,JPMorgan Chase & Co.,3
 2026-12-17,ORCL,Oracle Corporation,3
 2026-12-17,GS,The Goldman Sachs Group  Inc.,3
 2026-12-17,AZN,AstraZeneca PLC,3
+2026-12-17,MO,Altria Group Inc,3
+2026-12-17,APLE,Apple Hospitality REIT Inc,3
 2026-12-17,GSBD,Goldman Sachs BDC  Inc.,3
 2026-12-17,NDAQ,Nasdaq Inc,2
 2026-12-17,AAL,American Airlines Group Inc.,2
-2026-12-17,HCAT,Health Catalyst  Inc.,2
-2026-12-17,HIT,Health In Tech Inc,2
-2026-12-17,EWCZ,European Wax Center Inc,2
-2026-12-17,BA,Boeing Co,2
+2026-12-17,HODO,House of Doge Inc,2
 2026-12-17,KNF,Knife River Corp,2
 2026-12-17,LADR,Ladder Capital Corp,2
 2026-12-17,GOOS,Canada Goose Holdings Inc.,2
-2026-12-17,EEA,The European Equity Fund Inc,2
 2026-12-17,MSFT,Microsoft Corporation,1
 2026-12-17,SPCX,Space Exploration Technologies Corp,1
 2026-12-17,SBUX,Starbucks Corp,1
@@ -788,6 +787,7 @@
 2026-12-17,WING,Wingstop Inc.,1
 2026-12-17,ARCB,ArcBest Corporation,1
 2026-12-17,TOP,TOP Financial Group Ltd,1
+2026-12-17,GABC,German American Bancorp Inc,1
 2026-12-17,STRF,Strategy 10 00 Perpetual Strife Prf Shs Series A,1
 2026-12-17,CBRL,Cracker Barrel Old Country Store Inc,1
 2026-12-17,STRK,Strategy 8 00 Perpetual Strike Prf Shs Series A,1
@@ -796,26 +796,27 @@
 2026-12-17,WRLD,World Acceptance Corp,1
 2026-12-17,DMII,Drugs Made In America Acquisition II Corp.,1
 2026-12-17,GEMI,Gemini Space Station Inc,1
+2026-12-17,OBT,Orange County Bancorp Inc,1
 2026-12-17,OPI,Office Properties Income Trust,1
-2026-12-17,IMPP,Imperial Petroleum Inc,1
 2026-12-17,CHTRP,Charter Communications Cumulative Redeemable Prf Shs Series A,1
 2026-12-17,SCPQ,Social Commerce Partners Corp,1
+2026-12-17,HCAT,Health Catalyst  Inc.,1
 2026-12-17,BYND,Beyond Meat  Inc.,1
 2026-12-17,GDHG,Golden Heaven Group Holdings Ltd,1
 2026-12-17,MEGL,Magic Empire Global Ltd,1
+2026-12-17,HIT,Health In Tech Inc,1
 2026-12-17,LOAN,Manhattan Bridge Capital Inc,1
-2026-12-17,IMPPP,Imperial Petroleum 8.75 Cumulative Redeemable Perpetual Pref Shs Series A,1
-2026-12-17,HODO,House of Doge Inc,1
 2026-12-17,SEGG,Sports Entertainment Gaming Global Corp,1
 2026-12-17,XAIR,Beyond Air Inc,1
 2026-12-17,GSUN,Golden Sun Technology Group Ltd,1
 2026-12-17,GDEN,Golden Entertainment Inc,1
+2026-12-17,EWCZ,European Wax Center Inc,1
 2026-12-17,ABBV,AbbVie Inc.,1
 2026-12-17,NVS,Novartis AG ADR,1
 2026-12-17,BABA,Alibaba Group Holding Limited ADR,1
 2026-12-17,CRM,Salesforce  Inc.,1
 2026-12-17,PFE,Pfizer Inc.,1
-2026-12-17,MO,Altria Group Inc,1
+2026-12-17,BA,Boeing Co,1
 2026-12-17,BCS,Barclays PLC ADR,1
 2026-12-17,GM,General Motors Co,1
 2026-12-17,CARR,Carrier Global Corporation,1
@@ -836,4 +837,102 @@
 2026-12-17,MXF,Mexico Closed Fund,1
 2026-12-17,SEG,Seaport Entertainment Group Inc,1
 2026-12-17,AIV,Apartment Investment and Management Co,1
+2026-12-17,EEA,The European Equity Fund Inc,1
 2026-12-17,MXE,Mexico Equity and Income Closed Fund,1
+2026-12-18,NVDA,NVIDIA Corporation,6
+2026-12-18,MU,Micron Technology  Inc.,5
+2026-12-18,CACC,Credit Acceptance Corp,4
+2026-12-18,GOOS,Canada Goose Holdings Inc.,4
+2026-12-18,NDAQ,Nasdaq Inc,3
+2026-12-18,SCPQ,Social Commerce Partners Corp,3
+2026-12-18,EWCZ,European Wax Center Inc,3
+2026-12-18,JPM,JPMorgan Chase & Co.,3
+2026-12-18,STLA,Stellantis N.v,3
+2026-12-18,EEA,The European Equity Fund Inc,3
+2026-12-18,AAPL,Apple Inc.,2
+2026-12-18,TSLA,Tesla Inc,2
+2026-12-18,RYTM,Rhythm Pharmaceuticals  Inc.,2
+2026-12-18,WRLD,World Acceptance Corp,2
+2026-12-18,HODO,House of Doge Inc,2
+2026-12-18,ORCL,Oracle Corporation,2
+2026-12-18,GS,The Goldman Sachs Group  Inc.,2
+2026-12-18,AZN,AstraZeneca PLC,2
+2026-12-18,STT,State Street Corporation,2
+2026-12-18,NYT,The New York Times Company,2
+2026-12-18,APLE,Apple Hospitality REIT Inc,2
+2026-12-18,KNF,Knife River Corp,2
+2026-12-18,WKC,World Kinect Corporation,2
+2026-12-18,GSBD,Goldman Sachs BDC  Inc.,2
+2026-12-18,MSFT,Microsoft Corporation,1
+2026-12-18,SPCX,Space Exploration Technologies Corp,1
+2026-12-18,PEP,PepsiCo  Inc.,1
+2026-12-18,SBUX,Starbucks Corp,1
+2026-12-18,MRNA,Moderna  Inc.,1
+2026-12-18,MSTR,Strategy Inc,1
+2026-12-18,ECHO,EchoStar Corporation,1
+2026-12-18,TW,Tradeweb Markets Inc,1
+2026-12-18,GMAB,Genmab A/S ADR,1
+2026-12-18,CHTR,Charter Communications  Inc.,1
+2026-12-18,STRC,Strategy Variable Rate Perpetual Stretch Prf Shs Series A,1
+2026-12-18,AAL,American Airlines Group Inc.,1
+2026-12-18,DUOL,Duolingo  Inc.,1
+2026-12-18,TTD,Trade Desk Inc,1
+2026-12-18,WING,Wingstop Inc.,1
+2026-12-18,PPLI,People Incorporated,1
+2026-12-18,ARCB,ArcBest Corporation,1
+2026-12-18,DRVN,Driven Brands Holdings Inc.,1
+2026-12-18,TOP,TOP Financial Group Ltd,1
+2026-12-18,SAFT,Safety Insurance Group Inc,1
+2026-12-18,STRF,Strategy 10 00 Perpetual Strife Prf Shs Series A,1
+2026-12-18,CBRL,Cracker Barrel Old Country Store Inc,1
+2026-12-18,STRK,Strategy 8 00 Perpetual Strike Prf Shs Series A,1
+2026-12-18,STRD,Strategy 10 00 Perpetual Stride Prf Shs Series A,1
+2026-12-18,SPTX,Seaport Therapeutics Inc,1
+2026-12-18,WASH,Washington Trust Bancorp Inc,1
+2026-12-18,DMII,Drugs Made In America Acquisition II Corp.,1
+2026-12-18,NUAI,New Era Energy & Digital Inc,1
+2026-12-18,CLNE,Clean Energy Fuels Corp.,1
+2026-12-18,IMPP,Imperial Petroleum Inc,1
+2026-12-18,CHTRP,Charter Communications Cumulative Redeemable Prf Shs Series A,1
+2026-12-18,HCAT,Health Catalyst  Inc.,1
+2026-12-18,BYND,Beyond Meat  Inc.,1
+2026-12-18,MEGL,Magic Empire Global Ltd,1
+2026-12-18,HIT,Health In Tech Inc,1
+2026-12-18,IMPPP,Imperial Petroleum 8.75 Cumulative Redeemable Perpetual Pref Shs Series A,1
+2026-12-18,CETY,Clean Energy Technologies Inc,1
+2026-12-18,SEGG,Sports Entertainment Gaming Global Corp,1
+2026-12-18,CHGA,Change Agents Corp,1
+2026-12-18,XAIR,Beyond Air Inc,1
+2026-12-18,ABBV,AbbVie Inc.,1
+2026-12-18,MRK,Merck & Co Inc,1
+2026-12-18,NVS,Novartis AG ADR,1
+2026-12-18,BABA,Alibaba Group Holding Limited ADR,1
+2026-12-18,BA,Boeing Co,1
+2026-12-18,BX,Blackstone Inc.,1
+2026-12-18,ACN,Accenture PLC,1
+2026-12-18,MO,Altria Group Inc,1
+2026-12-18,BCS,Barclays PLC ADR,1
+2026-12-18,GM,General Motors Co,1
+2026-12-18,CMG,Chipotle Mexican Grill  Inc.,1
+2026-12-18,GIS,General Mills Inc,1
+2026-12-18,CLH,Clean Harbors Inc,1
+2026-12-18,LEN,Lennar Corporation Class A,1
+2026-12-18,KMX,Carmax Inc,1
+2026-12-18,AXTA,Axalta Coating Systems Ltd.,1
+2026-12-18,BB,BlackBerry Limited,1
+2026-12-18,BXSL,Blackstone Secured Lending Fund,1
+2026-12-18,MTN,Vail Resorts  Inc.,1
+2026-12-18,FBIN,Fortune Brands Innovations  Inc.,1
+2026-12-18,HHH,Howard Hughes Holdings Inc,1
+2026-12-18,BXMT,Blackstone Mortgage Trust Inc,1
+2026-12-18,BXDC,Blackstone Digital Infrastructure Trust Inc,1
+2026-12-18,NBHC,National Bank Holdings Corp,1
+2026-12-18,LADR,Ladder Capital Corp,1
+2026-12-18,BGB,Blackstone Strategic Credit 2027 Term Fund,1
+2026-12-18,DBI,Designer Brands Inc.,1
+2026-12-18,MXF,Mexico Closed Fund,1
+2026-12-18,SEG,Seaport Entertainment Group Inc,1
+2026-12-18,BSL,Blackstone Senior Floating Rate 2027 Term Fund,1
+2026-12-18,BGX,Blackstone Long Short Credit Income Fund,1
+2026-12-18,MXE,Mexico Equity and Income Closed Fund,1
+2026-12-18,LOCL,Local Bounti Corp,1
