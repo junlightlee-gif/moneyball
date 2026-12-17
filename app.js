@@ -1263,10 +1263,12 @@
 
   /* ── SKETCH: 손그림 패턴 검색 ── */
   const SK = { pts: [], bcache: {}, loading: false };
-  const N32 = 32;
+  const N32 = 48; // 비교 해상도 (스케치·종목 동일)
+  const SKK = 8;  // 거시 파동 구간 수
+  const SKW = { lv: 0.35, sl: 0.20, wv: 0.25, vis: 0.20 }; // 레벨 상관 · 기울기 · 8구간 파동 · 겹침 일치
   const TF_MAX = { d: 250, w: 130, m: 72 };
   const TF_DEF = { d: 60, w: 60, m: 48 };
-  const SK_MIN = 0.70; // 결합 유사도 컷
+  const SK_MIN = 0.65; // 결합 유사도 컷 (v89 산식 기준 재보정)
 
   function skSel(id) {
     const b = document.querySelector("#" + id + " button.on");
@@ -1543,10 +1545,40 @@
     return o;
   }
 
-  function skDz(v) {  // 1차 차분(기울기)의 z-score — 꺾이는 타이밍 비교용
-    const d = new Array(v.length - 1);
-    for (let i = 1; i < v.length; i++) d[i - 1] = v[i] - v[i - 1];
-    return skZ(d);
+  function skFeat(v) {  // 평활 N포인트 → 비교 특징 묶음 (스케치·종목 공통)
+    const z = skZ(v);
+    if (!z) return null;
+    const n = z.length, du = new Array(n - 1), u8 = new Array(SKK);
+    for (let i = 1; i < n; i++) du[i - 1] = z[i] - z[i - 1];               // 봉 단위 기울기
+    for (let k = 0; k < SKK; k++)                                            // 8구간 기울기 (거시 파동)
+      u8[k] = z[Math.round((k + 1) * (n - 1) / SKK)] - z[Math.round(k * (n - 1) / SKK)];
+    let lo = Infinity, hi = -Infinity;
+    for (const x of v) { if (x < lo) lo = x; if (x > hi) hi = x; }
+    const sp = hi - lo || 1;
+    return { z, du, dz: skZ(du), u8, c8: skZ(u8), mm: v.map((x) => (x - lo) / sp) };
+  }
+
+  function skRho(v) {  // 기울기 열의 구조 강도: 0=일정(직선) ~ 1=굴곡 뚜렷
+    let m = 0; for (const x of v) m += x; m /= v.length;
+    let s = 0; for (const x of v) s += (x - m) ** 2; s = Math.sqrt(s / v.length);
+    return Math.min(1, s / (Math.abs(m) + 1e-9));
+  }
+
+  function skTani(a, b) {  // 크기까지 보는 유사도 2<a,b>/(|a|²+|b|²)
+    let ab = 0, aa = 0, bb = 0;
+    for (let i = 0; i < a.length; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; }
+    return aa + bb < 1e-12 ? 0 : 2 * ab / (aa + bb);
+  }
+
+  function skDot(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s / a.length; }
+
+  function skScore(t, e) {
+    // 기울기·파동 항: 스케치에 굴곡이 뚜렷하면 상관(타이밍), 직선에 가까우면 크기 일치로 자동 전환
+    const sl = t.rd * (e.dz ? skDot(t.dz, e.dz) : 0) + (1 - t.rd) * skTani(t.du, e.du);
+    const wv = t.r8 * (e.c8 ? skDot(t.c8, e.c8) : 0) + (1 - t.r8) * skTani(t.u8, e.u8);
+    let d = 0;
+    for (let i = 0; i < t.mm.length; i++) d += Math.abs(t.mm[i] - e.mm[i]);
+    return SKW.lv * skDot(t.z, e.z) + SKW.sl * sl + SKW.wv * wv + SKW.vis * (1 - 4 * d / t.mm.length);
   }
 
   function skSer(s) {  // base36 문자열 → 숫자 배열
@@ -1555,7 +1587,7 @@
     return v;
   }
 
-  function skR32(v) {  // 임의 길이 → 32포인트 선형 재샘플
+  function skR32(v) {  // 임의 길이 → N32(48)포인트 선형 재샘플
     const n = v.length, out = new Array(N32);
     for (let j = 0; j < N32; j++) {
       const x = j * (n - 1) / (N32 - 1), a = Math.floor(x), f = x - a;
@@ -1573,7 +1605,7 @@
       const s = S[tf][i];
       if (!s || s.length < nb) { bank.push(null); continue; }
       const v32 = skSmooth(skR32(skSer(s.slice(-nb))));  // 스케치와 동일 스무딩 — 비대칭 제거
-      bank.push([skZ(v32), skDz(v32)]);
+      bank.push(skFeat(v32));
     }
     SK.bcache[key] = bank;
     return bank;
@@ -1584,8 +1616,9 @@
     if (!window.SKETCH_DATA) { skLoad(skRun); return; }
     const t32 = skTarget();
     if (!t32) { $("sk-hint").textContent = T("선이 너무 짧습니다. 더 길게 그려주세요", "Line too short. Draw it longer"); return; }
-    const tz = skZ(t32), tdz = skDz(t32);
-    if (!tz || !tdz) { $("sk-hint").textContent = T("선이 너무 평평합니다. 모양을 그려주세요", "Line too flat. Draw a shape"); return; }
+    const tf0 = skFeat(t32);
+    if (tf0) { tf0.rd = skRho(tf0.du); tf0.r8 = skRho(tf0.u8); }
+    if (!tf0) { $("sk-hint").textContent = T("선이 너무 평평합니다. 모양을 그려주세요", "Line too flat. Draw a shape"); return; }
     const tf = skSel("sk-tf"), mk = skSel("sk-mkt"), nb = skBars(tf);
     const mkts = mk === "all" ? ["kr", "us"] : [mk];
     const hits = [];
@@ -1594,13 +1627,10 @@
       const bank = skBank(m, tf, nb);
       for (let i = 0; i < bank.length; i++) {
         const e = bank[i];
-        if (!e || !e[0] || !e[1]) continue;
+        if (!e) continue;
         scanned++;
-        let r1 = 0, r2 = 0;
-        for (let j = 0; j < N32; j++) r1 += tz[j] * e[0][j];
-        for (let j = 0; j < N32 - 1; j++) r2 += tdz[j] * e[1][j];
-        // 결합 유사도: 형태 상관 75% + 기울기(꺾임 타이밍) 상관 25%
-        hits.push([0.75 * r1 / N32 + 0.25 * r2 / (N32 - 1), m, i]);
+        // 결합 유사도: 레벨 상관 35% + 기울기 20% + 8구간 파동 25% + 겹침 일치 20%
+        hits.push([skScore(tf0, e), m, i]);
       }
     }
     hits.sort((a, b) => b[0] - a[0]);
@@ -1608,8 +1638,8 @@
     const tfName = { d: T("일봉", "daily"), w: T("주봉", "weekly"), m: T("월봉", "monthly") }[tf];
     const show = pass.length ? pass.slice(0, 30) : hits.slice(0, 5);
     $("sk-hint").textContent = pass.length
-      ? T(`${comma(scanned)}종목 중 ${pass.length}종목 일치 (${tfName} ${nb}봉 · 유사도 ≥ ${SK_MIN * 100}%)`, `${pass.length} of ${comma(scanned)} stocks match (${tfName}, ${nb} bars · similarity ≥ ${SK_MIN * 100}%)`)
-      : T(`${comma(scanned)}종목 중 유사도 ${SK_MIN * 100}% 이상 없음. 가장 가까운 5종목만 표시 (${tfName} ${nb}봉)`, `No stock above ${SK_MIN * 100}% similarity among ${comma(scanned)}. Showing 5 closest (${tfName}, ${nb} bars)`);
+      ? T(`${comma(scanned)}종목 중 ${pass.length}종목 일치 (${tfName} ${nb}봉 · 유사도 ≥ ${Math.round(SK_MIN * 100)}%)`, `${pass.length} of ${comma(scanned)} stocks match (${tfName}, ${nb} bars · similarity ≥ ${Math.round(SK_MIN * 100)}%)`)
+      : T(`${comma(scanned)}종목 중 유사도 ${Math.round(SK_MIN * 100)}% 이상 없음. 가장 가까운 5종목만 표시 (${tfName} ${nb}봉)`, `No stock above ${Math.round(SK_MIN * 100)}% similarity among ${comma(scanned)}. Showing 5 closest (${tfName}, ${nb} bars)`);
     const tgtMinMax = skMinMax(t32);
     const iv = { d: "D", w: "W", m: "M" }[tf];
     $("sk-res").innerHTML = show.map(([r, m, i], rank) => {
