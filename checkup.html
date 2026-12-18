@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko" data-theme="dark" data-lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>계좌 건강검진 · MONEYBALL 머니볼엑스</title>
+<meta name="description" content="거래내역이나 보유종목을 붙여넣으면 지수 대비 성과, 손익 구조, 매매 습관을 심사역이 딜을 검토하듯 진단합니다. 입력 내용은 브라우저에서만 계산되며 저장·전송되지 않습니다.">
+<link rel="canonical" href="https://moneyballx.com/checkup.html">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-G45WF2KR73"></script>
+<script>
+/* 페이지뷰만 집계합니다. 입력 내용(종목·금액 등)은 어떤 이벤트로도 전송하지 않습니다. */
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());gtag('config','G-G45WF2KR73');
+</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MONEYBALL 머니볼엑스">
+<meta property="og:title" content="계좌 건강검진 · MONEYBALL">
+<meta property="og:description" content="내 매매 기록을 지수와 머니볼 전략 기준으로 진단합니다. 입력 내용은 저장·전송되지 않습니다.">
+<meta property="og:url" content="https://moneyballx.com/checkup.html">
+<meta property="og:image" content="https://moneyballx.com/img/og-cover.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0B0E">
+<meta name="robots" content="index, follow, noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<link rel="icon" href="img/logo-mark.svg?v=4" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="checkup.css?v=1">
+</head>
+<body class="ck">
+<div class="ck-top">
+  <a href="/" class="ck-logo"><img src="img/logo-white.svg?v=4" alt="MONEYBALL"></a>
+  <span class="ck-crumb">ACCOUNT CHECKUP</span>
+</div>
+
+<main class="ck-wrap">
+  <section class="ck-hero">
+    <div class="ck-kicker">계좌 건강검진 · KR</div>
+    <h1>심사역이 딜을 검토하듯,<br>내 계좌를 검토합니다.</h1>
+    <p class="ck-lede">거래내역이나 보유종목을 붙여넣으면 같은 기간 KOSPI와 머니볼 전략 검증치에 비춰
+      수익·위험·매매 습관을 진단합니다.</p>
+    <div class="ck-trust"><span class="ck-dot"></span>입력하신 내역은 저장·전송되지 않습니다. 모든 계산은 이 브라우저 안에서만 이루어집니다.</div>
+  </section>
+
+  <section class="ck-input card-ish" id="ckInput">
+    <div class="ck-tabs" role="tablist">
+      <button class="ck-tab on" data-tab="paste" role="tab">붙여넣기</button>
+      <button class="ck-tab" data-tab="manual" role="tab">직접 입력</button>
+      <button class="ck-tab ck-tab-sample" data-tab="sample">예시 데이터</button>
+    </div>
+    <div class="ck-pane" data-pane="paste">
+      <textarea id="ckText" spellcheck="false" placeholder="증권사 앱의 체결내역 또는 잔고 화면을 복사해 붙여넣으세요.
+
+예) 체결내역
+2026.03.04  삼성전자  매수  55,000  10
+2026.04.10  삼성전자  매도  61,200  10
+
+예) 잔고
+삼성전자  보유수량 10주  매입단가 55,000원"></textarea>
+      <div class="ck-row">
+        <div class="ck-hint">한국투자증권 모바일 복사 형식을 우선 지원하며, 종목명(또는 6자리 코드)·매수/매도·단가·수량·일자가 있으면 다른 증권사 형식도 읽습니다. 다음 단계에서 표로 확인·수정할 수 있습니다.</div>
+        <button class="ck-btn" id="ckParse">분석</button>
+      </div>
+    </div>
+    <div class="ck-pane" data-pane="manual" hidden>
+      <div class="ck-hint">표에 직접 입력합니다. 모드를 고른 뒤 행을 추가하세요.</div>
+      <div class="ck-row ck-row-l">
+        <button class="ck-btn ck-btn-ghost" id="ckManualTrades">체결내역 표 열기</button>
+        <button class="ck-btn ck-btn-ghost" id="ckManualHold">잔고 표 열기</button>
+      </div>
+    </div>
+    <div class="ck-pane" data-pane="sample" hidden>
+      <div class="ck-hint">합성 데이터로 리포트 형태를 미리 봅니다. 실제 계좌가 아닙니다.</div>
+      <div class="ck-row ck-row-l" id="ckSamples"></div>
+    </div>
+  </section>
+
+  <section class="ck-preview" id="ckPreview" hidden>
+    <div class="ck-sec-h">
+      <h2>입력 확인</h2>
+      <div class="ck-mode">
+        <label><input type="radio" name="ckmode" value="trades"> 체결내역</label>
+        <label><input type="radio" name="ckmode" value="hold"> 잔고</label>
+      </div>
+    </div>
+    <div class="ck-hint" id="ckPvNote"></div>
+    <div class="ck-tblwrap"><table class="ck-tbl ck-edit" id="ckPvTbl"></table></div>
+    <div class="ck-row">
+      <button class="ck-btn ck-btn-ghost" id="ckAddRow">행 추가</button>
+      <button class="ck-btn" id="ckRun">확정하고 진단</button>
+    </div>
+    <datalist id="ckNames"></datalist>
+  </section>
+
+  <div class="ck-loading" id="ckLoading" hidden>시세를 불러오는 중입니다</div>
+
+  <section class="ck-report" id="ckReport" hidden></section>
+
+  <section class="ck-method" id="ckMethod">
+    <details>
+      <summary>등급 산식과 진단 기준 (공개)</summary>
+      <div id="ckMethodBody"></div>
+    </details>
+  </section>
+
+  <footer class="ck-foot">
+    <p class="ck-disc">본 분석은 입력된 거래 기록의 통계적 요약이며 투자 자문이 아닙니다. 투자 판단과 책임은 본인에게 있습니다.</p>
+    <p class="ck-src" id="ckSrc">데이터 출처: 종목 시세 KRX 일별 종가·거래대금(머니볼 수집 캐시), KOSPI 지수, 외국인 선물 순매수 KRX 정보데이터시스템. 머니볼 전략 수치는 2016~26 백테스트 검증치이며 실제 운용 성과가 아닙니다.</p>
+    <p class="ck-links"><a href="/">MONEYBALL 홈</a> · <a href="terms.html">이용약관</a></p>
+  </footer>
+</main>
+<canvas id="ckCanvas" width="1080" height="1350" hidden></canvas>
+<script src="checkup.js?v=4"></script>
+</body>
+</html>
