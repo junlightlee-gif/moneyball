@@ -1200,7 +1200,7 @@
   var CK_URL = 'https://moneyballx.com/checkup.html';
   var CK_MSG = '내 주식 계좌 등급을 30초 만에 진단해 준대요';
   /* 카카오 JS 키는 도메인 제한이 걸린 공개용 키 (developers.kakao.com에 moneyballx.com 등록) */
-  window.MB_KAKAO_KEY = window.MB_KAKAO_KEY || '86b7629dcdc58b831deb444449d4cee5';
+  window.MB_KAKAO_KEY = window.MB_KAKAO_KEY || 'd9009b4b290b323dce4bcbb86fdb244c';
   window.mbKakaoShare = window.mbKakaoShare || function (text, url) {
     var go = function () {
       try {

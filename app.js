@@ -1931,7 +1931,7 @@
     m.querySelector(".skm-tg").addEventListener("click", () => skTrack("telegram"));
     m.querySelector(".skm-em").addEventListener("click", () => skTrack("email"));
     /* 카카오 JS 키는 도메인 제한이 걸린 공개용 키 */
-    window.MB_KAKAO_KEY = window.MB_KAKAO_KEY || "86b7629dcdc58b831deb444449d4cee5";
+    window.MB_KAKAO_KEY = window.MB_KAKAO_KEY || "d9009b4b290b323dce4bcbb86fdb244c";
     window.mbKakaoShare = window.mbKakaoShare || function (text, url) {
       const go = () => {
         try {
