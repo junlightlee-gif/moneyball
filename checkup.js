@@ -5,7 +5,9 @@
 (function () {
   'use strict';
 
-  var PX = 'px/kr/', PXU = 'px/us/';
+  // 시세(px)는 Cloudflare R2(px.moneyballx.com)에서 받는다. 실패하면 같은 사이트 px/ 경로로 한 번 더 시도(이전 과도기 안전판)
+  var PXR = 'https://px.moneyballx.com/', PXL = 'px/';
+  var PX = 'kr/', PXU = 'us/';
   var GOLDS = {
     KR: { cagr: 26.5, mdd: -26.7, label: '머니볼 KR 골든셋', note: '2016~26 백테스트 검증치' },
     US: { cagr: 17.6, mdd: -21.4, label: '머니볼 US 골든셋', note: '2012~26 백테스트 검증치' }
@@ -74,6 +76,8 @@
   function median(a) { if (!a.length) return null; var s = a.slice().sort(function (x, y) { return x - y; }); var m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
   function mean(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
   function fetchJSON(u) { return fetch(u, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function getJSON(u, mode) { return fetch(u, { cache: mode }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function pxJSON(rel, mode) { return getJSON(PXR + rel, mode).catch(function () { return getJSON(PXL + rel, mode); }); }
   function normName(s) { return String(s || '').replace(/\s+/g, '').replace(/\(주\)|㈜/g, '').toUpperCase(); }
   // 시장 판정: KR 종목코드는 숫자로 시작(005930, 0000J0), US 티커는 영문
   function mkOf(code) { return code && /^\d/.test(code) ? 'KR' : 'US'; }
@@ -95,7 +99,7 @@
   function ensureBase() {
     if (baseP) return baseP;
     // 기준 파일은 매번 재검증(no-cache), 종목 파일은 기준일(asof)을 버전으로 붙여 주간 갱신 뒤 옛 캐시를 쓰지 않게 한다
-    var base = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    var base = function (u) { return pxJSON(u, 'no-cache'); };
     var usP = Promise.all([base(PXU + '_names.json'), base(PXU + '_spx.json')]).catch(function (e) { console.warn('us base', e && e.message); return null; });
     baseP = Promise.all([base(PX + '_names.json'), base(PX + '_kospi.json'), base(PX + '_ff.json'), usP]).then(function (r) {
       S.names = r[0]; S.kospi = r[1]; S.ff = r[2];
@@ -135,7 +139,7 @@
       var C = calOf(c);
       if (!C) { S.px[c] = null; return null; }
       var fn = /^(CON|PRN|AUX|NUL|COM\d|LPT\d)$/.test(c) ? '_' + c : c;   // Windows 예약 이름은 '_' 접두로 export
-      return fetchJSON(C.path + fn + '.json?v=' + C.asof).then(function (j) {
+      return pxJSON(C.path + fn + '.json?v=' + C.asof, 'force-cache').then(function (j) {
         var o = C.ci[j.s], n = C.d.length, sc = j.p ? Math.pow(10, j.p) : 1;
         var c2 = new Array(n).fill(null), a2 = new Array(n).fill(0), f2 = new Array(n).fill(null);
         if (o != null) for (var i = 0; i < j.c.length && o + i < n; i++) { c2[o + i] = sc > 1 ? j.c[i] / sc : j.c[i]; a2[o + i] = j.a[i]; if (j.f) f2[o + i] = j.f[i]; }
