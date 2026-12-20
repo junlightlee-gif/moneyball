@@ -1652,7 +1652,7 @@
       }),
     };
     const bar = show.length ? `<div class="skshbar"><span class="skshtx">${T("이 결과, 카드 한 장으로 남겨보세요", "Keep this result as a card")}</span>
-      <button type="button" id="sk-card" class="skshbtn">${T("카드로 저장하기", "Save as card")}</button></div>` : "";
+      <button type="button" id="sk-card" class="skshbtn">${T("카드 저장·공유", "Save & share card")}</button></div>` : "";
     $("sk-res").innerHTML = bar + show.map(([r, m, i], rank) => {
       const S = window.SKETCH_DATA[m];
       const ser = skSer(S[tf][i].slice(-nb));
@@ -1741,7 +1741,7 @@
       <div class="sktd-f">
         <span class="sktd-dis">${T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice.")}</span>
         <span class="sktd-act">
-          <button type="button" class="sktd-card" id="sktd-card">${T("카드로 저장", "Save card")}</button>
+          <button type="button" class="sktd-card" id="sktd-card">${T("카드 저장·공유", "Save & share")}</button>
           <a class="sktd-tg" href="https://t.me/moneyballx_brief" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>${T("매일 아침 받아보기", "Get it every morning")}</a>
         </span>
       </div></div>`;
@@ -1859,6 +1859,8 @@
       return cv;
     });
   }
+  // 공유 클릭 집계: method 하나만 보낸다 (그림·종목·수치 등 내용은 싣지 않음)
+  function skTrack(method) { try { gtag("event", "share_click", { method }); } catch (e) {} }
   function skModal() {
     let m = $("skshare");
     if (m) return m;
@@ -1885,10 +1887,21 @@
     const msg = T("차트 모양을 손으로 그리면, 지금 그 모양을 그리고 있는 종목을 찾아줘요. 너도 한번 그려봐!", "Draw a chart shape and it finds the stocks drawing it right now. Try yours!");
     m.querySelector(".skm-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(SK_SITE) + "&text=" + encodeURIComponent(msg);
     m.querySelector(".skm-em").href = "mailto:?subject=" + encodeURIComponent(T("차트 모양으로 종목 찾기", "Find stocks by drawing a chart")) + "&body=" + encodeURIComponent(msg + "\n" + SK_SITE);
+    m.querySelector(".skm-tg").addEventListener("click", () => skTrack("telegram"));
+    m.querySelector(".skm-em").addEventListener("click", () => skTrack("email"));
     m.querySelector(".skm-cp").onclick = (e) => {
+      skTrack("copy");
       const b = e.currentTarget, done = () => { b.textContent = T("복사됐어요", "Copied"); setTimeout(() => { b.textContent = T("링크 복사", "Copy link"); }, 1600); };
-      if (navigator.clipboard) navigator.clipboard.writeText(SK_SITE).then(done).catch(() => prompt("URL", SK_SITE));
-      else prompt("URL", SK_SITE);
+      const legacy = () => {
+        try {
+          const t = document.createElement("textarea"); t.value = SK_SITE; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;opacity:0";
+          document.body.appendChild(t); t.select(); const ok = document.execCommand("copy"); t.remove();
+          if (ok) return done();
+        } catch (er) {}
+        try { prompt("URL", SK_SITE); } catch (er) { b.textContent = SK_SITE.replace(/^https?:\/\//, ""); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SK_SITE).then(done, legacy);
+      else legacy();
     };
     return m;
   }
@@ -1907,15 +1920,19 @@
         const a = document.createElement("a"); a.href = url; a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
         try { gtag("event", "sketch_card_save", { kind: c.kicker }); } catch (e) {}
+        skTrack("save");
       };
       const sb = m.querySelector(".skm-share");
       let file = null;
       try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
-      const can = file && navigator.canShare && navigator.canShare({ files: [file] });
-      sb.hidden = !can;
+      const can = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+      sb.hidden = !(can || navigator.share);
       sb.onclick = () => {
-        navigator.share({ files: [file], title: "MONEYBALL", text: T("너도 그려봐 ", "Try yours ") + SK_SITE }).catch(() => {});
+        const p = can ? navigator.share({ files: [file], title: "MONEYBALL", text: T("너도 그려봐 ", "Try yours ") + SK_SITE })
+          : navigator.share({ title: "MONEYBALL", text: T("차트 모양으로 종목 찾기, 너도 그려봐", "Find stocks by drawing a chart. Try yours"), url: SK_SITE });
+        p.catch(() => {});
         try { gtag("event", "sketch_card_share", { kind: c.kicker }); } catch (e) {}
+        skTrack("native");
       };
     }).catch(() => {
       m.querySelector(".skm-img").innerHTML = `<span class="mini">${T("카드를 만들지 못했어요. 다시 시도해 주세요", "Could not make the card. Please try again")}</span>`;

@@ -911,17 +911,16 @@
       '<div><p class="gc-verdict">' + esc(c.verdict) + '</p><div class="gc-tags">' + c.tags.map(function (t, i) { return '<span class="gc-tag' + (i ? ' alt' : '') + '">' + esc(t) + '</span>'; }).join('') + '</div></div></div>' +
       '<div class="gc-kpis">' + c.kpis.map(function (k) { return '<div class="gc-kpi"><div class="l">' + k[0] + '</div><div class="v ' + cls(k[3]) + '">' + esc(k[1]) + '</div><div class="s">' + esc(k[2]) + '</div></div>'; }).join('') + '</div>' +
       (c.parts ? '<div class="gc-bars">' + c.parts.map(function (p) { return '<div class="gc-bar"><span>' + p[0] + '</span><span class="t"><i style="width:' + (p[1] / p[2] * 100).toFixed(0) + '%"></i></span><span class="p">' + p[1].toFixed(1) + '/' + p[2] + '</span></div>'; }).join('') + '</div>' : '') +
-      '<div class="gc-foot"><span class="gc-note">' + esc(c.note) + ' · 통계 요약이며 투자 자문이 아닙니다</span><button class="ck-btn ck-btn-sm" id="ckPng">성적표 저장하기</button></div>';
-    s.querySelector('#ckPng').addEventListener('click', savePNG);
+      '<div class="gc-foot"><span class="gc-note">' + esc(c.note) + ' · 통계 요약이며 투자 자문이 아닙니다</span><button class="ck-btn ck-btn-sm" id="ckPng">성적표 저장·공유</button></div>';
+    s.querySelector('#ckPng').addEventListener('click', openShare);
     return s;
   }
 
   /* ---------------- PNG ---------------- */
   function loadImg(src) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
-  function savePNG() {
-    var c = S.card; if (!c) return;
+  function drawCard(c) {
     var fontsP = document.fonts ? Promise.all(['700 300px "Source Serif 4"', '400 40px "Source Serif 4"', '700 40px "JetBrains Mono"', '700 30px "Pretendard Variable"'].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    Promise.all([fontsP, loadImg('img/logo-white.svg?v=4')]).then(function (r) {
+    return Promise.all([fontsP, loadImg('img/logo-white.svg?v=4')]).then(function (r) {
       var logo = r[1], cv = $('#ckCanvas'), x = cv.getContext('2d'), W = 1080, H = 1350;
       var bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#17140C'); bg.addColorStop(.6, '#0E0F12'); bg.addColorStop(1, '#0A0B0E');
       x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -964,19 +963,98 @@
         x.fillText(c.parts.map(function (p) { return p[0].replace('지수 대비 ', '').replace('손익 구조 ', '').replace(' 관리', '').replace('매매 ', '') + ' ' + p[1].toFixed(1) + '/' + p[2]; }).join('  ·  '), 80, 1076);
       }
       // footer
-      x.fillStyle = '#EBCB6E'; x.font = '700 30px ' + MF; x.fillText('moneyballx.com/checkup', 80, 1150);
+      x.strokeStyle = 'rgba(168,132,46,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(80, 1102); x.lineTo(W - 80, 1102); x.stroke();
+      x.fillStyle = '#F2F4F8'; x.font = '600 30px ' + PF; var lead = '내 계좌도 진단해 보기';
+      x.fillText(lead, 80, 1160); var lw = x.measureText(lead).width;
+      x.fillStyle = '#EBCB6E'; x.font = '700 32px ' + MF; x.fillText('moneyballx.com/checkup', 80 + lw + 18, 1160);
       x.fillStyle = '#848D9C'; x.font = '400 22px ' + PF;
-      x.fillText(c.note + ' · 시세 기준일 ' + (c.asof || S.kospi.asof), 80, 1196);
-      x.fillText('입력된 거래 기록의 통계적 요약이며 투자 자문이 아닙니다.', 80, 1232);
-      cv.toBlob(function (blob) {
-        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'moneyball-checkup-' + c.grade + '.png';
-        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-      }, 'image/png');
+      x.fillText(c.note + ' · 시세 기준일 ' + (c.asof || S.kospi.asof), 80, 1208);
+      x.fillText('입력된 거래 기록의 통계적 요약이며 투자 자문이 아닙니다.', 80, 1244);
+      return cv;
     });
+  }
+
+  /* ---------------- 공유 윈도우 ----------------
+   * 공유 문구·링크에는 수치·종목 등 개인 데이터를 절대 넣지 않는다 (이미지는 사용자가 직접 고른 경우에만 전달).
+   * analytics는 share_click { method } 만 보낸다. */
+  var CK_URL = 'https://moneyballx.com/checkup.html';
+  var CK_MSG = '내 주식 계좌 등급을 30초 만에 진단해 준대요';
+  function copyText(s) {
+    return new Promise(function (res, rej) {
+      var legacy = function () {
+        try {
+          var t = document.createElement('textarea'); t.value = s; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select(); var ok = document.execCommand('copy'); t.remove(); if (ok) res(); else rej();
+        } catch (e) { rej(e); }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(res, legacy); else legacy();
+    });
+  }
+  function track(method) { try { if (typeof gtag === 'function') gtag('event', 'share_click', { method: method }); } catch (e) {} }
+  function shareModal() {
+    var m = $('#ckshare'); if (m) return m;
+    m = el('div'); m.id = 'ckshare'; m.hidden = true;
+    m.innerHTML = '<div class="skm-bg"></div><div class="skm-box" role="dialog" aria-modal="true" aria-label="성적표 저장·공유">' +
+      '<button type="button" class="skm-x" aria-label="닫기">×</button>' +
+      '<div class="skm-img"><span class="mini">성적표 만드는 중…</span></div>' +
+      '<div class="skm-act"><button type="button" class="skm-save">이미지 저장</button><button type="button" class="skm-share" hidden>바로 공유하기</button></div>' +
+      '<div class="skm-sub">성적표가 마음에 들었다면, 친구 계좌도 한번 진단해 보라고 알려 주세요</div>' +
+      '<div class="skm-links"><a class="skm-tg" target="_blank" rel="noopener">텔레그램</a><a class="skm-em">이메일</a><button type="button" class="skm-cp">링크 복사</button></div>' +
+      '<div class="skm-hint mini">공유 링크에는 내 계좌 정보가 담기지 않아요. 모바일에서는 이미지를 길게 눌러 저장할 수도 있어요.</div></div>';
+    document.body.appendChild(m);
+    var close = function () { m.hidden = true; document.body.style.overflow = ''; };
+    m.querySelector('.skm-bg').onclick = close; m.querySelector('.skm-x').onclick = close;
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
+    var tg = m.querySelector('.skm-tg'), em = m.querySelector('.skm-em');
+    tg.href = 'https://t.me/share/url?url=' + encodeURIComponent(CK_URL) + '&text=' + encodeURIComponent(CK_MSG);
+    em.href = 'mailto:?subject=' + encodeURIComponent('내 주식 계좌는 몇 등급일까?') + '&body=' + encodeURIComponent(CK_MSG + '\n' + CK_URL);
+    tg.addEventListener('click', function () { track('telegram'); });
+    em.addEventListener('click', function () { track('email'); });
+    m.querySelector('.skm-cp').onclick = function (e) {
+      var b = e.currentTarget, done = function () { b.textContent = '복사됐어요'; setTimeout(function () { b.textContent = '링크 복사'; }, 1600); };
+      track('copy');
+      copyText(CK_URL).then(done, function () { try { prompt('링크', CK_URL); } catch (er) { b.textContent = 'moneyballx.com/checkup.html'; } });
+    };
+    return m;
+  }
+  function openShare() {
+    var c = S.card; if (!c) return;
+    var m = shareModal(), box = m.querySelector('.skm-img');
+    box.innerHTML = '<span class="mini">성적표 만드는 중…</span>';
+    m.hidden = false; document.body.style.overflow = 'hidden';
+    drawCard(c).then(function (cv) { return new Promise(function (res) { cv.toBlob(function (b) { res(b); }, 'image/png'); }); }).then(function (blob) {
+      if (!blob) throw new Error('blob');
+      if (m._url) URL.revokeObjectURL(m._url);
+      var url = m._url = URL.createObjectURL(blob), name = 'moneyball-checkup-' + c.grade + '.png';
+      var img = new Image(); img.src = url; img.alt = '내 계좌 성적표 ' + c.grade + ' 등급';
+      box.innerHTML = ''; box.appendChild(img);
+      m.querySelector('.skm-save').onclick = function () {
+        var a = document.createElement('a'); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove(); track('save');
+      };
+      var sb = m.querySelector('.skm-share'), file = null;
+      try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+      var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+      sb.hidden = !(canFile || navigator.share);
+      sb.onclick = function () {
+        track('native');
+        var p = canFile ? navigator.share({ files: [file], title: 'MONEYBALL 계좌 건강검진', text: CK_MSG + ' ' + CK_URL })
+                        : navigator.share({ title: 'MONEYBALL 계좌 건강검진', text: CK_MSG, url: CK_URL });
+        p.catch(function () {});
+      };
+    }).catch(function () { box.innerHTML = '<span class="mini">성적표를 만들지 못했어요. 다시 시도해 주세요</span>'; });
   }
   function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
   function wrap(x, text, X, Y, maxW, lh) {
-    var line = '', y = Y; text.split('').forEach(function (ch) { var t2 = line + ch; if (x.measureText(t2).width > maxW && line) { x.fillText(line, X, y); line = ch.trim() ? ch : ''; y += lh; } else line = t2; });
+    // 어절 단위 줄바꿈 (한 어절이 너무 길면 글자 단위로 이어 감)
+    var line = '', y = Y, fits = function (s) { return x.measureText(s).width <= maxW; };
+    String(text).split(/\s+/).filter(Boolean).forEach(function (tk) {
+      var cand = line ? line + ' ' + tk : tk;
+      if (fits(cand)) { line = cand; return; }
+      if (line) { x.fillText(line, X, y); y += lh; line = ''; }
+      if (fits(tk)) { line = tk; return; }
+      tk.split('').forEach(function (ch) { if (line && !fits(line + ch)) { x.fillText(line, X, y); y += lh; line = ch; } else line += ch; });
+    });
     if (line) x.fillText(line, X, y); return y;
   }
 
@@ -1641,16 +1719,101 @@
       });
     }).catch(function (e) { busy(false); alert('데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); console.warn(e); });
   }
-  function run() {
+  function run(prev) {
     busy(true);
     var codes = S.rows.map(function (r) { return r.code; }).filter(Boolean);
-    loadPx(codes).then(function () {
+    return loadPx(codes).then(function () {
       busy(false);
       var R = S.mode === 'trades' ? analyzeTrades(S.rows) : analyzeHold(S.rows);
       if (!R) { alert('분석할 수 있는 행이 없어요. 입력 확인 표의 빨간 행을 고쳐 주세요.'); return; }
       if (R.mode === 'trades') renderTrades(R); else renderHold(R);
       S.last = R;
+      afterReport(R, prev && prev.mode === R.mode ? prev : null);
       $('#ckReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ---------------- P3: 이 브라우저에만 저장 · 재진단 · 다음 단계 ----------------
+   * 저장은 사용자가 토글을 켰을 때만 localStorage에. 서버 전송 없음. */
+  var SKEY = 'mb_checkup_v1';
+  function loadSaved() { try { var o = JSON.parse(localStorage.getItem(SKEY) || 'null'); return o && o.v === 1 && o.rows && o.rows.length && o.sum ? o : null; } catch (e) { return null; } }
+  function cleanRows(rows) { return rows.map(function (r) { return { date: r.date || '', code: r.code || '', side: r.side == null ? null : r.side, price: r.price, qty: r.qty }; }); }
+  function rowsKey(rows) { return JSON.stringify(cleanRows(rows)); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function dotDate(s) { return String(s || '').replace(/-/g, '.'); }
+  function summaryOf(R) { var c = S.card || {}; return { mode: R.mode, grade: c.grade, score: Math.round(c.score || 0), ret: R.mode === 'trades' ? (R.perf && R.perf.cum) : R.ret }; }
+  function writeSaved(R) {
+    var o = { v: 1, saved: today(), mode: R.mode, rows: cleanRows(S.rows), sum: summaryOf(R) };
+    try { localStorage.setItem(SKEY, JSON.stringify(o)); return true; } catch (e) { return false; }
+  }
+  function dropSaved() { try { localStorage.removeItem(SKEY); } catch (e) {} }
+  function retLabel(mode) { return mode === 'trades' ? '누적수익률' : '평가수익률'; }
+
+  function afterReport(R, prev) {
+    var root = $('#ckReport'), now = summaryOf(R);
+    if (prev) {
+      var p = prev.sum, rk = { S: 5, A: 4, B: 3, C: 2, D: 1 }, gd = (rk[now.grade] || 0) - (rk[p.grade] || 0);
+      var dr = now.ret != null && p.ret != null ? (now.ret - p.ret) * 100 : null;
+      var cmp = el('section', 'ck-sec ck-prev');
+      cmp.innerHTML = '<div class="ck-prev-l">지난 진단(' + dotDate(prev.saved) + ') 대비</div><div class="ck-prev-v">' +
+        '<span>등급 <b>' + esc(p.grade) + '</b> → <b class="' + (gd > 0 ? 'up' : gd < 0 ? 'dn' : '') + '">' + esc(now.grade) + '</b></span>' +
+        '<span>' + retLabel(now.mode) + ' <b>' + pct(p.ret) + '</b> → <b class="' + cls(dr) + '">' + pct(now.ret) + '</b>' + (dr == null ? '' : ' <small>(' + (dr >= 0 ? '+' : '') + dr.toFixed(1) + '%p)</small>') + '</span></div>' +
+        '<div class="ck-sub">저장된 ' + (now.mode === 'trades' ? '거래' : '잔고') + ' 행을 최신 시세 기준일로 다시 계산했어요. 그사이 새로 한 매매는 반영되지 않아요.</div>';
+      var gc = root.querySelector('.gc'); if (gc && gc.nextSibling) root.insertBefore(cmp, gc.nextSibling); else root.appendChild(cmp);
+    }
+    // 저장 토글 (기본 꺼짐: 이미 같은 행이 저장돼 있을 때만 켜진 상태로 보여 줌)
+    var sv = loadSaved(), same = !!(sv && rowsKey(sv.rows) === rowsKey(S.rows));
+    var keep = el('section', 'ck-sec ck-keep');
+    keep.innerHTML = '<label class="ck-switch"><input type="checkbox" id="ckKeep"' + (same ? ' checked' : '') + '><span class="ck-sw" aria-hidden="true"></span>' +
+      '<span class="ck-keep-t"><b>이 결과를 이 브라우저에 저장할까요?</b><span>이 브라우저에만 저장되고 서버로 보내지 않아요. 다음에 오면 최신 시세로 다시 진단하고 오늘 결과와 비교해 드려요.</span>' +
+      '<span class="ck-keep-st" id="ckKeepSt">' + (same ? dotDate(sv.saved) + '에 저장한 진단이에요. 끄면 저장본이 지워져요.' : sv ? '이미 저장된 다른 진단(' + dotDate(sv.saved) + ')이 있어요. 켜면 이 결과로 바뀌어요.' : '') + '</span></span></label>';
+    root.appendChild(keep);
+    if (same && prev) {
+      var up = el('button', 'ck-keep-up', '저장본을 이번 결과로 바꾸기'); up.type = 'button';
+      keep.appendChild(up);
+      up.addEventListener('click', function () {
+        if (writeSaved(R)) { $('#ckKeepSt').textContent = '이번 결과(' + dotDate(today()) + ')로 바꿔 저장했어요.'; up.remove(); renderResume(); }
+      });
+    }
+    keep.querySelector('#ckKeep').addEventListener('change', function (e) {
+      var up2 = keep.querySelector('.ck-keep-up'); if (up2) up2.remove();
+      var st = $('#ckKeepSt');
+      if (e.target.checked) {
+        if (writeSaved(R)) st.textContent = '저장했어요. 다시 오시면 입력 화면 위에서 이어볼 수 있어요.';
+        else { e.target.checked = false; st.textContent = '이 브라우저에서는 저장할 수 없어요(사생활 보호 모드 등).'; }
+      } else { dropSaved(); st.textContent = '저장본을 지웠어요.'; }
+      renderResume();
+    });
+    // 다음 단계
+    var nx = el('section', 'ck-sec ck-next');
+    nx.innerHTML = '<h3>다음 단계</h3><div class="ck-sub">진단은 여기까지예요. 시장 흐름을 꾸준히 보고 싶다면 이렇게 이어가 보세요.</div><div class="ck-next-g">' +
+      '<a class="ck-nx" href="https://t.me/moneyballx_brief" target="_blank" rel="noopener"><span class="ck-nx-k">TELEGRAM</span><b>매일 아침 시그널 브리프 받아보기</b><span>수급과 시그널 요약을 매일 아침 텔레그램 채널로 받아요.</span></a>' +
+      '<a class="ck-nx" href="index.html#flow"><span class="ck-nx-k">MONEYBALL</span><b>오늘 시장 자금 흐름 보러 가기</b><span>돈이 어느 업종과 종목으로 몰리는지 한 화면에서 볼 수 있어요.</span></a>' +
+      '</div>';
+    root.appendChild(nx);
+  }
+
+  function renderResume() {
+    var box = $('#ckResume'), sv = loadSaved();
+    if (!box) { box = el('section', 'ck-resume'); box.id = 'ckResume'; var inp = $('#ckInput'); inp.parentNode.insertBefore(box, inp); }
+    if (!sv) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="ck-rs-g g-' + esc(sv.sum.grade) + '">' + esc(sv.sum.grade) + '</div>' +
+      '<div class="ck-rs-t"><b>지난 진단 이어보기</b><span>' + dotDate(sv.saved) + ' · ' + (sv.mode === 'trades' ? '체결내역' : '잔고') + ' ' + sv.rows.length + '행 · ' + retLabel(sv.mode) + ' ' + pct(sv.sum.ret) + '</span>' +
+      '<span class="ck-rs-n">이 브라우저에만 저장돼 있어요</span></div>' +
+      '<div class="ck-rs-b"><button type="button" class="ck-btn ck-btn-sm" id="ckRsGo">최신 시세로 다시 진단</button><button type="button" class="ck-btn ck-btn-sm ck-btn-ghost" id="ckRsDel">삭제</button></div>';
+    $('#ckRsGo').addEventListener('click', function () {
+      busy(true);
+      ensureBase().then(function () {
+        S.mode = sv.mode; S.rows = cleanRows(sv.rows);
+        renderPreview('지난 진단(' + dotDate(sv.saved) + ')에 저장된 행이에요.');
+        return run(sv);
+      }).catch(function (e) { busy(false); alert('데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); console.warn(e); });
+    });
+    $('#ckRsDel').addEventListener('click', function () {
+      if (!confirm('이 브라우저에 저장된 지난 진단을 지울까요?')) return;
+      dropSaved(); renderResume();
+      var k = $('#ckKeep'); if (k) { k.checked = false; var st = $('#ckKeepSt'); if (st) st.textContent = '저장본을 지웠어요.'; }
     });
   }
 
@@ -1680,7 +1843,8 @@
     $('#ckPvTbl').addEventListener('click', function (e) { var d = e.target.closest('[data-del]'); if (d) { S.rows.splice(+d.dataset.del, 1); renderPreview(); } });
     $('#ckAddRow').addEventListener('click', function () { S.rows.push({ date: '', code: '', side: S.mode === 'trades' ? '' : null, price: null, qty: null }); renderPreview(); });
     document.querySelectorAll('input[name=ckmode]').forEach(function (x) { x.addEventListener('change', function () { S.mode = x.value; S.rows.forEach(function (r) { if (S.mode === 'hold') r.side = null; else if (r.side == null) r.side = ''; }); renderPreview(); }); });
-    $('#ckRun').addEventListener('click', run);
+    $('#ckRun').addEventListener('click', function () { run(); });
+    renderResume();
     ensureBase();
   }
   function loadSamples() {
