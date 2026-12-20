@@ -36,6 +36,27 @@ body.ck { background: var(--bg); color: var(--ink); background-image: var(--dotg
 .ck-btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); }
 .ck-btn-ghost:hover { background: var(--tint); }
 .ck-btn-sm { padding: 8px 14px; font-size: 12.5px; }
+.ck-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* 스크린샷 입력 */
+.ck-drop { position: relative; }
+.ck-dropmsg { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; pointer-events: none;
+  border: 2px dashed var(--acc); border-radius: var(--r-sm); background: var(--card); color: var(--acc-ink); font-size: 14px; font-weight: 700; }
+.ck-drop.drag .ck-dropmsg { display: flex; }
+.ck-imgs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.ck-thumb { position: relative; width: 72px; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.ck-thumb img { display: block; width: 100%; height: 96px; object-fit: cover; object-position: top; }
+.ck-thumb span { display: block; font-size: 11px; text-align: center; padding: 3px 0; color: var(--ink2); border-top: 1px solid var(--line); }
+.ck-thumb.fail span { color: var(--dn-ink); }
+.ck-thumb button { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: 0;
+  background: rgba(0,0,0,.65); color: #fff; font-size: 14px; line-height: 22px; padding: 0; cursor: pointer; }
+.ck-ocr { margin-top: 12px; font-size: 12.5px; color: var(--ink2); line-height: 1.6; }
+.ck-ocr.err { color: var(--dn-ink); }
+.ck-ocr.ok { color: var(--up-ink); }
+.ck-ocr.warn { color: var(--warn); }
+.ck-ocr-bar { height: 4px; border-radius: 2px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.ck-ocr-bar i { display: block; height: 100%; width: 0; background: var(--acc); transition: width .25s ease; }
+.ck-edit tr.chk input, .ck-edit tr.chk select { border-color: var(--warn); }
 
 .ck-preview { margin-top: 22px; padding: 18px; }
 .ck-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }

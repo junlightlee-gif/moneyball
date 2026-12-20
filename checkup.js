@@ -273,9 +273,11 @@
       if (r.side !== 'B' && r.side !== 'S') return ['매수/매도 확인', false];
       var i = idxOnOrAfter(r.date);
       if (r.date < S.kospi.d[0]) return ['시세 범위 이전', false];
+      if (r.date > S.kospi.d[S.kospi.d.length - 1]) return ['시세 반영 전 일자', false];
       var c = i >= 0 ? closeAt(r.code, i) : null;
       if (c && !near(r.price, c, 0.30)) return ['당일 종가와 차이 큼', true];
     }
+    if (r.ocrLow) return ['인식 확인 필요', true];
     return ['확인', true];
   }
 
@@ -287,7 +289,7 @@
       '<th>' + (T ? '체결단가' : '매입단가') + '</th><th>' + (T ? '체결수량' : '보유수량') + '</th>' + (T ? '' : '<th>매수일(선택)</th>') + '<th>상태</th><th></th></tr></thead><tbody>';
     S.rows.forEach(function (r, i) {
       var f = rowFlag(r);
-      h += '<tr data-i="' + i + '" class="' + (f[1] ? '' : 'bad') + '">' +
+      h += '<tr data-i="' + i + '" class="' + (f[1] ? (r.ocrLow ? 'chk' : '') : 'bad') + '">' +
         (T ? '<td class="c-date"><input type="date" data-k="date" value="' + esc(r.date) + '"></td>' : '') +
         '<td class="c-name"><input list="ckNames" data-k="name" value="' + esc(nameOf(r.code) || r.rawName || '') + '" placeholder="종목명"></td>' +
         (T ? '<td class="c-side"><select data-k="side"><option value=""></option><option value="B"' + (r.side === 'B' ? ' selected' : '') + '>매수</option><option value="S"' + (r.side === 'S' ? ' selected' : '') + '>매도</option></select></td>' : '') +
@@ -304,6 +306,7 @@
   }
   function onPvInput(e) {
     var tr = e.target.closest('tr'); if (!tr) return; var r = S.rows[+tr.dataset.i]; var k = e.target.dataset.k; var v = e.target.value;
+    r.ocrLow = false;
     if (k === 'name') { r.code = codeOfName(v); r.rawName = v; if (r.code) loadPx([r.code]).then(refreshFlags); }
     else if (k === 'price' || k === 'qty') { var n = parseFloat(String(v).replace(/[,원주\s]/g, '')); r[k] = isFinite(n) ? n : null; }
     else r[k] = v;
@@ -312,7 +315,7 @@
   function refreshFlags() {
     document.querySelectorAll('#ckPvTbl tbody tr').forEach(function (tr) {
       var r = S.rows[+tr.dataset.i]; if (!r) return; var f = rowFlag(r);
-      tr.className = f[1] ? '' : 'bad'; var sp = tr.querySelector('.ck-flag'); sp.textContent = f[0]; sp.className = 'ck-flag' + (f[0] === '확인' ? ' ok' : '');
+      tr.className = f[1] ? (r.ocrLow ? 'chk' : '') : 'bad'; var sp = tr.querySelector('.ck-flag'); sp.textContent = f[0]; sp.className = 'ck-flag' + (f[0] === '확인' ? ' ok' : '');
     });
   }
 
@@ -737,6 +740,615 @@
       '<h4>비교 기준</h4><p>' + GOLD.label + ' 수치(CAGR +' + GOLD.cagr + '%, MDD ' + GOLD.mdd + '%)는 ' + GOLD.note + '로 실제 운용 성과가 아니며, 같은 기간 비교가 아닌 장기 기준선입니다.</p>';
   }
 
+  /* ---------------- 이미지 입력: 스크린샷 OCR ----------------
+   * 이미지와 인식 결과는 서버로 보내지 않는다. 외부에서 받는 것은 인식 엔진(Tesseract.js)과
+   * 언어 모델 파일뿐이며(jsdelivr CDN, 이미지가 처음 들어올 때만), 인식은 이 브라우저의 Web Worker에서 돈다. */
+  var TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var OCR = { opt: null, items: [], seq: 0, workerP: null, running: false, idleT: null, cur: null, engineReady: false };
+  var OCR_FAIL = '이미지를 읽지 못했습니다. 증권사 화면의 글자를 복사해 텍스트로 붙여넣어 주세요.';
+
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i]; var rowMin = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        if (cur[j] < rowMin) rowMin = cur[j];
+      }
+      if (rowMin > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // OCR 종목명 관대 매칭: 정확 → 포함 → 편집거리(3~4자 1, 5자 이상 2) → 유일 접두. 후보가 유일할 때만 채택.
+  function fuzzyCode(raw) {
+    var k = normName(raw).replace(/[^0-9A-Z가-힣&]/g, '');
+    if (k.length < 2) return null;
+    if (S.byName[k]) return { code: S.byName[k], d: 0 };
+    if (/^\d{6}$/.test(k) && S.names.s[k]) return { code: k, d: 0 };
+    var i, nk;
+    for (i = 0; i < S.nameKeys.length; i++) { nk = S.nameKeys[i]; if (nk.length >= 3 && k.indexOf(nk) >= 0) return { code: S.byName[nk], d: 1 }; }
+    if (k.length >= 3) {
+      var tol = k.length <= 4 ? 1 : 2, best = tol + 1, hits = [];
+      for (i = 0; i < S.nameKeys.length; i++) {
+        nk = S.nameKeys[i]; var d = lev(k, nk, tol);
+        if (d < best) { best = d; hits = [nk]; } else if (d === best) hits.push(nk);
+      }
+      if (best <= tol && hits.length === 1) return { code: S.byName[hits[0]], d: best };
+      if (best > tol) {
+        var pre = S.nameKeys.filter(function (x) { return x.indexOf(k) === 0; });
+        if (pre.length === 1) return { code: S.byName[pre[0]], d: 1 };
+      }
+      // 자모 단위 거리: OCR은 글자 전체보다 획 일부(ㅇ↔ㅁ, ㅔ↔ㅐ)를 틀리는 경우가 많다. 2등과 2 이상 벌어질 때만 채택
+      var kj = jamo(k), tj = Math.max(1, Math.round(kj.length * 0.35)), b1 = tj + 1, b2 = tj + 1, bk = null;
+      if (!S.nameJamo) S.nameJamo = S.nameKeys.map(jamo);
+      for (i = 0; i < S.nameKeys.length; i++) {
+        var dj = lev(kj, S.nameJamo[i], tj + 1);
+        if (dj < b1) { b2 = b1; b1 = dj; bk = S.nameKeys[i]; } else if (dj < b2) b2 = dj;
+      }
+      if (bk && b1 <= tj && b2 >= b1 + 2) return { code: S.byName[bk], d: 2 };
+    }
+    return null;
+  }
+  // 이름이 애매할 때 쓸 후보: 자모 거리 상위 n개 (거리 상한 = 자모 길이의 절반)
+  function nameCands(raw, n) {
+    var k = normName(raw).replace(/[^0-9A-Z가-힣&]/g, ''); if (k.length < 2 || !/[가-힣]/.test(k)) return [];
+    if (!S.nameJamo) S.nameJamo = S.nameKeys.map(jamo);
+    var kj = jamo(k), lim = Math.round(kj.length * 0.5), out = [];
+    S.nameKeys.forEach(function (nk, i) { var d = lev(kj, S.nameJamo[i], lim); if (d <= lim) out.push({ code: S.byName[nk], d: d }); });
+    return out.sort(function (a, b) { return a.d - b.d; }).slice(0, n);
+  }
+  function jamo(s) {
+    var o = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i) - 0xAC00;
+      if (c >= 0 && c < 11172) { o += String.fromCharCode(0x1100 + ((c / 588) | 0), 0x1161 + (((c % 588) / 28) | 0)); if (c % 28) o += String.fromCharCode(0x11A7 + c % 28); }
+      else o += s.charAt(i);
+    }
+    return o;
+  }
+  // OCR 숫자 보정: O→0, l/I/|→1, 공백 제거, 마침표 천단위(18.420) → 정수
+  function ocrNum(t) {
+    var s = String(t).replace(/\s+/g, '').replace(/[−–]/g, '-');
+    var core = s.replace(/[,.\-+%원주()]/g, '');
+    if (!core) return null;
+    var fixed = core.replace(/[Oo]/g, '0').replace(/[lI|!]/g, '1');
+    var dg = (fixed.match(/\d/g) || []).length;
+    if (!dg || dg < fixed.length * 0.75 || !/\d/.test(core)) return null;
+    s = s.replace(/[Oo]/g, '0').replace(/[lI|!]/g, '1');
+    var pctg = /%/.test(s), sign = /^[\-+]/.test(s) ? s.charAt(0) : '';
+    var b = s.replace(/[^\d,.]/g, ''), v;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(b)) v = +b.replace(/[.,]/g, '');
+    else if (/^\d+[.,]\d{1,2}$/.test(b)) v = +b.replace(',', '.');
+    else v = +b.replace(/[.,]/g, '');
+    if (!isFinite(v)) return null;
+    return { v: v, sign: sign, pct: pctg };
+  }
+
+  function loadScript(u) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = u; s.async = true; s.crossOrigin = 'anonymous';
+      s.onload = res; s.onerror = function () { rej(new Error('script')); }; document.head.appendChild(s);
+    });
+  }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
+  function getWorker() {
+    if (OCR.workerP) return OCR.workerP;
+    ocrStatus('인식 엔진을 내려받는 중입니다. 처음 한 번만 받으며 약 9MB입니다.', 0.02);
+    OCR.workerP = withTimeout(loadScript(TESS_URL).then(function () {
+      return window.Tesseract.createWorker(['kor', 'eng'], 1, { logger: ocrLog });
+    }).then(function (w) {
+      return w.setParameters({ preserve_interword_spaces: '1' }).then(function () { OCR.engineReady = true; return w; });
+    }), 150000);
+    OCR.workerP.catch(function () { OCR.workerP = null; });
+    return OCR.workerP;
+  }
+  function idleTerminate() {
+    clearTimeout(OCR.idleT);
+    OCR.idleT = setTimeout(function () {
+      if (OCR.running || !OCR.workerP) return;
+      var p = OCR.workerP; OCR.workerP = null; OCR.engineReady = false;
+      p.then(function (w) { w.terminate(); }).catch(function () {});
+    }, 180000);
+  }
+  function ocrLog(m) {
+    if (!m || !m.status) return;
+    var p = typeof m.progress === 'number' ? m.progress : 0;
+    if (m.status === 'recognizing text' && OCR.cur) {
+      ocrStatus('이미지 인식 중 ' + OCR.cur.k + '/' + OCR.cur.n + ' · ' + Math.round(p * 100) + '%', (OCR.cur.k - 1 + p) / OCR.cur.n);
+    } else if (!OCR.engineReady) {
+      var lab = /traineddata/.test(m.status) ? '한글 인식 모델을 내려받는 중입니다' : '인식 엔진을 준비하는 중입니다';
+      ocrStatus(lab + ' (처음 한 번, 약 9MB) · ' + Math.round(p * 100) + '%', 0.05 + p * 0.9);
+    }
+  }
+  function ocrStatus(msg, frac, kind) {
+    var box = $('#ckOcr'); if (!box) return;
+    box.hidden = !msg; box.className = 'ck-ocr' + (kind ? ' ' + kind : '');
+    $('#ckOcrT').textContent = msg || '';
+    $('#ckOcrBar').style.width = (frac == null ? 0 : Math.round(clamp(frac, 0, 1) * 100)) + '%';
+    $('#ckOcrBar').parentNode.hidden = frac == null;
+  }
+
+  // 전처리: 업스케일(2배 이상) → 그레이스케일 → 다크 테마 자동 반전 → 대비 보정
+  function prepImage(file, opt) {
+    opt = opt || {};
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight;
+          var sc = opt.scale || Math.max(2, Math.min(6, Math.ceil(1400 / w)));
+          var gam = opt.gamma || 1.6;
+          while (sc > 1 && w * sc * h * sc > 2.4e7) sc -= 0.5;
+          var cw = Math.round(w * sc), ch = Math.round(h * sc);
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          var cx = cv.getContext('2d', { willReadFrequently: true });
+          cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, cw, ch);
+          var d = cx.getImageData(0, 0, cw, ch), p = d.data, n = cw * ch, hist = new Uint32Array(256), i, g, q;
+          for (i = 0; i < n; i++) { q = i << 2; g = (p[q] * 77 + p[q + 1] * 150 + p[q + 2] * 29) >> 8; p[q] = g; hist[g]++; }
+          var acc = 0, med = 0; for (g = 0; g < 256; g++) { acc += hist[g]; if (acc >= n / 2) { med = g; break; } }
+          var inv = med < 110, lo = 0, hi = 255, c = 0;
+          for (g = 0; g < 256; g++) { c += hist[g]; if (c >= n * 0.005) { lo = g; break; } }
+          c = 0; for (g = 255; g >= 0; g--) { c += hist[g]; if (c >= n * 0.005) { hi = g; break; } }
+          var span = Math.max(1, hi - lo), lut = new Uint8Array(256);
+          for (g = 0; g < 256; g++) {
+            var x = clamp((g - lo) / span, 0, 1); if (inv) x = 1 - x;
+            lut[g] = Math.round(255 * Math.pow(x, gam));   // 감마로 흐린 회색 글자를 진하게
+          }
+          for (i = 0; i < n; i++) { q = i << 2; g = lut[p[q]]; p[q] = p[q + 1] = p[q + 2] = g; p[q + 3] = 255; }
+          cx.putImageData(d, 0, 0);
+          URL.revokeObjectURL(url);
+          res({ canvas: cv, scale: sc, dark: inv });
+        } catch (e) { URL.revokeObjectURL(url); rej(e); }
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
+      im.src = url;
+    });
+  }
+
+  function ocrWords(data) {
+    var out = [];
+    function push(w) { var t = (w.text || '').trim(); if (t && w.bbox) out.push({ t: t, c: w.confidence, x0: w.bbox.x0, x1: w.bbox.x1, y0: w.bbox.y0, y1: w.bbox.y1 }); }
+    (data.blocks || []).forEach(function (b) { (b.paragraphs || []).forEach(function (pp) { (pp.lines || []).forEach(function (l) { (l.words || []).forEach(push); }); }); });
+    if (!out.length && data.words) data.words.forEach(push);
+    return out;
+  }
+  function groupRows(ws) {
+    var hs = ws.map(function (w) { return w.y1 - w.y0; }).sort(function (a, b) { return a - b; });
+    var mh = hs[hs.length >> 1] || 10, rows = [];
+    ws.slice().sort(function (a, b) { return (a.y0 + a.y1) - (b.y0 + b.y1); }).forEach(function (w) {
+      var yc = (w.y0 + w.y1) / 2, r = rows[rows.length - 1];
+      if (r && Math.abs(yc - r.yc) < mh * 0.6) { r.ws.push(w); r.yc = (r.yc * (r.ws.length - 1) + yc) / r.ws.length; }
+      else rows.push({ yc: yc, ws: [w] });
+    });
+    rows.forEach(function (r) {
+      r.ws.sort(function (a, b) { return a.x0 - b.x0; });
+      // 글자 단위로 쪼개진 한글 단어를 다시 붙인다 (간격이 좁고 둘 다 숫자가 없을 때)
+      var m = [];
+      r.ws.forEach(function (w) {
+        var p = m[m.length - 1];
+        if (p && !/\d/.test(p.t) && !/\d/.test(w.t) && /[가-힣]/.test(p.t + w.t) && w.x0 - p.x1 < mh * 0.5) {
+          p.t += w.t; p.x1 = w.x1; p.y0 = Math.min(p.y0, w.y0); p.y1 = Math.max(p.y1, w.y1); p.c = Math.min(p.c, w.c);
+        } else m.push({ t: w.t, c: w.c, x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1 });
+      });
+      r.ws = m;
+    });
+    rows.forEach(function (r) { r.text = r.ws.map(function (w) { return w.t; }).join(' '); });
+    return { rows: rows, mh: mh };
+  }
+
+  // 표 머리글 → 열 역할 (머리글은 표 시작 위치와 열 힌트로만 쓰고, 값은 아래 수치 정합성으로 확정한다)
+  var HK = [
+    ['name', ['종목명', '종목']],
+    ['px', ['매입가', '매입단가', '평균단가', '평단가', '평균가', '체결단가', '체결가', '매수단가', '매수가', '매도단가', '매수평균가']],
+    ['qty', ['잔고수량', '보유수량', '체결수량', '보유량']],
+    ['side', ['매매구분', '주문구분', '구분']],
+    ['date', ['체결일자', '주문일자', '매매일자', '거래일자', '일자', '날짜', '체결일', '주문일', '매수일']],
+    ['cur', ['현재가']],
+    ['x', ['평가손익', '수익률', '평가금액', '매입금액', '주문단가', '주문수량', '주문가', '지정거래소', '전송거래소', '체결금액', '매도가능', '주문번호', '원주문']]
+  ];
+  function hdrRole(t) {
+    var k = String(t).replace(/[^가-힣]/g, ''); if (k.length < 2) return null;
+    var best = null;
+    HK.forEach(function (H) {
+      H[1].forEach(function (w) {
+        var d = w === k ? 0 : (k.length >= 3 && w.length >= 3 ? lev(k, w, 1) : 9);
+        if (d <= 1 && (!best || d < best.d || (d === best.d && w.length > best.w.length))) best = { role: H[0], d: d, w: w };
+      });
+    });
+    return best;
+  }
+  function hdrCols(row) {
+    var cols = [], ws = row.ws, i = 0;
+    while (i < ws.length) {
+      var two = i + 1 < ws.length ? hdrRole(ws[i].t + ws[i + 1].t) : null, one = hdrRole(ws[i].t);
+      if (two && (two.d === 0 || !one) && (!one || two.w.length > one.w.length)) { cols.push({ role: two.role, w: two.w, x0: ws[i].x0, x1: ws[i + 1].x1 }); i += 2; continue; }
+      if (one) cols.push({ role: one.role, w: one.w, x0: ws[i].x0, x1: ws[i].x1 });
+      i++;
+    }
+    cols.forEach(function (c) { c.xc = (c.x0 + c.x1) / 2; });
+    return cols;
+  }
+  function rowHasNum(row) { return row.ws.some(function (w) { var n = ocrNum(w.t); return n && !n.pct && /\d{2}/.test(w.t); }); }
+  function findHeader(rows, mh) {
+    var best = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (rowHasNum(rows[i])) continue;
+      var c1 = hdrCols(rows[i]); if (!c1.length) continue;
+      var lines = [c1], end = i;
+      if (i + 1 < rows.length && rows[i + 1].yc - rows[i].yc < mh * 2.8 && !rowHasNum(rows[i + 1])) {
+        var c2 = hdrCols(rows[i + 1]); if (c2.length) { lines.push(c2); end = i + 1; }
+      }
+      var all = lines[0].concat(lines[1] || []);
+      var key = all.filter(function (c) { return c.role !== 'x'; }).length;
+      var sc = all.length + (lines.length === 2 ? 2 : 0);
+      if (all.length >= 2 && key >= 1 && (!best || sc >= best.sc)) best = { lines: lines, end: end, sc: sc };
+      if (lines.length === 2) i++;
+    }
+    return best;
+  }
+  function colIdx(cols, xc) {
+    var bi = -1, bd = 1e9;
+    cols.forEach(function (c, k) { var d = xc < c.x0 ? c.x0 - xc : xc > c.x1 ? xc - c.x1 : 0; d = d * 2 + Math.abs(xc - c.xc) * 0.25; if (d < bd) { bd = d; bi = k; } });
+    return bi;
+  }
+  // 소수점·쉼표가 빠져 둘로 쪼개진 숫자(1.974 560, 47 66%)를 다시 붙인다
+  function mergeNums(ws, mh) {
+    var out = [];
+    ws.forEach(function (w) {
+      var p = out[out.length - 1], gap = p ? w.x0 - p.x1 : 1e9;
+      if (p && gap < mh * 0.9 && /\d$/.test(p.t) && !/%$/.test(p.t) &&
+        ((/^\d{1,3}%$/.test(w.t) && /^[\-+]?\d{1,3}$/.test(p.t)) || (/^\d{3}([,.]\d{3})*$/.test(w.t) && /\d[,.]\d{3}$/.test(p.t)))) {
+        p.t = p.t + (/%$/.test(w.t) ? '.' : '') + w.t; p.x1 = w.x1; p.c = Math.min(p.c, w.c);
+      } else out.push({ t: w.t, c: w.c, x0: w.x0, x1: w.x1 });
+    });
+    return out;
+  }
+  var SUBL = /^(현금|신용|대출|담보|예탁)/;
+  var RSIDE_B = /[매메며]\s?수/, RSIDE_S = /[매메며]\s?도/;
+
+  // 단어 좌표 → 원시 레코드. 두 줄 레코드(종목명 줄 + 구분/수익률 줄)와 접힌 종목명을 처리한다
+  function layoutRecs(rows, mh) {
+    var H = findHeader(rows, mh);
+    var hw = H ? H.lines[0].concat(H.lines[1] || []).map(function (c) { return c.w; }).join(' ') : '';
+    var recs = [], cur = null, twoLine = !!(H && H.lines.length === 2);
+    function flush() { if (cur && cur.nums.length) recs.push(cur); cur = null; }
+    function hcat(li, x) {
+      if (!H) return null; var cols = H.lines[li] || (li === 0 ? H.lines[0] : null); if (!cols) return null;
+      var k = colIdx(cols, x); return k >= 0 ? cols[k].role : null;
+    }
+    rows.slice(H ? H.end + 1 : 0).forEach(function (row) {
+      var ws = mergeNums(row.ws, mh);
+      var nums = [], nameW = [], seen = false, txt = ws.map(function (w) { return w.t; }).join(' ');
+      ws.forEach(function (w) {
+        var n = ocrNum(w.t);
+        if (n) { seen = true; if (!n.pct) nums.push({ v: n.v, signed: n.sign === '-', x: (w.x0 + w.x1) / 2, c: w.c }); }
+        else if (!seen) nameW.push(w);
+      });
+      var nameT = nameW.map(function (w) { return w.t; }).join(' ').trim();
+      var first = nameT.replace(/[^가-힣A-Za-z]/g, '');
+      var isSub = cur && !cur.sub && cur.nums.length && (/\d\s?%/.test(txt) || (SUBL.test(first) && !fuzzyCode(nameT)) || ((RSIDE_B.test(nameT) || RSIDE_S.test(nameT)) && !fuzzyCode(nameT)));
+      if (isSub) {
+        twoLine = true; cur.sub = true;
+        if (RSIDE_B.test(nameT)) cur.side = 'B'; else if (RSIDE_S.test(nameT)) cur.side = 'S';
+        nums.forEach(function (n) { n.li = 1; n.hcat = hcat(1, n.x); cur.nums.push(n); });
+        return;
+      }
+      if (!nums.length) {
+        if (!nameT || !/[가-힣A-Za-z]{2}/.test(nameT)) return;
+        if (cur && !cur.sub && cur.nums.length && twoLine) { cur.name += ' ' + nameT; return; }   // 두 줄로 접힌 종목명
+        flush(); cur = { name: nameT, nums: [], sub: false, side: null, conf: 100, y: row.yc };
+        nameW.forEach(function (w) { cur.conf = Math.min(cur.conf, w.c); });
+        return;
+      }
+      if (!(cur && !cur.nums.length && !cur.sub && !nameT)) { flush(); cur = { name: nameT, nums: [], sub: false, side: null, conf: 100, y: row.yc }; }
+      if (RSIDE_B.test(nameT) && !fuzzyCode(nameT)) cur.side = 'B'; else if (RSIDE_S.test(nameT) && !fuzzyCode(nameT)) cur.side = 'S';
+      nameW.concat(ws.filter(function (w) { return ocrNum(w.t); })).forEach(function (w) { cur.conf = Math.min(cur.conf, w.c); });
+      nums.forEach(function (n) { n.li = 0; n.hcat = hcat(0, n.x); cur.nums.push(n); });
+    });
+    flush();
+    var sides = recs.filter(function (r) { return r.side; }).length;
+    var mode = sides && sides >= recs.length / 2 ? 'trades' :
+      (/체결|매매구분|주문/.test(hw) && !/잔고|평가|매입/.test(hw) ? 'trades' : 'hold');
+    return { mode: mode, recs: recs, hasHeader: !!H, hasDateCol: !!H && H.lines.some(function (L) { return L.some(function (c) { return c.role === 'date'; }); }) };
+  }
+
+  // 잔고 수치 정합성: 수량 x 현재가 = 평가금액, 평가금액 - 수량 x 매입가 = 평가손익. 맞는 조합을 찾아 오독을 걸러낸다
+  function solveHold(nums, ref) {
+    var u = nums.filter(function (n) { return n.v > 0; }), best = null;
+    function priceOk(v) { return v >= 50 && (!ref || (v > ref / 3 && v < ref * 3)); }
+    u.forEach(function (q) {
+      if (!Number.isInteger(q.v) || q.v > 5e7) return;
+      u.forEach(function (c) {
+        if (c === q || !priceOk(c.v)) return;
+        u.forEach(function (A) {
+          if (A === q || A === c) return;
+          var e = Math.abs(q.v * c.v / A.v - 1); if (e >= 0.006) return;
+          var sc = e + (ref ? Math.abs(Math.log(c.v / ref)) * 0.01 : 0) + (q.li === 0 && c.li === 1 && A.li === 1 ? 0 : 0.003);
+          if (!best || sc < best.sc) best = { q: q, c: c, A: A, sc: sc };
+        });
+      });
+    });
+    if (!best) {   // 현재가 한 자리 오독 수리: 평가금액/수량이 읽은 수와 한 글자 차이
+      u.forEach(function (q) {
+        if (best || !Number.isInteger(q.v) || q.v < 2) return;
+        u.forEach(function (A) {
+          if (best || A === q) return;
+          var est = A.v / q.v, r = Math.round(est);
+          if (!priceOk(r) || Math.abs(est - r) > 0.05 || q.v * r < 1000) return;
+          var c = u.filter(function (x) { return x !== q && x !== A && lev(String(x.v), String(r), 2) <= (String(r).length >= 5 ? 2 : 1); })[0];
+          if (c || (ref && Math.abs(r / ref - 1) < 0.15)) best = { q: q, c: { v: r }, A: A, fixed: c, rep: true };
+        });
+      });
+    }
+    if (!best) return null;
+    var Q = best.q.v, C = best.c.v, A = best.A.v;
+    var rest = nums.filter(function (n) { return n !== best.q && n !== best.c && n !== best.A && n !== best.fixed; });
+    var p = null;
+    rest.forEach(function (x) {
+      if (x.v <= 0 || x.v > C * 6 || x.v < C / 6) return;
+      rest.forEach(function (pl) {
+        if (pl === x || !pl.v) return;
+        var d = Math.abs(Math.abs(A - Q * x.v) / pl.v - 1);
+        if (d < 0.02 && (!p || d < p.d)) p = { v: x.v, d: d, strong: true };
+      });
+      if (Math.abs(A - Q * x.v) < A * 0.0005 && (!p || !p.strong)) p = { v: x.v, d: 0, strong: true };   // 손익 0
+    });
+    if (!p) {   // 매입가를 못 읽었으면 평가손익으로 역산
+      var pl = rest.filter(function (x) { return x.li === 0; }).sort(function (a, b) { return b.v - a.v; })[0];
+      if (pl) {
+        var loss = (A + pl.v) / Q, gain = (A - pl.v) / Q, pick = null;
+        if (pl.signed) pick = loss;
+        else {
+          var near1 = function (e) { return rest.some(function (x) { return x !== pl && lev(String(x.v), String(Math.round(e)), 2) <= 2; }); };
+          pick = near1(loss) && !near1(gain) ? loss : near1(gain) && !near1(loss) ? gain : null;
+        }
+        if (pick && pick > C / 6 && pick < C * 6) p = { v: Math.round(pick), strong: false };
+      }
+    }
+    if (!p) {
+      var nb = rest.filter(function (x) { return x.v > C / 6 && x.v < C * 6 && x !== best.c; }).sort(function (a, b) { return Math.abs(Math.log(a.v / C)) - Math.abs(Math.log(b.v / C)); })[0];
+      if (nb) p = { v: nb.v, strong: false };
+    }
+    return { q: Q, p: p ? p.v : null, cur: C, strong: !!(p && p.strong && !best.rep) };
+  }
+
+  // 원시 레코드 → 기존 resolveRec 입력. 반환: { rec, low }
+  function finalizeRec(r, mode) {
+    if (r.txt) return { rec: r, low: true };
+    var ref = r.code ? lastClose(r.code) : null, low = r.low, nums = null;
+    if (mode === 'hold') {
+      var s = solveHold(r.nums, ref);
+      if (s && s.p) {
+        nums = [{ v: s.q, signed: false, suf: '', cat: 'qty', ltext: '보유' }, { v: s.p, signed: false, suf: '', cat: 'px', ltext: '매입' }];
+        low = r.nameLow || !s.strong;
+      }
+    }
+    if (!nums) {
+      if (mode === 'hold') low = true;
+      nums = r.nums.map(function (n) {
+        var c = n.hcat === 'px' ? 'px' : n.hcat === 'qty' ? 'qty' : n.hcat === 'cur' ? 'cur' : n.hcat ? 'amt' : null;
+        return { v: n.v, signed: n.signed, suf: '', cat: c, ltext: c === 'px' || c === 'qty' ? '체결' : '' };
+      });
+    }
+    return { rec: { date: r.date || null, code: r.code, side: r.side, nums: nums, header: null }, low: low };
+  }
+
+  // 한 번 인식: 전처리 배율·감마를 바꿔 가며 여러 번 돌릴 수 있게 분리
+  function ocrPass(it, opt, k, n, label) {
+    return prepImage(it.file, opt).then(function (pre) {
+      return getWorker().then(function (w) {
+        return w.setParameters({ tessedit_pageseg_mode: String(opt.psm || 6) }).then(function () { return w; });
+      }).then(function (w) {
+        OCR.cur = { k: k, n: n };
+        ocrStatus('이미지 인식 중 ' + k + '/' + n + (label || ''), (k - 1) / n);
+        return withTimeout(w.recognize(pre.canvas, {}, { text: true, blocks: true }), 120000);
+      }).then(function (res) {
+        var G = groupRows(ocrWords(res.data)), L = layoutRecs(G.rows, G.mh);
+        L.recs.forEach(function (r) {
+          var f = fuzzyCode(r.name);
+          r.code = f ? f.code : null; r.rawName = r.name.replace(/\s+/g, ' ');
+          r.nameLow = !f || f.d > 0;
+          r.low = r.nameLow || r.conf < 75;
+          r.y = r.y / pre.scale;
+          r.ok = L.mode === 'hold' ? !!solveHold(r.nums, null) : r.nums.length >= 2;
+          // 머리글 없이 읽은 화면에서 자모 거리로만 맞춘 이름은 수치가 맞을 때만 인정
+          if (f && f.d > 1 && !L.hasHeader && !r.ok) { r.code = null; r.nameLow = r.low = true; }
+          // 영문 2~3자 종목명(TP 등)은 잡음과 겹치기 쉬워 수치가 맞을 때만 인정
+          if (r.code && /^[A-Z0-9&]{1,3}$/.test(normName(S.names.s[r.code][0])) && !r.ok) { r.code = null; r.nameLow = r.low = true; }
+        });
+        L.recs = L.recs.filter(function (r) { return r.code || (/[가-힣A-Za-z]{2}/.test(r.name) && r.nums.length >= 2); });
+        L.G = G; L.scale = pre.scale; L.mh = G.mh / pre.scale; L.w = pre.canvas.width / pre.scale;
+        return L;
+      });
+    });
+  }
+  function recScore(r) { return (r.code ? (r.nameLow ? 2 : 3) : 0) + (r.ok ? 2 : 0) + Math.min(r.nums.length, 8) * 0.01; }
+  // 여러 번 읽은 결과를 화면 위치(y)로 맞춰 행마다 가장 믿을 만한 판독을 고른다
+  function mergePasses(Ls) {
+    var base = Ls[0], out = base.recs.slice(), tol = Math.max(4, base.mh * 0.9);
+    Ls.slice(1).forEach(function (L) {
+      if (L.mode !== base.mode) return;
+      L.recs.forEach(function (r) {
+        var m = null;
+        out.forEach(function (o, i) { var d = Math.abs(o.y - r.y); if (d < tol && (!m || d < m.d)) m = { i: i, d: d }; });
+        if (m) {
+          var o = out[m.i], alts = (o.alts || [o.name]).concat(r.alts || [r.name]);
+          o.alts = r.alts = alts;
+          if (recScore(r) > recScore(o)) {
+            if (!r.code && o.code) { r.code = o.code; r.nameLow = o.nameLow; r.rawName = o.rawName; }
+            out[m.i] = r;
+          } else if (!o.code && r.code) { o.code = r.code; o.nameLow = r.nameLow; o.rawName = r.rawName; o.low = true; }
+        } else if (r.code && r.ok) out.push(r);
+      });
+    });
+    out.sort(function (a, b) { return a.y - b.y; });
+    return out;
+  }
+  function recognizeItem(it, k, n) {
+    var o1 = OCR.opt || {}, passes = [];
+    return ocrPass(it, o1, k, n).then(function (L) {
+      passes.push(L); it.G = L.G;   // 디버그용(메모리에만 보관)
+      var unresolved = L.recs.filter(function (r) { return !r.code || !r.ok; }).length;
+      if (OCR.opt || (!unresolved && L.recs.length)) return;
+      // 못 읽은 행이 있으면 배율을 바꿔 한두 번 더 읽는다 (작은 이미지일수록 효과가 크다)
+      var s = L.scale, alts = L.w < 700 ? [{ scale: Math.max(3, s - 1), gamma: 1.6 }, { scale: Math.max(3, s - 2), gamma: 1.2 }] : [{ scale: s + 1, gamma: 1.3 }];
+      return alts.reduce(function (p, o, j) {
+        return p.then(function () {
+          var last = passes[passes.length - 1];
+          if (passes.length > 1 && !last.recs.filter(function (r) { return !r.code || !r.ok; }).length) return;
+          return ocrPass(it, o, k, n, ' · 보정 ' + (j + 2) + '차').then(function (L2) { passes.push(L2); }).catch(function () {});
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      var L = passes[0], recs = passes.length > 1 ? mergePasses(passes) : L.recs;
+      if (recs.length) return { mode: L.mode, recs: recs, noDate: L.mode === 'trades' && !L.hasDateCol };
+      // 표 구조를 못 잡으면: 줄 단위 텍스트를 숫자 보정 후 기존 텍스트 파서로
+      var txt = L.G.rows.map(function (r) { return r.ws.map(function (w) { var nn = ocrNum(w.t); return nn && !nn.pct ? (nn.sign === '-' ? '-' : '') + nn.v : w.t; }).join('  '); }).join('\n');
+      var P = parseText(txt);
+      P.recs.forEach(function (r) { r.txt = true; });
+      return { mode: P.mode, recs: P.recs, noDate: false };
+    });
+  }
+
+  function renderThumbs() {
+    var box = $('#ckImgs'); if (!box) return;
+    box.hidden = !OCR.items.length;
+    box.innerHTML = '';
+    OCR.items.forEach(function (it) {
+      var d = el('div', 'ck-thumb' + (it.st === 'fail' ? ' fail' : ''));
+      var st = it.st === 'wait' ? '대기' : it.st === 'run' ? '인식 중' : it.st === 'fail' ? '실패' : (it.res.recs.length + '행');
+      d.innerHTML = '<img alt="" src="' + it.url + '"><span>' + st + '</span><button type="button" aria-label="이미지 삭제" data-rm="' + it.id + '">&times;</button>';
+      box.appendChild(d);
+    });
+  }
+  function addImages(files) {
+    var imgs = Array.prototype.filter.call(files || [], function (f) { return f && /^image\//.test(f.type); });
+    if (!imgs.length) return false;
+    imgs.forEach(function (f) { OCR.items.push({ id: ++OCR.seq, file: f, url: URL.createObjectURL(f), st: 'wait', res: null }); });
+    renderThumbs(); ensureBase(); pumpOCR();
+    return true;
+  }
+  function removeImage(id) {
+    OCR.items = OCR.items.filter(function (it) { if (it.id === +id) { URL.revokeObjectURL(it.url); return false; } return true; });
+    renderThumbs();
+    if (!OCR.items.length) ocrStatus('');
+    else if (!OCR.running) buildFromImages();
+  }
+  function pumpOCR() {
+    if (OCR.running) return;
+    var todo = OCR.items.filter(function (it) { return it.st === 'wait'; });
+    if (!todo.length) return;
+    OCR.running = true; clearTimeout(OCR.idleT);
+    var n = todo.length, k = 0, fails = 0;
+    function next() {
+      var it = OCR.items.filter(function (x) { return x.st === 'wait'; })[0];
+      if (!it) { OCR.running = false; OCR.cur = null; idleTerminate(); return finish(); }
+      k++; it.st = 'run'; renderThumbs();
+      ensureBase().then(function () { return recognizeItem(it, k, Math.max(n, k)); }).then(function (res) { it.st = 'done'; it.res = res; })
+        .catch(function (e) { it.st = 'fail'; fails++; console.warn('ocr', e && e.message); })
+        .then(function () { renderThumbs(); next(); });
+    }
+    function finish() {
+      var ok = OCR.items.filter(function (x) { return x.st === 'done'; });
+      if (!ok.length) { ocrStatus(OCR_FAIL, null, 'err'); return; }
+      ocrStatus(fails ? ('일부 이미지(' + fails + '장)를 읽지 못했습니다. 읽은 내용만 표에 옮겼습니다.') : '인식을 마쳤습니다. 아래 표에서 확인해 주세요.', 1, fails ? 'warn' : 'ok');
+      buildFromImages();
+    }
+    next();
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function buildFromImages() {
+    var done = OCR.items.filter(function (x) { return x.st === 'done' && x.res; });
+    if (!done.length) return;
+    var cnt = { trades: 0, hold: 0 };
+    done.forEach(function (x) { cnt[x.res.mode] += x.res.recs.length || 0.1; });
+    var mode = cnt.trades > cnt.hold ? 'trades' : 'hold', skipped = 0, filled = false, recs = [];
+    done.forEach(function (x) {
+      if (x.res.mode !== mode) { skipped++; return; }
+      x.res.recs.forEach(function (r) { if (mode === 'trades' && x.res.noDate && !r.date) { r.date = today(); filled = true; } recs.push(r); });
+    });
+    busy(true);
+    ensureBase().then(function () {
+      S.mode = mode;
+      // 잔고에서 이름을 못 맞춘 행: 자모 거리 후보 중 현재가가 화면의 현재가와 맞는 종목이 하나뿐이면 채택
+      var pend = [];
+      if (mode === 'hold') recs.forEach(function (r) {
+        if (r.code || r.txt) return;
+        var s = solveHold(r.nums, null); if (!s) return;
+        var by = {};
+        (r.alts || [r.name]).forEach(function (nm) { nameCands(nm, 6).forEach(function (c) { if (!by[c.code] || c.d < by[c.code].d) by[c.code] = c; }); });
+        var cs = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 10);
+        if (cs.length) pend.push({ r: r, cur: s.cur, cs: cs });
+      });
+      var extra = [];
+      pend.forEach(function (p) { p.cs.forEach(function (c) { extra.push(c.code); }); });
+      return loadPx(recs.map(function (r) { return r.code; }).filter(Boolean).concat(extra)).then(function () {
+        pend.forEach(function (p) {
+          var hit = p.cs.filter(function (c) { var lc = lastClose(c.code); return lc && Math.abs(lc / p.cur - 1) < 0.12; });
+          if (hit.length === 1 || (hit.length > 1 && hit[1].d - hit[0].d >= 2)) { p.r.code = hit[0].code; p.r.nameLow = p.r.low = true; }
+        });
+        S.rows = recs.map(function (r) {
+          var F = finalizeRec(r, mode);
+          var o = resolveRec(F.rec, mode); o.ocrLow = !!F.low; o.rawName = r.rawName || '';
+          if (mode === 'hold') o.side = null;
+          return o;
+        }).filter(function (o) { return !(mode === 'trades' && o.qty === 0); });
+        // 잔고 화면을 겹치게 여러 장 찍은 경우 같은 종목·수량·단가 행은 하나만 남긴다
+        var seenK = {}, dup = 0;
+        if (mode === 'hold') S.rows = S.rows.filter(function (o) {
+          if (!o.code) return true; var key = o.code + '|' + o.qty + '|' + o.price;
+          if (seenK[key]) { dup++; return false; } seenK[key] = 1; return true;
+        });
+        // 잔고: 매입가가 현재 시세와 6배 이상 어긋나면 인식 오류로 표시
+        S.rows.forEach(function (o) { if (o.code && o.price > 0) { var lc = lastClose(o.code); if (lc && (o.price > lc * 6 || o.price < lc / 6)) o.ocrLow = true; } });
+        busy(false);
+        var note = '스크린샷 ' + (done.length - skipped) + '장을 ' + (mode === 'trades' ? '체결내역' : '잔고') + ' 형식으로 읽었습니다.';
+        if (skipped) note += ' 형식이 다른 화면 ' + skipped + '장은 제외했습니다.';
+        if (dup) note += ' 여러 장에 겹쳐 나온 ' + dup + '행은 하나로 합쳤습니다.';
+        if (filled) note += ' 화면에 체결일자가 없어 오늘 날짜로 채웠습니다. 다른 날이면 고쳐 주세요.';
+        if (S.rows.some(function (o) { return o.ocrLow; })) note += ' 노란 행은 인식이 불확실하니 원본과 대조해 주세요.';
+        renderPreview(S.rows.length ? note : '이미지에서 읽어낸 행이 없습니다. 화면의 글자를 복사해 붙여넣거나 표에 직접 입력해 주세요.');
+        $('#ckPreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }).catch(function (e) { busy(false); console.warn(e); });
+  }
+  function initImageInput() {
+    var ta = $('#ckText'), drop = $('#ckDrop'), fin = $('#ckImgIn');
+    function imgFromClipboard(e) {
+      var cd = e.clipboardData; if (!cd) return false;
+      var txt = cd.getData && cd.getData('text/plain');
+      if (txt && txt.trim()) return false;   // 텍스트가 있으면 기존 텍스트 붙여넣기 (엑셀 복사 등)
+      var files = [];
+      Array.prototype.forEach.call(cd.items || [], function (x) { if (x.kind === 'file' && /^image\//.test(x.type)) { var f = x.getAsFile(); if (f) files.push(f); } });
+      if (!files.length && cd.files) files = Array.prototype.slice.call(cd.files);
+      if (addImages(files)) { e.preventDefault(); return true; }
+      return false;
+    }
+    ta.addEventListener('paste', imgFromClipboard);
+    document.addEventListener('paste', function (e) {
+      if (e.target === ta || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+      var pane = document.querySelector('.ck-pane[data-pane=paste]');
+      if (pane && !pane.hidden) imgFromClipboard(e);
+    });
+    var dragN = 0;
+    drop.addEventListener('dragenter', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { dragN++; drop.classList.add('drag'); } });
+    drop.addEventListener('dragleave', function () { if (--dragN <= 0) { dragN = 0; drop.classList.remove('drag'); } });
+    drop.addEventListener('dragover', function (e) { e.preventDefault(); });
+    drop.addEventListener('drop', function (e) {
+      dragN = 0; drop.classList.remove('drag');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); addImages(e.dataTransfer.files); }
+    });
+    // 영역 밖에 떨어뜨려도 브라우저가 이미지를 열지 않도록
+    window.addEventListener('dragover', function (e) { e.preventDefault(); });
+    window.addEventListener('drop', function (e) { if (!drop.contains(e.target)) { e.preventDefault(); if (e.dataTransfer) addImages(e.dataTransfer.files); } });
+    $('#ckImgBtn').addEventListener('click', function () { fin.click(); });
+    fin.addEventListener('change', function () { addImages(fin.files); fin.value = ''; });
+    $('#ckImgs').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (b) removeImage(b.dataset.rm); });
+  }
+
   /* ---------------- flow ---------------- */
   function busy(on) { $('#ckLoading').hidden = !on; }
   function startFromText(text) {
@@ -777,7 +1389,16 @@
         if (b.dataset.tab === 'sample') loadSamples();
       });
     });
-    $('#ckParse').addEventListener('click', function () { startFromText($('#ckText').value); });
+    $('#ckParse').addEventListener('click', function () {
+      if (OCR.items.length) {
+        if (OCR.running) return;
+        OCR.items.forEach(function (x) { if (x.st === 'fail') x.st = 'wait'; });
+        if (OCR.items.some(function (x) { return x.st === 'wait'; })) pumpOCR(); else buildFromImages();
+        return;
+      }
+      startFromText($('#ckText').value);
+    });
+    initImageInput();
     function manual(mode) { ensureBase().then(function () { S.mode = mode; S.rows = [0, 1, 2].map(function () { return { date: '', code: '', side: mode === 'trades' ? '' : null, price: null, qty: null }; }); renderPreview('직접 입력 모드입니다.'); }); }
     $('#ckManualTrades').addEventListener('click', function () { manual('trades'); });
     $('#ckManualHold').addEventListener('click', function () { manual('hold'); });
@@ -800,6 +1421,6 @@
     });
   }
   // 테스트용 훅 (입력 내용을 외부로 보내지 않음)
-  window.__ck = { S: S, parseText: parseText, resolveRec: resolveRec, analyzeTrades: analyzeTrades, analyzeHold: analyzeHold, diagTrades: diagTrades, scoreTrades: scoreTrades, ensureBase: ensureBase, loadPx: loadPx };
+  window.__ck = { S: S, parseText: parseText, resolveRec: resolveRec, analyzeTrades: analyzeTrades, analyzeHold: analyzeHold, diagTrades: diagTrades, scoreTrades: scoreTrades, ensureBase: ensureBase, loadPx: loadPx, OCR: OCR, addImages: addImages, fuzzyCode: fuzzyCode, ocrNum: ocrNum, prepImage: prepImage, groupRows: groupRows, ocrWords: ocrWords, layoutRecs: layoutRecs, solveHold: solveHold, finalizeRec: finalizeRec };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
