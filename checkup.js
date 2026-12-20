@@ -1199,6 +1199,28 @@
    * analytics는 share_click { method } 만 보낸다. */
   var CK_URL = 'https://moneyballx.com/checkup.html';
   var CK_MSG = '내 주식 계좌 등급을 30초 만에 진단해 준대요';
+  /* 카카오 JS 키는 도메인 제한이 걸린 공개용 키 (developers.kakao.com에 moneyballx.com 등록) */
+  window.MB_KAKAO_KEY = window.MB_KAKAO_KEY || '86b7629dcdc58b831deb444449d4cee5';
+  window.mbKakaoShare = window.mbKakaoShare || function (text, url) {
+    var go = function () {
+      try {
+        if (!window.Kakao) return;
+        if (!window.Kakao.isInitialized()) window.Kakao.init(window.MB_KAKAO_KEY);
+        window.Kakao.Share.sendDefault({
+          objectType: 'text',
+          text: text,
+          link: { webUrl: url, mobileWebUrl: url },
+          buttonTitle: '열어 보기'
+        });
+      } catch (e) { window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank'); }
+    };
+    if (window.Kakao && window.Kakao.Share) { go(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js';
+    s.crossOrigin = 'anonymous';
+    s.onload = go;
+    document.head.appendChild(s);
+  };
   function copyText(s) {
     return new Promise(function (res, rej) {
       var legacy = function () {
@@ -1219,7 +1241,7 @@
       '<div class="skm-img"><span class="mini">성적표 만드는 중…</span></div>' +
       '<div class="skm-act"><button type="button" class="skm-save">이미지 저장</button><button type="button" class="skm-share" hidden>바로 공유하기</button></div>' +
       '<div class="skm-sub">성적표가 마음에 들었다면, 친구 계좌도 한번 진단해 보라고 알려 주세요</div>' +
-      '<div class="skm-links"><a class="skm-tg" target="_blank" rel="noopener">텔레그램</a><a class="skm-em">이메일</a><button type="button" class="skm-cp">링크 복사</button></div>' +
+      '<div class="skm-links"><button type="button" class="skm-kk">카카오톡</button><a class="skm-tg" target="_blank" rel="noopener">텔레그램</a><a class="skm-em">이메일</a><button type="button" class="skm-cp">링크 복사</button></div>' +
       '<div class="skm-hint mini">입력한 내용은 서버에 보내거나 저장하지 않아요. 공유 링크에도 내 계좌 정보는 담기지 않아요. 모바일에서는 이미지를 길게 눌러 저장할 수도 있어요.</div></div>';
     document.body.appendChild(m);
     var close = function () { m.hidden = true; document.body.style.overflow = ''; };
@@ -1230,6 +1252,10 @@
     em.href = 'mailto:?subject=' + encodeURIComponent('내 주식 계좌는 몇 등급일까?') + '&body=' + encodeURIComponent(CK_MSG + '\n' + CK_URL);
     tg.addEventListener('click', function () { track('telegram'); });
     em.addEventListener('click', function () { track('email'); });
+    m.querySelector('.skm-kk').addEventListener('click', function () {
+      track('kakao');
+      mbKakaoShare(CK_MSG, CK_URL);
+    });
     m.querySelector('.skm-cp').onclick = function (e) {
       var b = e.currentTarget, done = function () { b.textContent = '복사됐어요'; setTimeout(function () { b.textContent = '링크 복사'; }, 1600); };
       track('copy');

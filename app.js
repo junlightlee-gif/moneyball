@@ -1913,6 +1913,7 @@
         <button type="button" class="skm-share" hidden>${T("바로 공유하기", "Share")}</button></div>
       <div class="skm-sub">${T("재밌었다면 친구에게도 그려보라고 알려주세요", "Enjoyed it? Let a friend try drawing one")}</div>
       <div class="skm-links">
+        <button type="button" class="skm-kk">${T("카카오톡", "KakaoTalk")}</button>
         <a class="skm-tg" target="_blank" rel="noopener">${T("텔레그램", "Telegram")}</a>
         <a class="skm-em">${T("이메일", "Email")}</a>
         <button type="button" class="skm-cp">${T("링크 복사", "Copy link")}</button>
@@ -1929,6 +1930,27 @@
     m.querySelector(".skm-em").href = "mailto:?subject=" + encodeURIComponent(T("차트 모양으로 종목 찾기", "Find stocks by drawing a chart")) + "&body=" + encodeURIComponent(msg + "\n" + SK_SITE);
     m.querySelector(".skm-tg").addEventListener("click", () => skTrack("telegram"));
     m.querySelector(".skm-em").addEventListener("click", () => skTrack("email"));
+    /* 카카오 JS 키는 도메인 제한이 걸린 공개용 키 */
+    window.MB_KAKAO_KEY = window.MB_KAKAO_KEY || "86b7629dcdc58b831deb444449d4cee5";
+    window.mbKakaoShare = window.mbKakaoShare || function (text, url) {
+      const go = () => {
+        try {
+          if (!window.Kakao) return;
+          if (!window.Kakao.isInitialized()) window.Kakao.init(window.MB_KAKAO_KEY);
+          window.Kakao.Share.sendDefault({
+            objectType: "text", text, link: { webUrl: url, mobileWebUrl: url },
+            buttonTitle: T("열어 보기", "Open")
+          });
+        } catch (e) { window.open("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text), "_blank"); }
+      };
+      if (window.Kakao && window.Kakao.Share) { go(); return; }
+      const s = document.createElement("script");
+      s.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js";
+      s.crossOrigin = "anonymous";
+      s.onload = go;
+      document.head.appendChild(s);
+    };
+    m.querySelector(".skm-kk").addEventListener("click", () => { skTrack("kakao"); window.mbKakaoShare(msg, SK_SITE); });
     m.querySelector(".skm-cp").onclick = (e) => {
       skTrack("copy");
       const b = e.currentTarget, done = () => { b.textContent = T("복사됐어요", "Copied"); setTimeout(() => { b.textContent = T("링크 복사", "Copy link"); }, 1600); };
