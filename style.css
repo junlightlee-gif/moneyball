@@ -567,6 +567,7 @@ table.g tr:hover td { background: var(--row-hover); }
   padding: .1em .6em; }
 .jrow { display: flex; align-items: center; gap: 10px; padding: 8px 2px;
   border-bottom: 1px solid var(--line2); font-size: 13px; }
+.pend-cap { margin: 14px 0 6px; }
 .jrow:last-child { border-bottom: 0; }
 .jrow .nm { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; }

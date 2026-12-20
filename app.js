@@ -837,12 +837,16 @@
 
     /* 매수 후보 + 예약 주문 */
     const pend = t.pend || [];
-    $("pendbox").innerHTML = pend.length ? `<div class="panel">` + pend.map((o) =>
+    const pendRow = (o) =>
       `<div class="jrow"><span class="chip ${o.type === "buy" ? "ok" : "halt"}">${esc(String(o.type).toUpperCase())}</span>
         <span class="nm">${logoImg(t.mkt, o.t)}${esc(o.n)} <span class="mini mono">${esc(o.t)}</span></span>
         <span class="mini">${T("다음 시가 체결 예약", "Queued for next open")}</span>
         <span class="why ${esc(o.why)}">${esc(o.why || "signal")}</span>
-        <span class="mini mono">${mdDate(o.d)}</span></div>`).join("") + `</div>` : "";
+        <span class="mini mono">${mdDate(o.d)}</span></div>`;
+    const pendBuy = pend.filter((o) => o.type === "buy"), pendSell = pend.filter((o) => o.type !== "buy");
+    $("pendbox").innerHTML =
+      (pendBuy.length ? `<div class="panel">` + pendBuy.map(pendRow).join("") + `</div>` : "") +
+      (pendSell.length ? `<div class="pend-cap mini">${T("청산 예정 · 보유 종목에 청산 규칙이 발동해 다음 시가 매도 예약", "Exits queued · exit rule fired on a holding, sell at next open")}</div><div class="panel">` + pendSell.map(pendRow).join("") + `</div>` : "");
     const ctype = t.ctype || "screen";
     const rgT = RG[t.mkt];
     if (ctype === "watch") {
