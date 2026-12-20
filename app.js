@@ -1699,9 +1699,21 @@
     const xy = c.map((v, i) => [(i / (c.length - 1) * (w - 8) + 4), (h - 8 - v / 99 * (h - 16))]);
     const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
     const area = `M4,${h} L` + xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L") + ` L${w - 4},${h} Z`;
-    return `<svg class="sktd-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${T("오늘의 템플릿 곡선", "Today's template curve")}">
+    return `<svg class="sktd-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${T("레퍼런스 급등 직전 곡선", "Reference pre-run curve")}">
       <defs><linearGradient id="sktdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C35A" stop-opacity=".28"/><stop offset="1" stop-color="#E8C35A" stop-opacity="0"/></linearGradient></defs>
       <path d="${area}" fill="url(#sktdg)"/><polyline points="${line}" fill="none" stroke="#E8C35A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  }
+  const SKT_DIS = () => T("과거 급등 종목의 흐름과 통계적으로 닮았다는 뜻일 뿐, 같은 결과를 보장하지 않아요. 종목 추천이나 투자 권유가 아니에요.",
+    "This only means the shape is statistically similar to a past big mover's run-up. It does not promise the same outcome, and it is not a stock pick or investment advice.");
+  function sktYm(d) { return String(d || "").slice(0, 7).replace("-", "."); }
+  function sktRefName(r) { return MBLANG === "en" ? (r.name_en || r.name) : r.name; }
+  function sktPct(v) { return (v >= 0 ? "+" : "") + Math.round(v * 100) + "%"; }
+  function sktOver(ref, cur) {  // 레퍼런스 곡선(금색 점선) + 후보 곡선(실선) 오버레이
+    const w = 120, h = 38;
+    const pt = (a) => a.map((v, i) => `${(i / (a.length - 1) * (w - 4) + 2).toFixed(1)},${(h - 3 - v / 99 * (h - 6)).toFixed(1)}`).join(" ");
+    return `<svg class="sktd-ov" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points="${pt(ref)}" fill="none" stroke="#E8C35A" stroke-width="1.6" stroke-dasharray="3 3" opacity=".9"/>
+      <polyline points="${pt(cur)}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   }
   function sktLoad() {
     const box = $("sktoday");
@@ -1710,7 +1722,7 @@
     fetch("sketch_today.json?d=" + new Date().toISOString().slice(0, 13), { cache: "no-cache" })
       .then((r) => r.ok ? r.json() : null)
       .then((j) => {
-        if (!j || !j.date || !Array.isArray(j.template) || !Array.isArray(j.top5) || !j.top5.length) return;
+        if (!j || j.v !== 2 || !j.date || !j.ref || !Array.isArray(j.ref.curve) || !Array.isArray(j.matches)) return;
         const age = (Date.now() - new Date(j.date + "T15:30:00+09:00").getTime()) / 864e5;
         if (!(age < 6)) return;  // 오래된 발행물은 숨김 (주말·연휴 여유)
         SK.today = j;
@@ -1718,40 +1730,58 @@
       }).catch(() => {});
   }
   function sktRender(j) {
-    const box = $("sktoday");
-    const rows = j.top5.map((s, k) => `<button type="button" class="sktd-row stk" data-mkt="kr" data-tk="${esc(s.code)}" data-n="${esc(s.name)}" data-ctx="${esc(s.theme ? T("테마: ", "Theme: ") + s.theme : "")}">
+    const box = $("sktoday"), r = j.ref, nm = sktRefName(r), cut = Math.round((j.cut || 0.72) * 100);
+    const mk = (m) => `<span class="chip ${m}">${m.toUpperCase()}</span>`;
+    const lib = (j.library || []).map((x) => `<span class="sktd-lib-i">${mk(x.market)} ${esc(sktRefName(x))} <b>${sktPct(x.ret)}</b><small>${sktYm(x.start)}~ ${x.days}${T("일", "d")}</small></span>`).join("");
+    const rows = j.matches.map((s, k) => `<button type="button" class="sktd-row stk" data-mkt="${esc(s.market)}" data-tk="${esc(s.code)}" data-n="${esc(s.name)}" data-ctx="${esc(T(`오늘의 레퍼런스 ${r.name} 흐름과 유사도 ${(s.score * 100).toFixed(1)}%`, `${(s.score * 100).toFixed(1)}% similar to today's reference ${sktRefName(r)}`))}">
         <span class="sktd-rk">${k + 1}</span>
-        <span class="sktd-nm"><b>${esc(s.name)}</b><small>${esc(s.theme || s.code)}</small></span>
-        ${sktSpark(s.curve, 96, 30, "sktd-sp")}
-        <span class="sktd-sim">${(s.score * 100).toFixed(1)}%</span></button>`).join("");
+        <span class="sktd-nm"><b>${esc(s.name)}</b><small>${mk(s.market)} ${esc(s.ctx || s.code)}</small></span>
+        ${sktOver(r.curve, s.curve)}
+        <span class="sktd-sim">${(s.score * 100).toFixed(1)}%</span>
+        <span class="sktd-why">${(s.alike || []).map((a) => `<span>${esc(MBLANG === "en" ? a.en : a.ko)}</span>`).join("")}</span></button>`).join("");
+    const right = j.no_match
+      ? `<div class="sktd-none"><b>${T("오늘은 레퍼런스와 충분히 닮은 차트가 없었어요.", "No chart today looked close enough to the reference.")}</b>
+          <p>${T(`기준(유사도 ${cut}%)을 낮추지 않고 정직하게 비워 둘게요. 레퍼런스 ${j.tried}개와 ${comma(j.scanned)}종목을 비교했어요.`, `We keep the bar at ${cut}% instead of lowering it, so this stays empty. Checked ${j.tried} references against ${comma(j.scanned)} stocks.`)}</p>
+          <button type="button" class="sktd-try" id="sktd-draw">${T("직접 그려서 스캔해보기", "Draw your own and scan")}</button></div>`
+      : `<div class="sktd-rh">${T(`지금 이 흐름과 닮은 종목 (유사도 ${cut}% 이상만, KR·US ${comma(j.scanned)}종목 비교)`, `Look-alikes right now (${cut}%+ only, vs ${comma(j.scanned)} KR/US stocks)`)}</div>
+         <div class="sktd-lg"><span class="sktd-lg-r">${T(`${esc(nm)} 급등 직전`, `${esc(nm)} pre-run`)}</span><span class="sktd-lg-c">${T("종목 최근 48일", "Stock, last 48 days")}</span></div>
+         ${rows}`;
     box.innerHTML = `<div class="sktd">
-      <div class="sktd-h"><span class="sktd-k">${T("오늘의 패턴", "Today's Pattern")}</span><span class="sktd-d">${esc(j.date)} ${T("종가 기준", "close")}</span></div>
+      <div class="sktd-h"><span class="sktd-k">${T("오늘의 레퍼런스", "Today's reference")}: ${esc(nm)}</span><span class="sktd-d">${esc(j.date)} ${T("종가 기준", "close")}</span></div>
       <div class="sktd-b">
         <div class="sktd-l">
-          ${sktBig(j.template)}
-          <p class="sktd-desc">${T(`최근 2년 급등 사례 <b>${comma(j.cases)}건</b>의 직전 흐름에서 추출한 오늘의 템플릿이에요. 그중 모양이 비슷한 ${comma(j.cluster)}건을 평균 낸 48일 곡선이에요.`,
-            `Today's template, extracted from the run-up shapes of <b>${comma(j.cases)}</b> big moves over the last 2 years. It averages the ${comma(j.cluster)} most alike into one 48-day curve.`)}</p>
+          <div class="sktd-ref">${mk(r.market)} <b>${esc(nm)}</b> <span>${esc(r.ctx || "")}</span></div>
+          ${sktBig(r.curve)}
+          <p class="sktd-desc">${T(`<b>${sktYm(r.start)}</b> 급등 시작 직전 48거래일 흐름이에요. 이후 <b>${r.days}거래일 동안 ${sktPct(r.ret)}</b> 올랐어요.`,
+            `The 48 trading days right before ${esc(nm)}'s run that began <b>${sktYm(r.start)}</b>. It then rose <b>${sktPct(r.ret)} over ${r.days} trading days</b>.`)}</p>
+          <p class="sktd-fact mini">${T(`급등 출발 ${esc(r.start)} · 고점 ${esc(r.peak)} · 직전 48일 ${sktPct(r.pre)}`, `Start ${esc(r.start)} · Peak ${esc(r.peak)} · Prior 48 days ${sktPct(r.pre)}`)}</p>
           <button type="button" class="sktd-try" id="sktd-try">${T("이 모양으로 직접 스캔해보기", "Scan with this shape")}</button>
         </div>
-        <div class="sktd-r">
-          <div class="sktd-rh">${T(`지금 이 모양과 가장 닮은 종목 (KR ${comma(j.scanned)}종목 비교)`, `Closest matches right now (vs ${comma(j.scanned)} KR stocks)`)}</div>
-          ${rows}
-        </div>
+        <div class="sktd-r">${right}</div>
       </div>
+      <p class="sktd-legal">${SKT_DIS()}</p>
+      <details class="sktd-how"><summary>${T("레퍼런스는 어떻게 고르나요?", "How are references picked?")}</summary>
+        <p>${T(`엔비디아, SK하이닉스, 삼양식품처럼 최근 2~3년 사이 크게 오른 유명 종목을 모아, 각 종목이 가장 강하게 오르기 직전 48거래일 흐름을 저장해 뒀어요. 매일 하나를 골라 지금 국내외 종목의 최근 48일과 모양을 비교하고, 유사도 ${cut}% 이상만 최대 5개 보여줘요. 닮은 종목이 없으면 다음 레퍼런스로 넘어가고(최대 3개), 그래도 없으면 비워 둬요. 수익률은 모두 실제 종가로 계산했어요.`,
+          `We collected well-known stocks that soared in the last 2-3 years (NVIDIA, SK hynix, Samyang Foods and more) and saved the 48 trading days right before each one's strongest run. Each day we pick one, compare its shape with every KR/US stock's last 48 days, and show up to 5 that score ${cut}%+. If none qualify we try the next reference (up to 3), and otherwise leave it empty. All returns come from actual closing prices.`)}</p>
+        <div class="sktd-lib">${lib}</div></details>
       <div class="sktd-f">
-        <span class="sktd-dis">${T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice.")}</span>
+        <span class="sktd-dis">${T("매일 장 마감 후 새 레퍼런스로 바뀌어요", "A new reference after every close")}</span>
         <span class="sktd-act">
           <button type="button" class="sktd-card" id="sktd-card">${T("카드 저장·공유", "Save & share")}</button>
           <a class="sktd-tg" href="https://t.me/moneyballx_brief" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>${T("매일 아침 받아보기", "Get it every morning")}</a>
         </span>
       </div></div>`;
     box.hidden = false;
-    $("sktd-try").onclick = () => sktTry(j.template);
+    $("sktd-try").onclick = () => sktTry(r.curve);
+    if ($("sktd-draw")) $("sktd-draw").onclick = () => { const cv = $("skcv"); if (cv) cv.scrollIntoView({ block: "center", behavior: "smooth" }); };
     $("sktd-card").onclick = () => skCardOpen({
-      kicker: "TODAY'S PATTERN", title: T("오늘의 패턴", "Today's Pattern"),
-      sub: T(`${j.date} · 최근 2년 급등 사례 ${comma(j.cases)}건에서 추출`, `${j.date} · from ${comma(j.cases)} past big moves`),
-      curve: j.template, label: T("지금 이 모양과 가장 닮은 종목", "Closest matches right now"),
-      rows: j.top5.map((s) => ({ n: s.name, tk: s.code, m: "kr", r: s.score, ser: s.curve })),
+      kicker: "TODAY'S PATTERN", title: T(`오늘의 레퍼런스: ${nm}`, `Today's reference: ${nm}`),
+      sub: T(`${sktYm(r.start)} 급등 직전 48일 · 이후 ${r.days}거래일 ${sktPct(r.ret)}`, `48 days before the ${sktYm(r.start)} run · then ${sktPct(r.ret)} in ${r.days} days`),
+      curve: r.curve,
+      label: j.no_match ? T("오늘은 충분히 닮은 차트가 없었어요", "No close look-alike today") : T(`지금 이 흐름과 닮은 종목 (유사도 ${cut}% 이상)`, `Look-alikes right now (${cut}%+)`),
+      empty: j.no_match ? T(`유사도 ${cut}% 기준을 낮추지 않고 비워 뒀어요`, `We kept the ${cut}% bar and left it empty`) : "",
+      rows: j.matches.map((s) => ({ n: s.name, tk: s.code, m: s.market, r: s.score, ser: s.curve })),
+      dis: SKT_DIS(), lead: T("오늘의 레퍼런스 보기", "See today's reference"),
       file: "moneyball-today-" + j.date,
     });
   }
@@ -1782,8 +1812,8 @@
   }
   function skCardDraw(c) {
     // Pretendard 는 유니코드 분할 서브셋이라 카드에 쓰는 글자를 넘겨 해당 조각까지 받아둔다
-    const txt = [c.title, c.sub, c.label, T("직접 그려보기", "Draw your own"), T("유사도", "SIMILARITY"),
-      T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice.")]
+    const DIS0 = T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice.");
+    const txt = [c.title, c.sub, c.label, c.empty || "", c.lead || T("직접 그려보기", "Draw your own"), T("유사도", "SIMILARITY"), c.dis || DIS0]
       .concat(c.rows.map((r) => r.n)).join(" ") + " 0123456789.%·…";
     const fonts = document.fonts ? Promise.all(['700 52px "Pretendard Variable"', '600 30px "Pretendard Variable"', '400 22px "Pretendard Variable"', '700 40px "JetBrains Mono"', '400 22px "JetBrains Mono"']
       .map((f) => document.fonts.load(f, txt).catch(() => {}))) : Promise.resolve();
@@ -1826,8 +1856,12 @@
       const [ex, ey] = XY(n - 1); x.fillStyle = "#F2D27A"; x.beginPath(); x.arc(ex, ey, 10, 0, 7); x.fill();
       // 매칭 종목
       x.fillStyle = "#EBCB6E"; x.font = "700 26px " + PF; x.fillText(c.label, 80, 690);
-      x.textAlign = "right"; x.fillStyle = "#848D9C"; x.font = "500 20px " + MF; x.fillText(T("유사도", "SIMILARITY"), W - 80, 690); x.textAlign = "left";
+      if (c.rows.length) { x.textAlign = "right"; x.fillStyle = "#848D9C"; x.font = "500 20px " + MF; x.fillText(T("유사도", "SIMILARITY"), W - 80, 690); x.textAlign = "left"; }
       const rows = c.rows.slice(0, 5), rh = 84, ry0 = 714;
+      if (!rows.length && c.empty) {  // 오늘 매칭 없음: 기준을 낮추지 않았다는 정직 문구
+        x.strokeStyle = "rgba(242,244,248,.14)"; x.lineWidth = 2; x.setLineDash([10, 10]); rr(80, 730, W - 160, 250, 24); x.stroke(); x.setLineDash([]);
+        x.textAlign = "center"; x.fillStyle = "#C9CFDA"; x.font = "600 30px " + PF; x.fillText(fit(c.empty, W - 220), W / 2, 866); x.textAlign = "left";
+      }
       rows.forEach((r, k) => {
         const y = ry0 + k * rh;
         if (k) { x.strokeStyle = "rgba(242,244,248,.08)"; x.lineWidth = 1; x.beginPath(); x.moveTo(80, y); x.lineTo(W - 80, y); x.stroke(); }
@@ -1851,11 +1885,17 @@
       // 하단 유도
       const fy = 1222;
       x.strokeStyle = "rgba(168,132,46,.35)"; x.lineWidth = 1; x.beginPath(); x.moveTo(80, fy - 60); x.lineTo(W - 80, fy - 60); x.stroke();
-      x.fillStyle = "#F2F4F8"; x.font = "600 30px " + PF; const lead = T("직접 그려보기", "Draw your own");
+      x.fillStyle = "#F2F4F8"; x.font = "600 30px " + PF; const lead = c.lead || T("직접 그려보기", "Draw your own");
       x.fillText(lead, 80, fy); const lw = x.measureText(lead).width;
       x.fillStyle = "#EBCB6E"; x.font = "700 32px " + MF; x.fillText("moneyballx.com", 80 + lw + 18, fy);
-      x.fillStyle = "#848D9C"; x.font = "400 22px " + PF;
-      x.fillText(T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice."), 80, fy + 54);
+      // 면책 문구: 카드 폭에 맞춰 최대 2줄로 접는다 (작지 않게 22px 유지)
+      x.fillStyle = c.dis ? "#AEB5C2" : "#848D9C"; x.font = "400 22px " + PF;
+      const dis = c.dis || DIS0, words = dis.split(" "), lines = [""];
+      const sent = dis.split(/(?<=[.요]) (?=\S)/);  // 문장 단위로 끊어지면 그쪽을 우선
+      if (sent.length === 2 && sent.every((t) => x.measureText(t).width <= W - 160)) { lines[0] = sent[0]; lines.push(sent[1]); words.length = 0; }
+      words.forEach((w) => { const t = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w;
+        if (x.measureText(t).width > W - 160 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
+      lines.slice(0, 2).forEach((ln, k) => x.fillText(ln, 80, fy + 50 + k * 32));
       return cv;
     });
   }
