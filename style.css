@@ -730,6 +730,15 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
   border: 1px solid var(--line-strong); background: transparent; color: var(--ink2); font-size: 12.5px;
   font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; }
 .skm-links a:hover, .skm-links button:hover { color: var(--acc-ink); border-color: var(--acc-line); }
+/* 공유 3버튼: 텔레그램은 브랜드 블루 + 흰 종이비행기, 이메일·링크 복사는 중립 아이콘 */
+.skm-links a, .skm-links button { gap: 7px; font-weight: 700; }
+.skm-links .skm-tg::before, .skm-links .skm-em::before, .skm-links .skm-cp::before { content: ""; flex: none; width: 16px; height: 16px;
+  background: currentColor; -webkit-mask: var(--skm-ic) center / contain no-repeat; mask: var(--skm-ic) center / contain no-repeat; }
+.skm-links .skm-tg { background: #229ED9; border-color: #229ED9; color: #fff;
+  --skm-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21.94 4.6 18.7 19.73c-.24 1.07-.88 1.33-1.78.83l-4.92-3.63-2.37 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.13-8.25c.4-.35-.09-.55-.62-.2L6.21 13.33l-4.86-1.52c-1.06-.33-1.08-1.06.22-1.57L20.55 3.1c.88-.32 1.65.2 1.39 1.5z'/%3E%3C/svg%3E"); }
+.skm-links .skm-tg:hover { background: #1C8DC4; border-color: #1C8DC4; color: #fff; }
+.skm-links .skm-em { --skm-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3.5 7 8.5 6 8.5-6'/%3E%3C/svg%3E"); }
+.skm-links .skm-cp { --skm-ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E"); }
 .skm-hint { text-align: center; }
 @media (max-width: 760px) {
   .sktd-b { grid-template-columns: 1fr; padding: 12px 14px 14px; gap: 14px; }

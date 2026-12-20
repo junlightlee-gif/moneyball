@@ -24,13 +24,31 @@
     cut: [['S', 85], ['A', 70], ['B', 55], ['C', 40], ['D', 0]]
   };
   var DX = {
-    chase: { name: '추격 지수', unit: '%', warn: 10, bad: 25 },
-    heat: { name: '과열 진입', unit: '%', warn: 15, bad: 35 },
-    regime: { name: '외인 레짐 역행 매수', unit: '%', warn: 15, bad: 30 },
-    disp: { name: '처분효과', unit: 'x', warn: 1.0, bad: 1.5 },
-    conc: { name: '테마·업종 집중도', unit: '%', warn: 35, bad: 60 },
-    hheat: { name: '보유 과열도', unit: '%', warn: 15, bad: 35 }
+    chase: { name: '추격 지수', unit: '%', warn: 10, bad: 25, easy: '급등한 다음 날 따라 산 비율',
+      why: '전날 크게 오른 종목은 이미 비싸게 사는 셈이라, 조금만 밀려도 손실이 커지기 쉬워요.' },
+    heat: { name: '과열 진입', unit: '%', warn: 15, bad: 35, easy: '평소보다 많이 오른 가격에 산 비율',
+      why: '최근 평균보다 훨씬 높은 가격에 사면, 주가가 평균 쪽으로 돌아오는 조정만으로도 손실이 나기 쉬워요.' },
+    regime: { name: '외인 레짐 역행 매수', unit: '%', warn: 15, bad: 30, easy: '시장 분위기가 나쁠 때 산 비율',
+      why: '시장 전체가 약할 때는 좋은 종목도 함께 끌려 내려가는 경우가 많아요.' },
+    disp: { name: '처분효과', unit: 'x', warn: 1.0, bad: 1.5, easy: '손실 종목을 더 오래 들고 가는 경향',
+      why: '수익 종목은 빨리 팔고 손실 종목은 버티면, 작게 벌고 크게 잃는 구조가 만들어져요.' },
+    conc: { name: '테마·업종 집중도', unit: '%', warn: 35, bad: 60, easy: '한 업종에 얼마나 몰려 있는지',
+      why: '한 업종에 몰려 있으면 그 업종이 꺾일 때 계좌 전체가 같이 흔들려요.' },
+    hheat: { name: '보유 과열도', unit: '%', warn: 15, bad: 35, easy: '지금 단기에 많이 오른 종목의 비중',
+      why: '단기에 많이 오른 종목은 되돌림(조정) 폭도 커지기 쉬워요.' }
   };
+  // 종합 등급의 상대적 의미 (등급 카드 안에 바로 보여 줌)
+  var GMEAN = {
+    trades: [['S', '85점 이상', '지수를 크게 이기고 위험 관리도 탄탄한 계좌'], ['A', '70점 이상', '지수를 앞서고 손실 관리도 괜찮은 계좌'], ['B', '55점 이상', '지수와 비슷한 무난한 계좌'],
+      ['C', '40점 이상', '지수에 뒤처지거나 손실 관리가 아쉬운 계좌'], ['D', '40점 미만', '지수에 크게 뒤처지고 위험 관리도 부족한 계좌']],
+    hold: [['A', '80점 이상', '쏠림·과열 없이 고르게 담긴 잔고'], ['B', '60점 이상', '대체로 무난하고 한두 군데만 볼 곳이 있는 잔고'],
+      ['C', '40점 이상', '쏠림이나 과열이 눈에 띄는 잔고'], ['D', '40점 미만', '쏠림·과열이 커서 한 번에 크게 흔들릴 수 있는 잔고']]
+  };
+  /* 매수 타점 등급 (매수 건별, 공개 산정표)
+   * 네 조건(시장 상승 국면 · 정배열 · 52주 신고가 10% 이내 · 과열 아님) 충족 수: 4개 A, 3개 B, 2개 C, 0~1개 D
+   * 감점: 매수 전일 +10% 이상 급등 추격이면 한 단계, 직전 20일 평균보다 30% 이상 높은 가격이면 한 단계 (최저 D) */
+  var EG = ['A', 'B', 'C', 'D'];
+  var EG_MEAN = { A: '좋은 타점', B: '괜찮은 타점', C: '아쉬운 타점', D: '나쁜 타점' };
   var LV_KO = { bull_strong: '강한 우호', favour: '우호', neutral: '중립', caution: '경계' };
 
   var I18N = { ko: {} };  // EN 토글 대비 구조만 유지 (P1은 KO 고정)
@@ -568,13 +586,13 @@
       var i0 = idxOnOrAfter(pS, 'KR'), iE = idxOnOrBefore(pE, 'KR'), cd = 0, tot = 0;
       for (var i = Math.max(0, i0); i >= 0 && i <= iE; i++) { tot++; if (S.ff.levels[S.ff.l[i]] === 'caution') cd++; }
       var bear = BK.filter(function (b) { return b.fl.bull === 0; }).length;
-      d3.push((BU.length ? '[한국] ' : '') + '외국인 선물 레짐이 \'경계\'(분기 누적 순매수 하위 10%)인 날 이뤄진 매수 ' + caK + '건 / ' + evK.length + '건. 같은 기간 전체 거래일 중 경계일 비중은 ' + (tot ? Math.round(cd / tot * 100) : '-') + '%였어요. 매수일 레짐 분포: ' +
-        ['bull_strong', 'favour', 'neutral', 'caution'].map(function (k) { return LV_KO[k] + ' ' + (dist[k] || 0); }).join(' · ') + '. KOSPI 200일선 아래에서의 매수 ' + bear + '건.');
+      d3.push((BU.length ? '[한국] ' : '') + '외국인 선물 레짐(외국인 투자자의 선물 매매로 본 시장 분위기)이 \'경계\'(분기 누적 순매수 하위 10%)인 날 이뤄진 매수 ' + caK + '건 / ' + evK.length + '건. 같은 기간 전체 거래일 중 경계일 비중은 ' + (tot ? Math.round(cd / tot * 100) : '-') + '%였어요. 매수일 분위기 분포: ' +
+        ['bull_strong', 'favour', 'neutral', 'caution'].map(function (k) { return LV_KO[k] + ' ' + (dist[k] || 0); }).join(' · ') + '. 코스피가 200일 평균선 아래(약세 국면)였을 때의 매수 ' + bear + '건.');
     }
     if (BU.length) {
       var j0 = idxOnOrAfter(pS, 'US'), jE = idxOnOrBefore(pE, 'US'), bd = 0, tu = 0;
       for (var j = Math.max(0, j0); j >= 0 && j <= jE; j++) { tu++; if (S.cal.US.bull[j] === 0) bd++; }
-      d3.push((BK.length ? '[미국] ' : '') + 'S&P 500이 200일선 아래였던 날(전일 종가 기준) 이뤄진 매수 ' + caU + '건 / ' + evU.length + '건. 같은 기간 200일선 아래였던 거래일 비중은 ' + (tu ? Math.round(bd / tu * 100) : '-') + '%였어요.');
+      d3.push((BK.length ? '[미국] ' : '') + 'S&P 500이 200일 평균선 아래(약세 국면)였던 날(전일 종가 기준) 이뤄진 매수 ' + caU + '건 / ' + evU.length + '건. 같은 기간 200일 평균선 아래였던 거래일 비중은 ' + (tu ? Math.round(bd / tu * 100) : '-') + '%였어요.');
     }
     out.push({ key: 'regime', v: v3, lv: level('regime', v3),
       name: BU.length ? (BK.length ? '레짐 역행 매수' : '지수 레짐 역행 매수') : null,
@@ -629,7 +647,7 @@
     var bad = dx.filter(function (d) { return d.lv === 'bad'; }).length, warn = dx.filter(function (d) { return d.lv === 'warn'; }).length;
     var c = Math.max(0, 15 - 3 * bad - 1.5 * warn);
     var tot = a + b + m + c;
-    return { total: tot, grade: gradeOf(tot), parts: [['지수 대비 알파', a, 40], ['손익 구조 PF', b, 25], ['MDD 관리', m, 20], ['매매 습관', c, 15]],
+    return { total: tot, grade: gradeOf(tot), parts: [['지수 대비 성과', a, 40, '알파'], ['번 돈 vs 잃은 돈', b, 25, 'PF'], ['최대 낙폭 관리', m, 20, 'MDD'], ['매매 습관', c, 15, '습관']],
       ex: ex, exBasis: useCagr ? 'CAGR 차이' : '누적수익률 차이', pfNeutral: pf == null };
   }
 
@@ -666,7 +684,7 @@
       rx: v == null ? '' : v > DX.hheat.warn ? '단기 과열 구간에 있는 보유 비중이 높아요. 변동성이 커지기 쉬운 구간이라 종목별 대응 기준을 미리 정리해 두는 경우가 많아요.' : '단기 과열 구간에 있는 보유 비중은 높지 않아요.' });
     var cc = concentration(H.items.map(function (x) { return { code: x.code, w: x.mv }; }));
     var v5 = cc ? cc.share * 100 : null;
-    out.push({ key: 'conc', v: v5, lv: level('conc', v5),
+    out.push({ key: 'conc', v: v5, lv: level('conc', v5), grp: cc ? cc.name : null,
       desc: '평가금액 기준으로 가장 큰 업종 \'' + (cc ? esc(cc.name) : '-') + '\'가 차지하는 비중이에요. 종목마다 하나의 업종으로 묶어 계산했어요.',
       rx: v5 == null ? '' : v5 > DX.conc.warn ? '단일 업종 비중이 높으면 업종 전체 조정에 계좌가 함께 흔들려요. 업종·테마별 비중 상한을 정해 두는 방법이 있어요.' : '특정 업종으로의 쏠림은 크지 않아요.' });
     var dated = H.items.filter(function (x) { return x.dated && (x.mk === 'US' ? x.bull != null : x.lv); });
@@ -702,19 +720,26 @@
     var dx = diagTrades(R), sc = scoreTrades(R, dx), tags = styleTags(R, dx);
     var P = R.perf, KP = R.kospi, small = R.st.n < 30, short = P.days < 365;
     var root = $('#ckReport'); root.innerHTML = ''; root.hidden = false;
+    var bnm = R.M === 'US' ? 'S&P 500' : R.M === 'MIX' ? '혼합 지수' : '코스피';
     var card = {
-      grade: sc.grade, score: sc.total, verdict: verdictTrades(sc, R), tags: tags,
+      grade: sc.grade, score: sc.total, verdict: verdictTrades(sc, R), tags: tags, scale: GMEAN.trades,
+      anchor: anchorTrades(sc, R),
       kpis: [
-        ['지수 대비', (sc.ex >= 0 ? '+' : '') + sc.ex.toFixed(1) + '%p', sc.exBasis, sc.ex],
-        ['손익비 PF', R.st.pf == null ? '-' : R.st.pf === Infinity ? '손실 없음' : R.st.pf.toFixed(2), '청산 ' + R.st.n + '건', R.st.pf == null ? 0 : R.st.pf - 1],
-        ['최대 낙폭', pct(P.mdd), R.benchName + ' ' + pct(KP.mdd), 0]
+        ['지수 대비', (sc.ex >= 0 ? '+' : '') + sc.ex.toFixed(1) + '%p', sc.exBasis, sc.ex, bnm + ' 대비 더 번(+)·덜 번(-) 만큼'],
+        ['PF', R.st.pf == null ? '-' : R.st.pf === Infinity ? '손실 없음' : R.st.pf.toFixed(2), '청산 ' + R.st.n + '건', R.st.pf == null ? 0 : R.st.pf - 1, '번 돈 ÷ 잃은 돈, 1보다 크면 번 게 더 많음'],
+        ['최대 낙폭', pct(P.mdd), R.benchName + ' ' + pct(KP.mdd), 0, '고점에서 최대 몇 % 빠졌는지(MDD)']
       ],
       period: P.start + ' ~ ' + P.end, parts: sc.parts, asof: asofText({ KR: R.mkList.indexOf('KR') >= 0, US: R.mkList.indexOf('US') >= 0 }),
       note: '입력 거래 ' + R.nTrades + '건 기준' + (R.M === 'MIX' ? ' · 한국+미국' : R.M === 'US' ? ' · 미국' : '') + (small ? ' · 표본 참고용' : '') + (short ? ' · 1년 미만' : '')
     };
     root.appendChild(gradeCard(card));
     if (R.notes.length) { var w = el('section', 'ck-sec'); w.innerHTML = '<div class="ck-warns">' + R.notes.map(function (n) { return '<div class="ck-warn">' + esc(n) + '</div>'; }).join('') + '</div>'; root.appendChild(w); }
-    // B. 성과표: 단일 시장은 한 장, 혼합 계좌는 합산(혼합 지수) + 시장별(각 지수·골든셋) 분리
+    // 순서: 등급 카드 → 매수 타점 카드 → 습관 하나 → 가장 아팠던 거래 → 성과 비교 → 청산 규칙 비교 → 행동 진단 → (저장·다음 단계)
+    var X = strategyD(R);
+    root.appendChild(entrySection(X, R));
+    var hb = habitSection(X, R, dx); if (hb) root.appendChild(hb);
+    var wt = worstSection(X, R); if (wt) root.appendChild(wt);
+    // 성과표: 단일 시장은 한 장, 혼합 계좌는 합산(혼합 지수) + 시장별(각 지수·골든셋) 분리
     if (R.M !== 'MIX') root.appendChild(perfSection(R, '내 계좌 vs ' + (R.M === 'US' ? 'S&P 500' : '코스피') + ' vs 머니볼', true));
     else {
       root.appendChild(perfSection(R, '합산 계좌 vs 혼합 지수', true));
@@ -723,8 +748,15 @@
         if (Rm) root.appendChild(perfSection(Rm, (m === 'KR' ? '한국 파트: 코스피' : '미국 파트: S&P 500') + ' vs 머니볼 ' + m, false));
       });
     }
+    root.appendChild(exitSection(X, R));
     root.appendChild(dxSection(dx, '매매 습관 진단', '매수 ' + R.buys.length + '건 · 청산 ' + R.st.n + '건 기준이에요.' + (small ? ' 표본이 30건 미만이라 참고용으로 봐 주세요.' : '')));
-    root.appendChild(strategySection(R));
+  }
+  function anchorTrades(sc, R) {
+    var ex = sc.ex, b = R.benchName === 'S&P 500' ? 'S&P 500' : R.benchName === '혼합 지수' ? '혼합 지수' : '코스피';
+    var how = ex >= 10 ? '크게 앞섰어요' : ex >= 0 ? '조금 앞섰어요' : ex > -10 ? '조금 뒤처졌어요' : '크게 뒤처졌어요';
+    var mdd = Math.abs(R.perf.mdd * 100);
+    var risk = mdd <= 10 ? '중간에 빠진 폭(최대 ' + mdd.toFixed(0) + '%)도 작았어요.' : mdd < 25 ? '중간에 최대 ' + mdd.toFixed(0) + '%까지 빠진 적이 있어요.' : '중간에 최대 ' + mdd.toFixed(0) + '%까지 크게 빠진 적이 있어요.';
+    return '100점 중 ' + Math.round(sc.total) + '점. 같은 기간 ' + b + (b === '코스피' || b === '혼합 지수' ? '와' : '과') + ' 비교하면 수익은 ' + how + '. ' + risk;
   }
 
   function perfSection(R, title, main) {
@@ -735,27 +767,45 @@
     var mixNote = R.M === 'MIX' ? ' 혼합 지수 = KOSPI ' + Math.round(R.wK * 100) + '% · S&P 500 ' + Math.round(R.wU * 100) + '%(시장별 매수금액 비중)로 매일 맞춘 지수예요. 미국 금액은 기준일 환율 ' + R.fx.toLocaleString('ko-KR') + '원/달러로 고정 환산했어요(환율 변동 효과 제외).' : '';
     var curNote = R.M === 'US' ? ' 금액은 달러 기준이에요.' : '';
     b.innerHTML = '<h3>' + esc(title) + '</h3><div class="ck-sub">' + P.start + ' ~ ' + P.end + ' (' + Math.round(P.days) + '일). ' +
-      (main ? '계좌 전체가 아닌 입력된 거래 기준으로 재구성한 수치예요. 수익률은 보유 포지션의 일별 수익률을 이어 붙인 시간가중수익률이고(보유가 없던 날은 0%), 수수료·세금은 반영하지 않았어요.' : '이 시장의 거래만 따로 떼어 같은 방식으로 계산했어요.') + mixNote + curNote + '</div>' +
+      (main ? '계좌 전체가 아닌 입력된 거래 기준으로 재구성한 수치예요. 수익률은 시간가중수익률(TWR: 돈을 넣고 뺀 시점·크기와 상관없이 보유 종목의 하루하루 수익률만 이어 붙인 값, 보유가 없던 날은 0%)이고, 수수료·세금은 반영하지 않았어요.' : '이 시장의 거래만 따로 떼어 같은 방식으로 계산했어요.') + mixNote + curNote + '</div>' +
       '<div class="ck-tblwrap"><table class="ck-tbl ck-cmp"><thead><tr><th></th><th class="me">' + (R.M === 'MIX' ? '합산 계좌' : '내 계좌') + '</th><th>' + esc(R.benchName) + '<br><small>같은 기간</small></th>' +
       (G ? '<th>' + G.label + '<br><small>' + G.note + '</small></th>' : '') + '</tr></thead><tbody>' +
-      '<tr><td>누적수익률</td><td class="me ' + cls(P.cum) + '">' + pct(P.cum) + '</td><td class="' + cls(KP.cum) + '">' + pct(KP.cum) + '</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
-      '<tr><td>CAGR' + lbC + '</td><td class="me ' + cls(P.cagr) + '">' + pct(P.cagr) + '</td><td class="' + cls(KP.cagr) + '">' + pct(KP.cagr) + '</td>' + (G ? '<td class="up">+' + G.cagr.toFixed(1) + '%</td>' : '') + '</tr>' +
-      '<tr><td>MDD</td><td class="me dn">' + pct(P.mdd) + '</td><td class="dn">' + pct(KP.mdd) + '</td>' + (G ? '<td class="dn">' + G.mdd.toFixed(1) + '%</td>' : '') + '</tr>' +
-      '<tr><td>PF' + lbS + '</td><td class="me">' + pfTxt + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
-      '<tr><td>승률' + lbS + '</td><td class="me">' + (R.st.win == null ? '-' : pct(R.st.win, 0, false)) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
-      '<tr><td>손익비</td><td class="me">' + (R.st.payoff == null ? '-' : R.st.payoff.toFixed(2)) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
-      '<tr><td>실현손익</td><td class="me ' + cls(R.st.realized) + '">' + money(R.st.realized, R.cur) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
-      '<tr><td>최대 투입액 대비</td><td class="me ' + cls(R.mwr.cum) + '">' + pct(R.mwr.cum) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
-      '</tbody></table></div>' + (main ? chartSVG(R) : '') +
-      (main ? '<div class="ck-sub" style="margin-top:10px">최대 투입액 대비 = (기간 중 최대 순투입액 ' + money(R.C0, R.cur) + ' + 실현·평가손익) ÷ 최대 순투입액 - 1. PF = 수익 거래 이익 합 ÷ 손실 거래 손실 합. 손익비 = 수익 거래 평균 수익률 ÷ 손실 거래 평균 손실률. 매도 1건을 청산 거래 1건으로 보고 선입선출로 매입 단가를 맞췄어요. 청산 ' + R.st.n + '건(수익 ' + R.st.nW + ' · 손실 ' + R.st.nL + '), 미청산 보유 ' + R.open + '종목은 시세 기준일 종가로 평가했어요.</div>' : '');
+      '<tr><td>' + ez('누적수익률', '기간 전체로 몇 % 벌었는지') + '</td><td class="me ' + cls(P.cum) + '">' + pct(P.cum) + '</td><td class="' + cls(KP.cum) + '">' + pct(KP.cum) + '</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>' + ez('CAGR' + lbC, '1년으로 환산한 수익률') + '</td><td class="me ' + cls(P.cagr) + '">' + pct(P.cagr) + '</td><td class="' + cls(KP.cagr) + '">' + pct(KP.cagr) + '</td>' + (G ? '<td class="up">+' + G.cagr.toFixed(1) + '%</td>' : '') + '</tr>' +
+      '<tr><td>' + ez('MDD', '가장 높았던 때에서 최대 몇 %까지 빠졌는지') + '</td><td class="me dn">' + pct(P.mdd) + '</td><td class="dn">' + pct(KP.mdd) + '</td>' + (G ? '<td class="dn">' + G.mdd.toFixed(1) + '%</td>' : '') + '</tr>' +
+      '<tr><td>' + ez('PF' + lbS, '번 돈 합계 ÷ 잃은 돈 합계. 1보다 크면 번 게 더 많아요') + '</td><td class="me">' + pfTxt + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>' + ez('승률' + lbS, '팔았을 때 이익으로 끝난 비율') + '</td><td class="me">' + (R.st.win == null ? '-' : pct(R.st.win, 0, false)) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>' + ez('손익비', '이길 때 평균 수익 ÷ 질 때 평균 손실') + '</td><td class="me">' + (R.st.payoff == null ? '-' : R.st.payoff.toFixed(2)) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>' + ez('실현손익', '실제로 팔아서 확정된 손익') + '</td><td class="me ' + cls(R.st.realized) + '">' + money(R.st.realized, R.cur) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>' + ez('최대 투입액 대비', '가장 많이 넣었을 때 금액을 원금으로 본 수익률') + '</td><td class="me ' + cls(R.mwr.cum) + '">' + pct(R.mwr.cum) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '</tbody></table></div>' + (main ? chartSVG(R) + quadHTML(R.st) : '') +
+      (main ? '<div class="ck-sub" style="margin-top:10px">최대 투입액 대비 = (기간 중 최대 순투입액 ' + money(R.C0, R.cur) + ' + 실현·평가손익) ÷ 최대 순투입액 - 1. PF = 수익 거래 이익 합 ÷ 손실 거래 손실 합. 손익비 = 수익 거래 평균 수익률 ÷ 손실 거래 평균 손실률. 매도 1건을 청산 거래 1건으로 보고 먼저 산 것부터 판 것으로(선입선출) 매입 단가를 맞췄어요. 청산 ' + R.st.n + '건(수익 ' + R.st.nW + ' · 손실 ' + R.st.nL + '), 아직 안 판 보유 ' + R.open + '종목은 시세 기준일 종가로 평가했어요. 머니볼 골든셋 수치는 백테스트 검증치(과거 데이터로 규칙을 시험한 결과)이고 실제 운용 성과가 아니에요.</div>' : '');
     return b;
+  }
+  function ez(label, easy) { return label + '<small class="ck-ez">' + easy + '</small>'; }
+  // 승률 x 손익비 사분면: 내 위치 한 줄
+  function quadHTML(st) {
+    if (st.win == null || st.payoff == null) return '';
+    var hw = st.win >= 0.5, hp = st.payoff >= 1;
+    var Q = {
+      hh: ['자주 맞히고, 벌 때도 크게 버는 유형', '가장 이상적인 칸이에요. 청산 건수가 충분한지만 함께 봐 주세요.'],
+      lh: ['승률은 낮지만 손익비로 버는 유형', '틀리는 횟수가 많아도 이길 때 크게 가져와서 만회하는 구조예요.'],
+      hl: ['자주 맞히지만 한 번에 크게 잃는 유형', '작은 이익을 여러 번 모아도 큰 손실 한두 번에 되돌려지기 쉬운 구조예요.'],
+      ll: ['자주 틀리고, 잃을 때 더 크게 잃는 유형', '가장 아쉬운 칸이에요. 위의 타점 카드와 손절 습관을 함께 보면 원인이 보여요.']
+    };
+    var me = (hw ? 'h' : 'l') + (hp ? 'h' : 'l');
+    var cell = function (k) { return '<div class="qd-c' + (k === me ? ' on' : '') + '">' + Q[k][0] + '</div>'; };
+    return '<div class="qd"><div class="qd-g"><span class="qd-y">손익비 1 이상</span>' + cell('lh') + cell('hh') + '<span class="qd-y">손익비 1 미만</span>' + cell('ll') + cell('hl') +
+      '<span></span><span class="qd-x">승률 50% 미만</span><span class="qd-x">승률 50% 이상</span></div>' +
+      '<div class="qd-t">내 위치: 승률 <b>' + pct(st.win, 0, false) + '</b> · 손익비 <b>' + st.payoff.toFixed(2) + '</b>, <b>' + Q[me][0] + '</b>이에요. ' + Q[me][1] +
+      (st.n < 30 ? ' 청산 ' + st.n + '건이라 참고용이에요.' : '') + '</div></div>';
   }
 
   /* ---------------- D. 머니볼 전략이었다면 (체결내역 전용) ----------------
    * 진입 대조: 매수 전일 종가 기준 가격 조건 4개 (지수>200일선, 정배열 EMA20>60>120, 52주 종가 최고가 90% 이상, EMA20 이격 +15% 미만)
    * 가상 청산: 같은 매수가에서 익절 신호(이격 1.2 후 RSI14 70 하향) / 종가<EMA60 / 60거래일 중 먼저 오는 날 종가
    * 조건 비트는 px export(px_export.FLAG_DOC)에서 전체 이력으로 미리 계산해 둔 값 */
-  var VX = { tp: '익절 신호', ema: 'EMA60 이탈', time: '60거래일', open: '규칙상 보유 중' };
+  var VX = { tp: '익절 신호(크게 오른 뒤 꺾임)', ema: '60일 평균선 이탈', time: '60거래일 경과', open: '규칙상 보유 중' };
   function virtualExit(code, mi) {
     var P = S.px[code]; if (!P || !P.f) return null;
     var C = S.cal[mkOf(code)], n = P.c.length, armed = false;
@@ -782,9 +832,11 @@
       var aVal = soldV + rem * (lc != null ? lc : lot.p), cost0 = lot.q0 * lot.p;
       var aClosed = rem <= 1e-6 * Math.max(1, lot.q0);
       var v = virtualExit(code, b.mi), vRet = v && v.px != null ? v.px / lot.p - 1 : null, vClosed = !!(v && v.why !== 'open');
-      rows.push({ code: code, mk: b.mk, date: C.d[b.mi], p: lot.p, q: lot.q0, cost: cost0 * b.cv, cond: cond, pass: pass,
+      var row = { code: code, mk: b.mk, date: C.d[b.mi], p: lot.p, q: lot.q0, cost: cost0 * b.cv, cond: cond, pass: pass, fl: b.fl, hi: hiGap(code, b.mi), sold: soldQ,
         aRet: aVal / cost0 - 1, aClosed: aClosed, aHold: aClosed && soldQ ? holdW / soldQ : null, aPnl: (aVal - cost0) * b.cv,
-        v: v, vRet: vRet, vClosed: vClosed, vHold: vClosed ? days(C.d[b.mi], v.date) : null, vPnl: vRet != null ? vRet * cost0 * b.cv : null });
+        v: v, vRet: vRet, vClosed: vClosed, vHold: vClosed ? days(C.d[b.mi], v.date) : null, vPnl: vRet != null ? vRet * cost0 * b.cv : null };
+      row.eg = entryGrade(row);
+      rows.push(row);
     });
     var ev = rows.filter(function (r) { return r.pass != null; }), ps = ev.filter(function (r) { return r.pass; }), np = ev.filter(function (r) { return !r.pass; });
     var cmp = rows.filter(function (r) { return r.aClosed && r.vClosed; });
@@ -795,64 +847,221 @@
     return { rows: rows, ev: ev, ps: ps, np: np, cmp: cmp, A: A, V: V, cost: cost,
       passAvg: mean(ps.map(function (r) { return r.aRet; })), nonAvg: mean(np.map(function (r) { return r.aRet; })) };
   }
-  // 분해 코멘트: 과거형·기술형 서술만 (권유 문구 금지)
-  function strategyComments(X, cur) {
-    var out = [], d;
-    if (X.ps.length && X.np.length) {
-      d = (X.passAvg - X.nonAvg) * 100;
-      if (d >= 2) out.push('전략 가격 조건을 통과한 자리의 매수가 그렇지 않은 매수보다 평균 ' + d.toFixed(1) + '%p 좋았어요.');
-      else if (d <= -2) out.push('이번 기록에서는 전략 조건 밖의 매수가 오히려 평균 ' + Math.abs(d).toFixed(1) + '%p 좋았어요. 가격 조건만으로는 설명되지 않는 선정 기준이 통했던 것으로 보여요.');
-      else out.push('조건 통과 여부에 따른 매수 성과 차이는 크지 않았어요(' + (d >= 0 ? '+' : '') + d.toFixed(1) + '%p).');
-    } else if (X.ev.length) out.push('판정 가능한 매수 ' + X.ev.length + '건이 모두 조건 ' + (X.ps.length ? '통과' : '미통과') + ' 자리였어요.');
-    if (X.cmp.length) {
-      var rel = X.cost ? (X.V.pnl - X.A.pnl) / X.cost : 0, gap = money(Math.abs(X.V.pnl - X.A.pnl), cur);
-      var selGood = X.ev.length && X.ps.length / X.ev.length >= 0.5;
-      var losers = X.cmp.filter(function (r) { return r.aRet < 0; }), rescued = losers.filter(function (r) { return r.vRet > r.aRet + 0.01; });
-      var winners = X.cmp.filter(function (r) { return r.aRet > 0; }), more = winners.filter(function (r) { return r.vRet > r.aRet + 0.01; });
-      if (rel > 0.02 && X.A.hold != null && X.V.hold != null && X.A.hold > X.V.hold * 1.2) {
-        out.push((selGood ? '선정은 나쁘지 않았는데 청산이 늦었어요. ' : '청산이 늦었던 편이에요. ') + '같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았고, 실제 보유 기간이 규칙보다 평균 ' + Math.round(X.A.hold - X.V.hold) + '일 길었어요.' +
-          (rescued.length ? ' 손실로 끝난 ' + losers.length + '건 중 ' + rescued.length + '건은 규칙이 더 작은 손실이나 이익에서 정리했을 자리였어요.' : ''));
-      } else if (rel > 0.02 && X.A.hold != null && X.V.hold != null && X.V.hold > X.A.hold) {
-        out.push('수익이 더 이어질 수 있던 자리에서 일찍 내린 경우가 많았어요. 같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았고, 규칙의 평균 보유일은 ' + Math.round(X.V.hold) + '일로 실제(' + Math.round(X.A.hold) + '일)보다 길었어요.' +
-          (more.length ? ' 수익으로 끝난 ' + winners.length + '건 중 ' + more.length + '건은 규칙이 더 큰 수익에서 정리했을 자리였어요.' : ''));
-      } else if (rel > 0.02) {
-        out.push('같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았어요. 보유 기간은 비슷했고, 차이는 어느 가격에서 정리했는지에서 났어요.');
-      } else if (rel < -0.02) {
-        out.push('청산은 기계적 규칙보다 잘했어요. 같은 매수에 규칙을 적용했다면 손익이 ' + gap + ' 적었을 거예요.' +
-          (X.np.length > X.ps.length && X.nonAvg != null && X.nonAvg < 0 ? ' 아쉬웠던 쪽은 조건 밖 자리에서의 매수였어요.' : ''));
-      } else out.push('청산 성과는 규칙을 적용한 결과와 비슷했어요(차이 ' + gap + ').');
+  // 52주(250거래일) 종가 최고가 대비 매수 전일 종가 위치 (-0.23 = 최고가보다 23% 아래)
+  function hiGap(code, mi) {
+    var c1 = closeAt(code, mi - 1), mx = null;
+    if (c1 == null) return null;
+    for (var j = Math.max(0, mi - 250); j < mi; j++) { var v = closeAt(code, j); if (v != null && (mx == null || v > mx)) mx = v; }
+    return mx ? c1 / mx - 1 : null;
+  }
+  function entryGrade(r) {
+    if (!r.cond) return { g: null };
+    var c = r.cond, met = (c.reg ? 1 : 0) + (c.align ? 1 : 0) + (c.high ? 1 : 0) + (c.cool ? 1 : 0);
+    var base = met === 4 ? 0 : met === 3 ? 1 : met === 2 ? 2 : 3;
+    var chase = r.fl.prev != null && r.fl.prev >= 0.10, hot = r.fl.gap != null && r.fl.gap >= 0.30;
+    return { g: EG[Math.min(3, base + (chase ? 1 : 0) + (hot ? 1 : 0))], base: EG[base], met: met, chase: chase, hot: hot };
+  }
+  function ixName(mk) { return mk === 'US' ? 'S&P 500' : '코스피'; }
+  function ixSubj(mk) { return mk === 'US' ? 'S&P 500이' : '코스피가'; }
+  function dShort(d) { return String(d || '').slice(2).replace(/-/g, '.'); }
+  function rowName(r) { return r.mk === 'US' ? longName(r.code) : nameOf(r.code); }
+  // 타점 근거 서술: 실제 조건 판정과 실제 시세로 계산한 수치만 쓴다 (미검증 통계 인용 금지)
+  function entryWhy(r) {
+    var E = r.eg, f = r.fl, out = [];
+    if (!E.g) return ['매수 전 시세 이력이 부족해(상장 후 120거래일 미만이거나 시세 없음) 조건을 판정하지 못했어요.'];
+    if (E.met === 4) out.push('네 가지 진입 조건(시장 상승 국면 · 정배열 상승 추세 · 52주 신고가 근처 · 과열 아님)을 모두 갖춘 자리였어요. 머니볼 전략이 사는 자리와 같은 조건이에요.');
+    else {
+      var ok = [];
+      if (r.cond.reg) ok.push('시장 상승 국면'); if (r.cond.align) ok.push('정배열'); if (r.cond.high) ok.push('신고가 근처'); if (r.cond.cool) ok.push('과열 아님');
+      out.push('네 가지 진입 조건 중 ' + E.met + '개만 갖춘 자리였어요' + (ok.length ? '(지켜진 조건: ' + ok.join(' · ') + ').' : '.'));
+      if (!r.cond.reg) out.push('매수 전날 ' + ixSubj(r.mk) + ' 200일 평균선 아래에 있었어요. 시장 전체가 약세 국면이었다는 뜻이에요.');
+      if (!r.cond.align) out.push('20일·60일·120일 평균선이 위에서부터 차례로 놓인 상승 추세(정배열)가 아니었어요. 오르는 흐름이 아직 확인되지 않은 자리였어요.');
+      if (!r.cond.high) out.push(r.hi != null && r.hi < -0.10 ? '주가가 52주 최고가보다 ' + Math.round(-r.hi * 100) + '% 아래에 있었어요. 신고가 근처에서 버티는 강한 종목이 아니었어요.' : '주가가 52주 최고가에서 10% 넘게 떨어져 있었어요. 신고가 근처의 강한 종목이 아니었어요.');
+      if (!r.cond.cool) out.push('전날 종가가 단기 평균선(20일 지수이동평균)보다 15% 넘게 높은, 많이 달아오른 자리였어요' + (f.gap != null && f.gap > 0.15 ? '(매수가는 직전 20일 평균보다 ' + pct(f.gap) + ').' : '.'));
     }
+    if (E.chase) out.push('매수 전날 ' + pct(f.prev) + ' 급등한 직후의 추격 매수였어요. 머니볼 공개 모의투자 77건 부검에서도 전일 급등 추격이 주요 손실 요인으로 확인돼, 한 단계 낮췄어요.');
+    if (E.hot) out.push('직전 20일 평균보다 ' + pct(f.gap) + ' 높은 가격이라 과열이 심해서 한 단계 더 낮췄어요.');
+    if (E.g === 'A') out.push('추격도 과열도 아니었어요. 기다렸다가 좋은 자리에서 산 매수예요.');
+    if (r.mk !== 'US' && f.lv === 'caution') out.push('이날 외국인 선물 흐름(시장 분위기 지표)도 \'경계\' 단계였어요.');
     return out;
   }
-  function strategySection(R) {
-    var X = strategyD(R), s = el('section', 'ck-sec ck-strat'), cur = R.cur, refLbl = X.cmp.length < 10 ? '<span class="ck-lbl">참고용</span>' : '';
-    var nNa = X.rows.length - X.ev.length;
-    var head = '매수 ' + X.rows.length + '건 중 <b>' + X.ps.length + '건</b>이 전략 가격 조건을 통과한 자리였어요.' +
-      (X.ps.length || X.np.length ? ' 통과 매수 평균 <b class="' + cls(X.passAvg) + '">' + (X.passAvg == null ? '-' : pct(X.passAvg)) + '</b>, 비통과 평균 <b class="' + cls(X.nonAvg) + '">' + (X.nonAvg == null ? '-' : pct(X.nonAvg)) + '</b>.' : '') +
-      (nNa ? ' 매수 전 시세 이력이 부족해 판정하지 못한 ' + nNa + '건은 통과·비통과 집계에서 뺐어요.' : '');
-    var cm = strategyComments(X, cur);
-    var cmpT = X.cmp.length ? '<div class="ck-tblwrap"><table class="ck-tbl ck-cmp ck-vx"><thead><tr><th>같은 매수 ' + X.cmp.length + '건' + refLbl + '</th><th class="me">실제 매매</th><th>규칙대로 청산했다면</th></tr></thead><tbody>' +
+  function entryOutcome(r, cur) {
+    var o;
+    if (r.aClosed) o = '결과: 전량 매도로 <b class="' + cls(r.aRet) + '">' + pct(r.aRet) + '</b> 마무리' + (r.aHold != null ? '(평균 보유 ' + Math.round(r.aHold) + '일)' : '') + '했어요.';
+    else if (r.sold > 0) o = '결과: 일부를 팔았고, 남은 수량을 시세 기준일 종가로 치면 합계 <b class="' + cls(r.aRet) + '">' + pct(r.aRet) + '</b>예요.';
+    else o = '결과: 아직 보유 중이고, 시세 기준일 종가로 치면 <b class="' + cls(r.aRet) + '">' + pct(r.aRet) + '</b>예요.';
+    o += ' <span class="eg-amt">(' + (r.aPnl >= 0 ? '+' : '') + money(r.aPnl, cur) + ')</span>';
+    if (r.v && r.vRet != null) o += '<br><span class="eg-rule">머니볼 청산 규칙으로는 ' + (r.v.why === 'open' ? '아직 보유 구간이에요(기준일 ' + pct(r.vRet) + ').' : VX[r.v.why] + '(' + dShort(r.v.date) + ')에서 ' + pct(r.vRet) + '로 정리됐을 자리예요.') + '</span>';
+    return o;
+  }
+  function egCard(r, R) {
+    var g = r.eg.g, chips = r.cond ? [['시장 상승 국면', r.cond.reg], ['정배열', r.cond.align], ['신고가 근처', r.cond.high], ['과열 아님', r.cond.cool]].map(function (c) { return '<span class="eg-ch' + (c[1] ? ' on' : '') + '">' + (c[1] ? '✓ ' : '✕ ') + c[0] + '</span>'; }).join('') +
+      (r.eg.chase ? '<span class="eg-ch pen">전일 급등 추격</span>' : '') + (r.eg.hot ? '<span class="eg-ch pen">과열 심함</span>' : '') : '';
+    return '<article class="eg-card g-' + (g || 'na') + '"><div class="eg-h"><span class="eg-g">' + (g || '-') + '</span><div class="eg-t"><b>' + esc(rowName(r)) + (R.M === 'MIX' ? ' ' + mkBadge(r.code) : '') + '</b>' +
+      '<span>' + dShort(r.date) + ' 매수 · ' + (g ? EG_MEAN[g] : '판정 불가') + '</span></div>' +
+      '<div class="eg-r ' + cls(r.aRet) + '">' + pct(r.aRet) + '<small>' + (r.aClosed ? '매도 완료' : '보유 중') + '</small></div></div>' +
+      (chips ? '<div class="eg-chips">' + chips + '</div>' : '') +
+      '<ul class="eg-why">' + entryWhy(r).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+      '<div class="eg-out">' + entryOutcome(r, R.cur) + '</div></article>';
+  }
+  var EG_RANK = { A: 0, B: 1, C: 2, D: 3 };
+  function egSort(rows, how) {
+    var rk = function (r) { return r.eg.g ? EG_RANK[r.eg.g] : 9; };
+    return rows.slice().sort(function (a, b) {
+      if (how === 'date') return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+      var d = how === 'best' ? rk(a) - rk(b) : (rk(a) === 9 ? 9 : 3 - rk(a)) - (rk(b) === 9 ? 9 : 3 - rk(b));
+      return d || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    });
+  }
+  function selComment(X) {
+    if (X.ps.length && X.np.length) {
+      var d = (X.passAvg - X.nonAvg) * 100;
+      if (d >= 2) return '네 조건을 모두 갖춘 자리의 매수가 그렇지 않은 매수보다 평균 ' + d.toFixed(1) + '%p 좋았어요.';
+      if (d <= -2) return '이번 기록에서는 조건 밖의 매수가 오히려 평균 ' + Math.abs(d).toFixed(1) + '%p 좋았어요. 가격 조건만으로는 설명되지 않는 선정 기준이 통했던 것으로 보여요.';
+      return '네 조건을 갖췄는지에 따른 매수 성과 차이는 크지 않았어요(' + (d >= 0 ? '+' : '') + d.toFixed(1) + '%p).';
+    }
+    return '';
+  }
+  function entrySection(X, R) {
+    var s = el('section', 'ck-sec ck-eg'), rows = X.rows, cnt = { A: 0, B: 0, C: 0, D: 0 }, na = 0;
+    rows.forEach(function (r) { if (r.eg.g) cnt[r.eg.g]++; else na++; });
+    var good = rows.filter(function (r) { return r.eg.g === 'A' || r.eg.g === 'B'; }), weak = rows.filter(function (r) { return r.eg.g === 'C' || r.eg.g === 'D'; });
+    var avg = function (a) { return mean(a.map(function (r) { return r.aRet; })); };
+    var gs = R.mkList.map(function (m) { var G = GOLDS[m]; return m + ' ' + G.note.replace(' 백테스트 검증치', '') + ' 연 +' + G.cagr + '%(최대 낙폭 ' + G.mdd + '%)'; }).join(', ');
+    var tot = rows.length || 1;
+    var bar = '<div class="eg-bar">' + EG.map(function (g) { return cnt[g] ? '<i class="g-' + g + '" style="flex:' + cnt[g] + '"></i>' : ''; }).join('') + (na ? '<i class="g-na" style="flex:' + na + '"></i>' : '') + '</div>';
+    var leg = '<div class="eg-leg">' + EG.map(function (g) { return '<span><i class="g-' + g + '"></i>' + g + ' ' + EG_MEAN[g] + ' <b>' + cnt[g] + '</b></span>'; }).join('') + (na ? '<span><i class="g-na"></i>판정 불가 <b>' + na + '</b></span>' : '') + '</div>';
+    var sum = [];
+    if (good.length) sum.push('좋은 타점(A·B) ' + good.length + '건의 평균 결과는 <b class="' + cls(avg(good)) + '">' + pct(avg(good)) + '</b>');
+    if (weak.length) sum.push('아쉬운 타점(C·D) ' + weak.length + '건은 <b class="' + cls(avg(weak)) + '">' + pct(avg(weak)) + '</b>');
+    var sc = selComment(X);
+    var table = '<details class="eg-rule-t"><summary>등급은 이렇게 매겨요</summary><div class="ck-tblwrap"><table class="ck-tbl"><thead><tr><th>등급</th><th>기준</th></tr></thead><tbody>' +
+      '<tr><td><b>A</b> 좋은 타점</td><td>네 조건 모두 충족</td></tr><tr><td><b>B</b> 괜찮은 타점</td><td>네 조건 중 3개 충족</td></tr><tr><td><b>C</b> 아쉬운 타점</td><td>2개 충족</td></tr><tr><td><b>D</b> 나쁜 타점</td><td>0~1개 충족</td></tr>' +
+      '<tr><td>감점</td><td>매수 전날 +10% 이상 급등한 종목을 따라 샀으면 한 단계, 직전 20일 평균보다 30% 이상 높은 가격이면 한 단계 더 낮춰요(최저 D).</td></tr></tbody></table></div>' +
+      '<ul class="eg-cond"><li><b>시장 상승 국면</b>: 매수 전날 ' + (R.mkList.indexOf('US') >= 0 ? (R.mkList.indexOf('KR') >= 0 ? '코스피(미국 주식은 S&P 500)' : 'S&P 500') : '코스피') + '가 200일 평균선 위</li>' +
+      '<li><b>정배열</b>: 20일·60일·120일 지수이동평균이 위에서부터 차례로 놓인 상승 추세</li>' +
+      '<li><b>신고가 근처</b>: 최근 52주(250거래일) 종가 최고가의 90% 이상</li>' +
+      '<li><b>과열 아님</b>: 종가가 20일 지수이동평균보다 15% 넘게 높지 않음</li></ul>' +
+      '<div class="ck-sub">모두 매수 전날 종가 기준이에요. 감점 근거인 전일 급등 추격은 머니볼 공개 모의투자 77건을 부검해 패배 요인으로 검출된 항목이에요.</div></details>';
+    s.innerHTML = '<div class="eg-k">ENTRY REPORT</div><h3>내 매수 타점 성적표</h3>' +
+      '<div class="ck-sub">매수할 때마다 그 자리가 좋은 타점이었는지 A~D로 매기고, 왜 그 등급인지 적었어요. 기준은 머니볼 전략이 사는 자리의 네 가지 조건이에요. 이 조건들을 지켜서 나온 백테스트 검증치가 ' + gs + '예요(과거 데이터로 시험한 결과이며 실제 운용 성과가 아니에요).</div>' +
+      bar + leg +
+      (sum.length || sc ? '<div class="vx-head">' + (sum.length ? sum.join(', ') + '였어요. ' : '') + sc + '</div>' : '') +
+      table +
+      '<div class="eg-sortbar" role="group" aria-label="정렬"><button type="button" data-s="worst" class="on">아쉬운 타점부터</button><button type="button" data-s="best">좋은 타점부터</button><button type="button" data-s="date">최근 매수부터</button></div>' +
+      '<div class="eg-list"></div>' +
+      '<div class="ck-sub vx-disc">수익률은 매도분은 체결가, 남은 수량은 시세 기준일 종가로 계산했어요(수수료·세금 제외). 과거 기록을 조건과 비교한 통계이며 특정 종목의 매수·매도 권유가 아니에요.</div>';
+    var list = s.querySelector('.eg-list');
+    var draw = function (how) {
+      var srt = egSort(rows, how), first = srt.slice(0, 4), rest = srt.slice(4);
+      list.innerHTML = first.map(function (r) { return egCard(r, R); }).join('') +
+        (rest.length ? '<details class="eg-more"><summary>나머지 ' + rest.length + '건 더 보기</summary>' + rest.map(function (r) { return egCard(r, R); }).join('') + '</details>' : '');
+    };
+    s.querySelectorAll('.eg-sortbar button').forEach(function (b) {
+      b.addEventListener('click', function () { s.querySelectorAll('.eg-sortbar button').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(b.dataset.s); });
+    });
+    draw('worst');
+    return s;
+  }
+
+  /* 이 습관 하나만 고쳤다면: 진단 위험 항목 중 해당 매수들의 손실 합이 가장 큰 것 하나를 빼고 매수 손익률을 다시 계산
+   * 매수 손익률 = 매수 건별 손익(매도분 체결가, 남은 수량 기준일 종가) 합 ÷ 매수 금액 합 */
+  function habitCalc(X, R, dx) {
+    var rows = X.rows, mixed = R.M === 'MIX';
+    var sum = function (a, k) { return a.reduce(function (s, r) { return s + r[k]; }, 0); };
+    var regNm = mixed ? '시장 분위기가 나빴던 날 산 매수' : R.M === 'US' ? 'S&P 500이 200일 평균선 아래일 때 산 매수' : '외국인 선물 흐름이 \'경계\'였던 날 산 매수';
+    var C = [
+      { key: 'chase', name: '전일 급등 추격 매수', f: function (r) { return r.fl.prev != null && r.fl.prev >= 0.10; } },
+      { key: 'heat', name: '20일 평균보다 15% 넘게 오른 가격에 산 매수', f: function (r) { return r.fl.gap != null && r.fl.gap > 0.15; } },
+      { key: 'regime', name: regNm, f: function (r) { return r.mk === 'US' ? r.fl.bull === 0 : r.fl.lv === 'caution'; } }
+    ];
+    var all = { pnl: sum(rows, 'aPnl'), cost: sum(rows, 'cost') };
+    var lvOf = {}; dx.forEach(function (d) { lvOf[d.key] = d.lv; });
+    var allIn = [];
+    var res = C.map(function (c) {
+      var ex = rows.filter(c.f), keep = rows.filter(function (r) { return !c.f(r); });
+      if (ex.length && !keep.length) allIn.push(c.name);
+      if (!ex.length || !keep.length) return null;
+      var kp = sum(keep, 'aPnl'), kc = sum(keep, 'cost'), ep = sum(ex, 'aPnl');
+      return { key: c.key, name: c.name, n: ex.length, nKeep: keep.length, exPnl: ep, before: all.pnl / all.cost, after: kp / kc, lv: lvOf[c.key] };
+    }).filter(function (x) { return x && x.exPnl < 0; });
+    if (!res.length) return { none: true, allIn: allIn };
+    var risky = res.filter(function (x) { return (x.lv === 'bad' || x.lv === 'warn') && x.after > x.before; });
+    var pool = risky.length ? risky : res.filter(function (x) { return x.after - x.before >= 0.01; });
+    if (!pool.length) return { none: true, allIn: allIn };
+    pool.sort(function (a, b) { return (b.after - b.before) - (a.after - a.before) || a.exPnl - b.exPnl; });
+    var h = pool[0]; h.risky = risky.length > 0; h.allIn = allIn; return h;
+  }
+  function habitSection(X, R, dx) {
+    if (X.rows.length < 2) return null;
+    var h = habitCalc(X, R, dx), s = el('section', 'ck-sec ck-habit');
+    if (h.none) {
+      s.innerHTML = '<div class="eg-k">ONE HABIT</div><h3>이 습관 하나만 고쳤다면</h3>' + (h.allIn.length ?
+        '<p class="hb-p"><b>' + esc(h.allIn.join(', ')) + '</b>가 모든 매수에 해당돼서, 빼고 다시 계산할 수 있는 거래가 남지 않았어요. 이 습관 자체가 매매 방식의 중심이었다는 뜻이에요. 위 타점 카드에서 이 조건에 걸린 매수들의 결과를 확인해 보세요.</p>' :
+        '<p class="hb-p">급등 추격 · 과열 진입 · 시장이 나쁠 때 매수, 이 세 습관 중 빼고 다시 계산했을 때 결과가 나아지는 항목이 없었어요. 아래 진단에서 주의로 나온 습관이 있더라도, 이번 기록에서는 그 매수들이 전체 결과를 끌어내리지 않았다는 뜻이에요.</p>');
+      return s;
+    }
+    s.innerHTML = '<div class="eg-k">ONE HABIT</div><h3>이 습관 하나만 고쳤다면</h3>' +
+      '<p class="hb-p"><b>' + esc(h.name) + ' ' + h.n + '건</b>을 빼고 계산하면, 전체 매수 손익률이 이렇게 바뀌어요.</p>' +
+      '<div class="hb-nums"><div><span>지금</span><b class="' + cls(h.before) + '">' + pct(h.before) + '</b></div><i aria-hidden="true">→</i><div><span>' + h.n + '건 빼고</span><b class="' + cls(h.after) + '">' + pct(h.after) + '</b></div></div>' +
+      '<p class="hb-p">그 ' + h.n + '건에서만 <b class="dn">' + money(h.exPnl, R.cur) + '</b> 손실이 났어요.' + (h.risky ? ' 아래 매매 습관 진단에서도 주의 이상으로 나온 항목이에요.' : ' 진단 기준으로는 주의 수준이 아니었지만, 빼고 계산했을 때 가장 크게 나아지는 습관이에요.') +
+        (h.allIn.length ? ' 참고로 ' + esc(h.allIn.join(', ')) + '는 모든 매수에 해당돼서 따로 빼서 계산할 수 없었어요.' : '') + '</p>' +
+      '<div class="ck-sub">전체 매수 손익률 = 매수 건별 손익 합 ÷ 매수 금액 합(매도분은 체결가, 남은 수량은 기준일 종가). 위 성적표의 누적수익률(시간가중)과는 계산 방식이 달라 숫자가 다를 수 있어요. 지난 기록을 다시 계산한 것이며 앞으로의 성과를 뜻하지 않아요.</div>';
+    return s;
+  }
+  // 가장 아팠던 거래: 손실 금액이 가장 큰 매수 1건 미니 해부
+  function worstSection(X, R) {
+    var L = X.rows.filter(function (r) { return r.aPnl < 0; });
+    if (!L.length) return null;
+    var w = L.slice().sort(function (a, b) { return a.aPnl - b.aPnl; })[0];
+    var asof = S.cal[w.mk].asof, hold = w.aClosed ? w.aHold : days(w.date, asof);
+    var g = w.eg.g, s = el('section', 'ck-sec ck-worst');
+    var why = w.eg.g === 'A' ? ['매수 당시 네 가지 진입 조건을 모두 갖춘 좋은 타점이었어요. 타점이 좋아도 이후 흐름이 나쁘면 손실이 날 수 있고, 이런 거래는 어디서 파느냐가 결과를 갈라요.'] :
+      entryWhy(w).filter(function (t) { return !/^네 가지 진입 조건 중/.test(t); });
+    s.innerHTML = '<div class="eg-k">WORST TRADE</div><h3>가장 아팠던 거래</h3>' +
+      '<div class="wt-h"><span class="eg-g g-' + (g || 'na') + '">' + (g || '-') + '</span><div class="eg-t"><b>' + esc(rowName(w)) + '</b><span>' + dShort(w.date) + ' 매수 · 타점 ' + (g ? g + '등급(' + EG_MEAN[g] + ')' : '판정 불가') + '</span></div></div>' +
+      '<div class="wt-g"><div><span>손실률</span><b class="dn">' + pct(w.aRet) + '</b></div><div><span>손실 금액</span><b class="dn">' + money(w.aPnl, R.cur) + '</b></div>' +
+      '<div><span>' + (w.aClosed ? '보유 기간' : '보유 중') + '</span><b>' + (hold != null ? Math.round(hold) + '일' + (w.aClosed ? '' : '째') : '-') + '</b></div><div><span>지켜진 조건</span><b>' + (w.cond ? w.eg.met + ' / 4' : '-') + '</b></div></div>' +
+      '<ul class="eg-why">' + (why.length ? why : ['매수 당시 네 조건은 갖춘 자리였어요. 타점보다는 매수 뒤 흐름이 나빴던 경우예요.']).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+      (w.v && w.vRet != null ? '<div class="eg-out"><span class="eg-rule">머니볼 청산 규칙으로는 ' + (w.v.why === 'open' ? '아직 보유 구간이에요(기준일 ' + pct(w.vRet) + ').' : VX[w.v.why] + '(' + dShort(w.v.date) + ')에서 ' + pct(w.vRet) + '로 정리됐을 자리예요.') + '</span></div>' : '');
+    return s;
+  }
+  // 청산 비교: 같은 매수에 머니볼 청산 규칙을 적용한 결과와 실제 매매 비교
+  function exitComments(X, cur) {
+    var out = [];
+    if (!X.cmp.length) return out;
+    var rel = X.cost ? (X.V.pnl - X.A.pnl) / X.cost : 0, gap = money(Math.abs(X.V.pnl - X.A.pnl), cur);
+    var selGood = X.ev.length && X.ps.length / X.ev.length >= 0.5;
+    var losers = X.cmp.filter(function (r) { return r.aRet < 0; }), rescued = losers.filter(function (r) { return r.vRet > r.aRet + 0.01; });
+    var winners = X.cmp.filter(function (r) { return r.aRet > 0; }), more = winners.filter(function (r) { return r.vRet > r.aRet + 0.01; });
+    if (rel > 0.02 && X.A.hold != null && X.V.hold != null && X.A.hold > X.V.hold * 1.2) {
+      out.push((selGood ? '고르기는 나쁘지 않았는데 파는 게 늦었어요. ' : '파는 시점이 늦었던 편이에요. ') + '같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았고, 실제 보유 기간이 규칙보다 평균 ' + Math.round(X.A.hold - X.V.hold) + '일 길었어요.' +
+        (rescued.length ? ' 손실로 끝난 ' + losers.length + '건 중 ' + rescued.length + '건은 규칙이 더 작은 손실이나 이익에서 정리했을 자리였어요.' : ''));
+    } else if (rel > 0.02 && X.A.hold != null && X.V.hold != null && X.V.hold > X.A.hold) {
+      out.push('수익이 더 이어질 수 있던 자리에서 일찍 판 경우가 많았어요. 같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았고, 규칙의 평균 보유일은 ' + Math.round(X.V.hold) + '일로 실제(' + Math.round(X.A.hold) + '일)보다 길었어요.' +
+        (more.length ? ' 수익으로 끝난 ' + winners.length + '건 중 ' + more.length + '건은 규칙이 더 큰 수익에서 정리했을 자리였어요.' : ''));
+    } else if (rel > 0.02) {
+      out.push('같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았어요. 보유 기간은 비슷했고, 차이는 어느 가격에서 팔았는지에서 났어요.');
+    } else if (rel < -0.02) {
+      out.push('파는 건 기계적 규칙보다 잘했어요. 같은 매수에 규칙을 적용했다면 손익이 ' + gap + ' 적었을 거예요.' +
+        (X.np.length > X.ps.length && X.nonAvg != null && X.nonAvg < 0 ? ' 아쉬웠던 쪽은 조건 밖 자리에서의 매수였어요.' : ''));
+    } else out.push('파는 시점의 성과는 규칙을 적용한 결과와 비슷했어요(차이 ' + gap + ').');
+    return out;
+  }
+  function exitSection(X, R) {
+    var s = el('section', 'ck-sec ck-strat'), cur = R.cur, refLbl = X.cmp.length < 10 ? '<span class="ck-lbl">참고용</span>' : '';
+    var cm = exitComments(X, cur);
+    var cmpT = X.cmp.length ? '<div class="ck-tblwrap"><table class="ck-tbl ck-cmp ck-vx"><thead><tr><th>같은 매수 ' + X.cmp.length + '건' + refLbl + '</th><th class="me">실제 매매</th><th>규칙대로 팔았다면</th></tr></thead><tbody>' +
       '<tr><td>총 손익</td><td class="me ' + cls(X.A.pnl) + '">' + money(X.A.pnl, cur) + '</td><td class="' + cls(X.V.pnl) + '">' + money(X.V.pnl, cur) + '</td></tr>' +
-      '<tr><td>승률</td><td class="me">' + (X.A.win == null ? '-' : pct(X.A.win, 0, false)) + '</td><td>' + (X.V.win == null ? '-' : pct(X.V.win, 0, false)) + '</td></tr>' +
+      '<tr><td>' + ez('승률', '이익으로 끝난 비율') + '</td><td class="me">' + (X.A.win == null ? '-' : pct(X.A.win, 0, false)) + '</td><td>' + (X.V.win == null ? '-' : pct(X.V.win, 0, false)) + '</td></tr>' +
       '<tr><td>평균 보유일</td><td class="me">' + (X.A.hold == null ? '-' : Math.round(X.A.hold) + '일') + '</td><td>' + (X.V.hold == null ? '-' : Math.round(X.V.hold) + '일') + '</td></tr>' +
-      '</tbody></table></div><div class="ck-sub">실제 매매에서 전량 매도가 끝났고 규칙상 청산일도 시세 기준일 이전인 매수만 비교했어요. 보유일은 달력 일수예요.</div>' :
-      '<div class="ck-sub">실제로 전량 매도까지 끝난 매수가 아직 없어 청산 비교는 생략했어요.</div>';
-    var ck = function (b, t) { return '<i class="vx-c' + (b ? ' on' : '') + '" title="' + t + '">' + (b ? '✓' : '·') + '</i>'; };
-    var list = X.rows.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).map(function (r) {
-      var badge = r.pass == null ? '<span class="vx-b na">판정 불가</span>' : r.pass ? '<span class="vx-b ok">통과</span>' : '<span class="vx-b no">미통과</span>';
-      var conds = r.cond ? ck(r.cond.reg, '지수 200일선 위') + ck(r.cond.align, '정배열') + ck(r.cond.high, '52주 고점 10% 이내') + ck(r.cond.cool, '과열 아님') : '<span class="vx-na">-</span>';
-      var vtxt = r.v ? VX[r.v.why] + (r.v.why !== 'open' ? '<small>' + r.v.date.slice(2).replace(/-/g, '.') + '</small>' : '') : '-';
-      return '<tr><td class="c-d">' + r.date.slice(2).replace(/-/g, '.') + '</td><td class="c-nm">' + esc(r.mk === 'US' ? r.code : nameOf(r.code)) + (R.M === 'MIX' ? ' ' + mkBadge(r.code) : '') + '</td><td class="c-cd">' + conds + '</td><td>' + badge + '</td>' +
-        '<td class="' + cls(r.aRet) + '">' + pct(r.aRet) + (r.aClosed ? '' : '<small>보유 중</small>') + '</td><td class="c-vx">' + vtxt + '</td><td class="' + cls(r.vRet) + '">' + (r.vRet == null ? '-' : pct(r.vRet)) + '</td></tr>';
-    }).join('');
-    s.innerHTML = '<h3>머니볼 전략이었다면</h3>' +
-      '<div class="ck-sub">같은 매수를 머니볼 전략의 가격 조건과 청산 규칙에 대 봤어요. 가격 조건 기반 근사이며 실제 전략의 실적 필터는 제외했어요.</div>' +
-      '<div class="vx-head">' + head + '</div>' +
+      '</tbody></table></div><div class="ck-sub">실제로 전량 매도가 끝났고 규칙상 파는 날도 시세 기준일 이전인 매수만 비교했어요. 보유일은 달력 일수예요.</div>' :
+      '<div class="ck-sub">실제로 전량 매도까지 끝난 매수가 아직 없어 파는 시점 비교는 생략했어요.</div>';
+    s.innerHTML = '<h3>파는 시점: 머니볼 청산 규칙과 비교</h3>' +
+      '<div class="ck-sub">같은 매수를 머니볼 전략의 파는 규칙(먼저 오는 것: 많이 오른 뒤 꺾이는 익절 신호 · 60일 평균선 아래로 내려옴 · 60거래일 경과)에 대 봤어요. 실제 전략의 실적 필터는 빼고 가격 조건만 쓴 근사예요.</div>' +
       (cm.length ? '<ul class="vx-cm">' + cm.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '') +
       cmpT +
-      '<details class="vx-list"><summary>매수별 대조 보기 (' + X.rows.length + '건)</summary><div class="vx-legend">조건 순서: 지수 200일선 위 · 정배열 · 52주 고점 10% 이내 · 과열 아님. 실제 수익률은 매도분은 체결가, 남은 수량은 기준일 종가로 계산했어요.</div>' +
-      '<div class="ck-tblwrap vx-scroll"><table class="ck-tbl vx-tbl"><thead><tr><th>매수일</th><th>종목</th><th>조건</th><th>판정</th><th>실제</th><th>규칙 청산</th><th>규칙 수익률</th></tr></thead><tbody>' + list + '</tbody></table></div></details>' +
-      '<div class="ck-sub vx-disc">판정은 매수 전일 종가 기준이고, 규칙 청산은 신호가 난 날 종가에 판 것으로 계산했어요(수수료·세금 제외). 과거 기록을 규칙과 비교한 통계이며 특정 종목의 매수·매도 권유가 아니에요.</div>';
+      '<div class="ck-sub vx-disc">규칙 청산은 신호가 난 날 종가에 판 것으로 계산했어요(수수료·세금 제외). 과거 기록을 규칙과 비교한 통계이며 특정 종목의 매수·매도 권유가 아니에요.</div>';
     return s;
   }
 
@@ -866,13 +1075,14 @@
     tags.push('잔고 약식');
     var asof = asofText(mks);
     root.appendChild(gradeCard({
-      grade: sc.grade, score: sc.total, verdict: '보유 구성만 보고 낸 약식 진단이에요. 성과 데이터가 없어 S 등급은 드리지 않아요.', tags: tags,
-      kpis: [['평가수익률', pct(H.ret), '시세 기준일 종가', H.ret], ['상위 업종 비중', cc.v == null ? '-' : Math.round(cc.v) + '%', '', 0], ['보유 과열도', hh.v == null ? '-' : Math.round(hh.v) + '%', '20일선 +15% 초과', 0]],
+      grade: sc.grade, score: sc.total, verdict: '보유 구성만 보고 낸 약식 진단이에요. 성과 데이터가 없어 S 등급은 드리지 않아요.', tags: tags, scale: GMEAN.hold,
+      anchor: '100점 중 ' + Math.round(sc.total) + '점. 수익이 얼마였는지가 아니라, 지금 담긴 종목들이 한 업종에 몰려 있거나 단기에 과열돼 있지 않은지를 본 점수예요.',
+      kpis: [['평가수익률', pct(H.ret), '시세 기준일 종가', H.ret, '지금 팔면 몇 %인지'], ['상위 업종 비중', cc.v == null ? '-' : Math.round(cc.v) + '%', cc.grp ? cc.grp : '', 0, '한 업종에 얼마나 몰려 있는지'], ['보유 과열도', hh.v == null ? '-' : Math.round(hh.v) + '%', '20일 평균 +15% 초과', 0, '단기에 많이 오른 종목의 비중']],
       period: asof + ' 기준', parts: null, asof: asof, note: '보유 ' + H.items.length + '종목 · 약식'
     }));
     if (H.notes.length) { var w = el('section', 'ck-sec'); w.innerHTML = '<div class="ck-warns">' + H.notes.map(function (n) { return '<div class="ck-warn">' + esc(n) + '</div>'; }).join('') + '</div>'; root.appendChild(w); }
     var t = el('section', 'ck-sec');
-    t.innerHTML = '<h3>보유 현황</h3><div class="ck-sub">입력한 잔고를 시세 기준일(' + asof + ') 종가로 평가했어요.' + (H.cur === 'USD' ? ' 금액은 달러 기준이에요.' : '') + '</div><div class="ck-tblwrap"><table class="ck-tbl ck-hold"><thead><tr><th>종목</th><th>평가금액</th><th>비중</th><th>평가수익률</th><th>20일선 이격</th></tr></thead><tbody>' +
+    t.innerHTML = '<h3>보유 현황</h3><div class="ck-sub">입력한 잔고를 시세 기준일(' + asof + ') 종가로 평가했어요.' + (H.cur === 'USD' ? ' 금액은 달러 기준이에요.' : '') + '</div><div class="ck-tblwrap"><table class="ck-tbl ck-hold"><thead><tr><th>종목</th><th>평가금액</th><th>비중</th><th>평가수익률</th><th>20일 평균 대비<br><small>(이격)</small></th></tr></thead><tbody>' +
       H.items.slice().sort(function (a, b) { return b.mv - a.mv; }).map(function (x) {
         return '<tr><td>' + esc(x.name) + (H.mixed ? ' ' + mkBadge(x.code) : '') + '</td><td>' + money(x.mv, H.cur).replace(/원$/, '') + '</td><td>' + Math.round(x.mv / H.mv * 100) + '%</td><td class="' + cls(x.ret) + '">' + pct(x.ret) + '</td><td class="' + (x.gap > 0.15 ? 'dn' : '') + '">' + pct(x.gap) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
@@ -885,6 +1095,8 @@
     s.innerHTML = '<h3>' + title + '</h3><div class="ck-sub">' + sub + '</div><div class="dx">' + dx.map(function (d, k) {
       return '<div class="dx-item"><div class="dx-name">' + ('①②③④⑤⑥'.charAt(k)) + ' ' + (d.name || DX[d.key].name) + '<span class="dx-badge ' + d.lv + '">' + BADGE[d.lv] + '</span></div>' +
         '<div class="dx-val ' + (d.lv === 'bad' ? 'dn' : d.lv === 'good' ? 'up' : '') + '">' + DXFMT(d) + '</div>' +
+        '<div class="dx-easy">' + DX[d.key].easy + '</div>' +
+        '<div class="dx-why"><b>왜 중요해요?</b>' + DX[d.key].why + '</div>' +
         '<div class="dx-desc">' + d.desc + '</div>' + (d.rx ? '<div class="dx-rx"><b>처방</b>' + d.rx + '</div>' : '') + '</div>';
     }).join('') + '</div>';
     return s;
@@ -909,7 +1121,10 @@
     s.innerHTML = '<div class="gc-head"><span class="gc-brand">MONEYBALL · ACCOUNT CHECKUP</span><span class="gc-date">' + esc(c.period) + '</span></div>' +
       '<div class="gc-main"><div><div class="gc-grade g-' + c.grade + '">' + c.grade + '</div><div class="gc-score"><b>' + Math.round(c.score) + '</b> / 100</div></div>' +
       '<div><p class="gc-verdict">' + esc(c.verdict) + '</p><div class="gc-tags">' + c.tags.map(function (t, i) { return '<span class="gc-tag' + (i ? ' alt' : '') + '">' + esc(t) + '</span>'; }).join('') + '</div></div></div>' +
-      '<div class="gc-kpis">' + c.kpis.map(function (k) { return '<div class="gc-kpi"><div class="l">' + k[0] + '</div><div class="v ' + cls(k[3]) + '">' + esc(k[1]) + '</div><div class="s">' + esc(k[2]) + '</div></div>'; }).join('') + '</div>' +
+      (c.scale ? '<div class="gc-scale">' + (c.anchor ? '<p class="gc-anchor">' + esc(c.anchor) + '</p>' : '') + '<div class="gc-steps">' + c.scale.map(function (g) {
+        return '<div class="gc-step' + (g[0] === c.grade ? ' on' : '') + '" title="' + g[2] + '"><b>' + g[0] + '</b><span>' + g[1] + '</span></div>'; }).join('') + '</div>' +
+        '<p class="gc-mean"><b>' + c.grade + '등급</b>은 ' + esc((c.scale.filter(function (g) { return g[0] === c.grade; })[0] || ['', '', ''])[2]) + '예요.</p></div>' : '') +
+      '<div class="gc-kpis">' + c.kpis.map(function (k) { return '<div class="gc-kpi"><div class="l">' + k[0] + '</div><div class="v ' + cls(k[3]) + '">' + esc(k[1]) + '</div><div class="s">' + esc(k[2]) + '</div>' + (k[4] ? '<div class="e">' + esc(k[4]) + '</div>' : '') + '</div>'; }).join('') + '</div>' +
       (c.parts ? '<div class="gc-bars">' + c.parts.map(function (p) { return '<div class="gc-bar"><span>' + p[0] + '</span><span class="t"><i style="width:' + (p[1] / p[2] * 100).toFixed(0) + '%"></i></span><span class="p">' + p[1].toFixed(1) + '/' + p[2] + '</span></div>'; }).join('') + '</div>' : '') +
       '<div class="gc-foot"><span class="gc-note">' + esc(c.note) + ' · 통계 요약이며 투자 자문이 아닙니다</span><button class="ck-btn ck-btn-sm" id="ckPng">성적표 저장·공유</button></div>';
     s.querySelector('#ckPng').addEventListener('click', openShare);
@@ -960,7 +1175,7 @@
       });
       if (c.parts) {
         x.fillStyle = '#9BA3B4'; x.font = '500 22px ' + MF;
-        x.fillText(c.parts.map(function (p) { return p[0].replace('지수 대비 ', '').replace('손익 구조 ', '').replace(' 관리', '').replace('매매 ', '') + ' ' + p[1].toFixed(1) + '/' + p[2]; }).join('  ·  '), 80, 1076);
+        x.fillText(c.parts.map(function (p) { return (p[3] || p[0]) + ' ' + p[1].toFixed(1) + '/' + p[2]; }).join('  ·  '), 80, 1076);
       }
       // footer
       x.strokeStyle = 'rgba(168,132,46,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(80, 1102); x.lineTo(W - 80, 1102); x.stroke();
@@ -1000,7 +1215,7 @@
       '<div class="skm-act"><button type="button" class="skm-save">이미지 저장</button><button type="button" class="skm-share" hidden>바로 공유하기</button></div>' +
       '<div class="skm-sub">성적표가 마음에 들었다면, 친구 계좌도 한번 진단해 보라고 알려 주세요</div>' +
       '<div class="skm-links"><a class="skm-tg" target="_blank" rel="noopener">텔레그램</a><a class="skm-em">이메일</a><button type="button" class="skm-cp">링크 복사</button></div>' +
-      '<div class="skm-hint mini">공유 링크에는 내 계좌 정보가 담기지 않아요. 모바일에서는 이미지를 길게 눌러 저장할 수도 있어요.</div></div>';
+      '<div class="skm-hint mini">입력한 내용은 서버에 보내거나 저장하지 않아요. 공유 링크에도 내 계좌 정보는 담기지 않아요. 모바일에서는 이미지를 길게 눌러 저장할 수도 있어요.</div></div>';
     document.body.appendChild(m);
     var close = function () { m.hidden = true; document.body.style.overflow = ''; };
     m.querySelector('.skm-bg').onclick = close; m.querySelector('.skm-x').onclick = close;
@@ -1064,9 +1279,9 @@
     var GK = GOLDS.KR, GU = GOLDS.US;
     $('#ckMethodBody').innerHTML =
       '<h4>종합 등급 (체결내역 모드, 100점)</h4><ul>' +
-      '<li><b>지수 대비 알파 40점</b>: 20점 + 초과수익(%p), 0~40점. 기간 1년 이상이면 CAGR 차이, 1년 미만이면 누적수익률 차이로 비교해요. 비교 지수는 한국 계좌 KOSPI, 미국 계좌 S&P 500, 혼합 계좌는 아래 혼합 지수예요.</li>' +
-      '<li><b>손익 구조 PF 25점</b>: (PF - 0.5) ÷ 1.5 × 25, 0~25점. PF 2.0 이상 만점, 0.5 이하 0점. 청산 거래가 없으면 중립 12.5점. 청산 30건 미만이면 표본 크기에 비례해 중립점 쪽으로 줄여요(예: 10건이면 중립점과의 차이의 1/3만 반영).</li>' +
-      '<li><b>MDD 관리 20점</b>: 최대 낙폭 10% 이내 20점, 40% 이상 0점, 사이 선형.</li>' +
+      '<li><b>지수 대비 성과(알파) 40점</b>: 20점 + 초과수익(%p), 0~40점. 기간 1년 이상이면 CAGR 차이, 1년 미만이면 누적수익률 차이로 비교해요. 비교 지수는 한국 계좌 KOSPI, 미국 계좌 S&P 500, 혼합 계좌는 아래 혼합 지수예요.</li>' +
+      '<li><b>번 돈 vs 잃은 돈(PF, 번 돈 합계 ÷ 잃은 돈 합계) 25점</b>: (PF - 0.5) ÷ 1.5 × 25, 0~25점. PF 2.0 이상 만점, 0.5 이하 0점. 청산 거래가 없으면 중립 12.5점. 청산 30건 미만이면 표본 크기에 비례해 중립점 쪽으로 줄여요(예: 10건이면 중립점과의 차이의 1/3만 반영).</li>' +
+      '<li><b>최대 낙폭 관리(MDD, 고점에서 최대 몇 % 빠졌는지) 20점</b>: 최대 낙폭 10% 이내 20점, 40% 이상 0점, 사이 선형.</li>' +
       '<li><b>매매 습관 15점</b>: 15점에서 진단 항목 위험 1개당 3점, 주의 1개당 1.5점 차감.</li>' +
       '<li>등급: S 85점 이상 · A 70 · B 55 · C 40 · D 40 미만.</li></ul>' +
       '<h4>한국·미국 혼합 계좌</h4><ul>' +
@@ -1083,7 +1298,13 @@
       '<li>④ 처분효과: 손실 거래 평균 보유일 ÷ 수익 거래 평균 보유일. ' + th('disp') + '</li>' +
       '<li>⑤ 테마·업종 집중도: 종목마다 하나의 업종(업종 정보가 없으면 대표 테마, 미국은 업종 또는 섹터)으로 묶었을 때 가장 큰 그룹의 비중(체결내역은 매수금액, 잔고는 평가금액 기준). ' + th('conc') + '</li>' +
       '<li>⑥ 보유 과열도(잔고): 현재가가 20일선 대비 +15% 초과인 보유 비중. ' + th('hheat') + '</li></ul>' +
-      '<h4>머니볼 전략이었다면 (체결내역 모드)</h4><p>가격 조건 기반 근사이며 실제 전략의 실적 필터(분기 실적 개선 등)는 제외했어요. 지표는 종가만으로 계산하고, 머니볼 수집 캐시의 전체 이력(워밍업 포함)으로 미리 계산해 둔 값이에요.</p><ul>' +
+      '<h4>매수 타점 등급 (체결내역 모드, 매수 건별)</h4><ul>' +
+      '<li>매수 전날 종가 기준으로 아래 진입 대조의 네 조건 중 몇 개를 갖췄는지 세요. 4개 A(좋은 타점) · 3개 B(괜찮은 타점) · 2개 C(아쉬운 타점) · 0~1개 D(나쁜 타점).</li>' +
+      '<li>감점: 매수 전날 +10% 이상 급등한 종목을 산 추격 매수면 한 단계, 매수가가 직전 20일 평균보다 30% 이상 높으면 한 단계 더 낮춰요(최저 D). 추격 감점은 머니볼 공개 모의투자 77건 부검에서 전일 급등 추격이 패배 요인으로 검출된 데 근거해요.</li>' +
+      '<li>타점 카드의 근거 문장은 실제 조건 판정과 실제 시세로 계산한 수치(52주 최고가 대비 위치, 20일 평균 대비 가격, 전일 등락률)만 써요.</li></ul>' +
+      '<h4>이 습관 하나만 고쳤다면</h4><p>추격 매수(전일 +10% 이상) · 과열 진입(20일 평균 +15% 초과) · 시장 분위기가 나쁠 때 매수(한국: 외인 선물 레짐 경계, 미국: S&P 500 200일선 아래) 중 행동 진단에서 주의·위험으로 나온 항목만 후보로 삼고, 해당 매수들이 손실을 냈고 빼고 다시 계산했을 때 가장 크게 나아지는 하나를 골라요. 그 매수들을 빼고 전체 매수 손익률(매수 건별 손익 합 ÷ 매수 금액 합)을 다시 계산해 보여 줘요. 주의·위험 항목이 없으면 손실을 냈고 빼면 1%p 이상 나아지는 항목을 써요.</p>' +
+      '<h4>가장 아팠던 거래 · 승률 x 손익비</h4><p>가장 아팠던 거래는 손실 금액이 가장 큰 매수 1건이에요. 승률 x 손익비 칸은 승률 50%, 손익비 1을 기준으로 네 칸으로 나눠요.</p>' +
+      '<h4>머니볼 조건·청산 규칙 대조 (체결내역 모드)</h4><p>가격 조건 기반 근사이며 실제 전략의 실적 필터(분기 실적 개선 등)는 제외했어요. 지표는 종가만으로 계산하고, 머니볼 수집 캐시의 전체 이력(워밍업 포함)으로 미리 계산해 둔 값이에요.</p><ul>' +
       '<li><b>진입 대조</b>: 매수 전일 종가 기준으로 네 조건을 모두 만족하면 통과예요. ① 시장 지수 종가 &gt; 200일 단순이평(한국 KOSPI, 미국 S&P 500) ② 정배열 EMA20 &gt; EMA60 &gt; EMA120 ③ 종가가 최근 250거래일 종가 최고가의 90% 이상(52주 신고가 10% 이내 근사) ④ 과열 아님: 종가 ÷ EMA20 - 1 이 +15% 미만. 해당 종목 상장 후 120거래일이 안 됐거나 시세가 없으면 판정 불가로 집계에서 빼요.</li>' +
       '<li><b>통과·비통과 평균</b>: 매수 건별 실제 수익률(매도분은 체결가, 남은 수량은 시세 기준일 종가)의 단순 평균이에요.</li>' +
       '<li><b>가상 청산</b>: 같은 매수가에서 출발해 매수일 종가부터 다음 중 먼저 오는 날의 종가에 판 것으로 봐요. 익절 신호(최근 20거래일 안에 종가 ÷ EMA20 ≥ 1.20이 있었고, 그날 RSI14가 70 위에서 아래로 내려옴) · EMA60 이탈(EMA60 위에 있던 종가가 아래로 내려온 날, 매수 때 이미 아래였다면 한 번 위로 올라선 뒤부터 적용) · 매수일로부터 60거래일 경과. 시세 기준일까지 어느 것도 없으면 규칙상 보유 중으로 표시해요.</li>' +
@@ -1859,6 +2080,6 @@
     });
   }
   // 테스트용 훅 (입력 내용을 외부로 보내지 않음)
-  window.__ck = { S: S, strategyD: strategyD, virtualExit: virtualExit, strategyComments: strategyComments, parseText: parseText, resolveRec: resolveRec, analyzeTrades: analyzeTrades, analyzeHold: analyzeHold, diagTrades: diagTrades, scoreTrades: scoreTrades, ensureBase: ensureBase, loadPx: loadPx, OCR: OCR, addImages: addImages, fuzzyCode: fuzzyCode, ocrNum: ocrNum, prepImage: prepImage, groupRows: groupRows, ocrWords: ocrWords, layoutRecs: layoutRecs, solveHold: solveHold, finalizeRec: finalizeRec };
+  window.__ck = { S: S, strategyD: strategyD, virtualExit: virtualExit, exitComments: exitComments, habitCalc: habitCalc, entryGrade: entryGrade, parseText: parseText, resolveRec: resolveRec, analyzeTrades: analyzeTrades, analyzeHold: analyzeHold, diagTrades: diagTrades, scoreTrades: scoreTrades, ensureBase: ensureBase, loadPx: loadPx, OCR: OCR, addImages: addImages, fuzzyCode: fuzzyCode, ocrNum: ocrNum, prepImage: prepImage, groupRows: groupRows, ocrWords: ocrWords, layoutRecs: layoutRecs, solveHold: solveHold, finalizeRec: finalizeRec };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
