@@ -31,7 +31,7 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=IBM+Plex+Mono:wght@600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -53,6 +53,7 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
       <a href="#pulse" data-p="pulse">SIGNALS</a>
       <a href="#sketch" data-p="sketch">SKETCH</a>
       <a href="#deals" data-p="deals">DEALS</a>
+      <a href="checkup.html">CHECKUP</a>
     </nav>
     <div class="hutil">
       <span class="lang" id="langseg"><button data-l="ko" type="button"><svg width="16" height="11" viewBox="0 0 16 11"><rect width="16" height="11" rx="1.5" fill="#fff"/><path d="M8 2.6a2.9 2.9 0 0 1 2.9 2.9H5.1A2.9 2.9 0 0 1 8 2.6Z" fill="#CD2E3A"/><path d="M10.9 5.5A2.9 2.9 0 0 1 5.1 5.5Z" fill="#0047A0"/><rect width="16" height="11" rx="1.5" fill="none" stroke="#2c313b" stroke-width=".5"/></svg><b>KOR</b></button><button data-l="en" type="button"><svg width="16" height="11" viewBox="0 0 16 11"><rect width="16" height="11" rx="1.5" fill="#B22234"/><g fill="#fff"><rect y="1.6" width="16" height="1.2"/><rect y="4" width="16" height="1.2"/><rect y="6.4" width="16" height="1.2"/><rect y="8.8" width="16" height="1.2"/></g><rect width="7" height="5.2" rx="1" fill="#3C3B6E"/><rect width="16" height="11" rx="1.5" fill="none" stroke="#2c313b" stroke-width=".5"/></svg><b>ENG</b></button></span>
@@ -82,6 +83,15 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
     </div>
 
     <div class="fcgrid">
+      <a class="fcard fc-wide" href="checkup.html">
+        <div class="fc-wtxt">
+          <span class="fc-tag">CHECKUP <b class="fc-new">NEW</b></span>
+          <h3><span class="lk">계좌 건강검진</span><span class="le">Account checkup</span></h3>
+          <p><span class="lk">내 계좌는 몇 등급일까? 스크린샷 한 장으로 30초 진단.</span><span class="le">What grade is your account? One screenshot, a 30-second checkup.</span></p>
+          <span class="fc-go"><span class="lk">진단해 보기 →</span><span class="le">Try it →</span></span>
+        </div>
+        <div class="fc-viz"><svg class="fc-art" viewBox="0 0 220 160" role="img" aria-label="A tilted report card graded A" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-4 110 80)"><rect class="fc-dim" x="46" y="22" width="132" height="120" rx="12"/><rect class="fc-fill" x="40" y="16" width="132" height="120" rx="12"/><path class="fc-dim" d="M56,34 H96"/><text x="74" y="96" text-anchor="middle" class="fc-grade">A</text><path class="fc-dim" d="M112,62 H156 M112,74 H148 M112,86 H152"/><path class="fc-dim" d="M56,112 H156"/><path class="fc-hot" stroke-width="1.6" d="M56,124 L80,120 L102,122 L126,114 L156,106"/></g></svg></div>
+      </a>
       <a class="fcard" href="#flow">
         <span class="fc-tag">FLOWS</span>
         <h3><span class="lk">돈이 몰리는 테마를 먼저 본다</span><span class="le">See where money crowds in</span></h3>
@@ -344,6 +354,7 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
   <a href="#news" data-p="news"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>NEWS · <span class="lk">시장 뉴스</span><span class="le">Market news</span></a>
   <a href="#sketch" data-p="sketch"><svg viewBox="0 0 24 24"><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>SKETCH · <span class="lk">패턴 검색</span><span class="le">Pattern search</span></a>
   <a href="#deals" data-p="deals"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>DEALS · <span class="lk">딜 소싱</span><span class="le">Deal sourcing</span></a>
+  <a href="checkup.html"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h5"/><path d="m9 16 2 2 4-4"/></svg>CHECKUP · <span class="lk">계좌 건강검진</span><span class="le">Account checkup</span></a>
 </div>
 <div id="gate" hidden>
   <div class="gate-card">
@@ -413,7 +424,7 @@ if (mNv) {
 if (location.hash.indexOf("#nverr=") === 0) history.replaceState(null, "", location.pathname + location.search);
 </script>
 <script src="data.js"></script>
-<script src="app.js?v=89"></script>
+<script src="app.js?v=90"></script>
 <script type="module" src="coin-hero.js?v=2"></script>
 </body>
 </html>

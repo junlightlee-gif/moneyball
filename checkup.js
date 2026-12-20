@@ -579,7 +579,7 @@
     // B. 성과표
     var b = el('section', 'ck-sec');
     var pfTxt = R.st.pf == null ? '-' : R.st.pf === Infinity ? '손실 거래 없음' : R.st.pf.toFixed(2);
-    b.innerHTML = '<h3>성과 3자 비교</h3><div class="ck-sub">' + P.start + ' ~ ' + P.end + ' (' + Math.round(P.days) + '일). 계좌 전체가 아닌 입력된 거래 기준으로 재구성한 수치입니다. 수익률은 보유 포지션의 일별 수익률을 이어 붙인 시간가중수익률이며(보유가 없던 날은 0%), 수수료·세금은 반영하지 않았습니다.</div>' +
+    b.innerHTML = '<h3>내 계좌 vs 코스피 vs 머니볼</h3><div class="ck-sub">' + P.start + ' ~ ' + P.end + ' (' + Math.round(P.days) + '일). 계좌 전체가 아닌 입력된 거래 기준으로 재구성한 수치입니다. 수익률은 보유 포지션의 일별 수익률을 이어 붙인 시간가중수익률이며(보유가 없던 날은 0%), 수수료·세금은 반영하지 않았습니다.</div>' +
       '<div class="ck-tblwrap"><table class="ck-tbl ck-cmp"><thead><tr><th></th><th class="me">내 계좌</th><th>KOSPI<br><small>같은 기간</small></th><th>' + GOLD.label + '<br><small>' + GOLD.note + '</small></th></tr></thead><tbody>' +
       '<tr><td>누적수익률</td><td class="me ' + cls(P.cum) + '">' + pct(P.cum) + '</td><td class="' + cls(KP.cum) + '">' + pct(KP.cum) + '</td><td>-</td></tr>' +
       '<tr><td>CAGR' + lbC + '</td><td class="me ' + cls(P.cagr) + '">' + pct(P.cagr) + '</td><td class="' + cls(KP.cagr) + '">' + pct(KP.cagr) + '</td><td class="up">+' + GOLD.cagr.toFixed(1) + '%</td></tr>' +
@@ -649,7 +649,7 @@
       '<div><p class="gc-verdict">' + esc(c.verdict) + '</p><div class="gc-tags">' + c.tags.map(function (t, i) { return '<span class="gc-tag' + (i ? ' alt' : '') + '">' + esc(t) + '</span>'; }).join('') + '</div></div></div>' +
       '<div class="gc-kpis">' + c.kpis.map(function (k) { return '<div class="gc-kpi"><div class="l">' + k[0] + '</div><div class="v ' + cls(k[3]) + '">' + esc(k[1]) + '</div><div class="s">' + esc(k[2]) + '</div></div>'; }).join('') + '</div>' +
       (c.parts ? '<div class="gc-bars">' + c.parts.map(function (p) { return '<div class="gc-bar"><span>' + p[0] + '</span><span class="t"><i style="width:' + (p[1] / p[2] * 100).toFixed(0) + '%"></i></span><span class="p">' + p[1].toFixed(1) + '/' + p[2] + '</span></div>'; }).join('') + '</div>' : '') +
-      '<div class="gc-foot"><span class="gc-note">' + esc(c.note) + ' · 통계 요약이며 투자 자문이 아닙니다</span><button class="ck-btn ck-btn-sm" id="ckPng">카드 이미지 저장</button></div>';
+      '<div class="gc-foot"><span class="gc-note">' + esc(c.note) + ' · 통계 요약이며 투자 자문이 아닙니다</span><button class="ck-btn ck-btn-sm" id="ckPng">성적표 저장하기</button></div>';
     s.querySelector('#ckPng').addEventListener('click', savePNG);
     return s;
   }

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>계좌 건강검진 · MONEYBALL 머니볼엑스</title>
-<meta name="description" content="거래내역이나 보유종목(텍스트 또는 스크린샷)을 붙여넣으면 지수 대비 성과, 손익 구조, 매매 습관을 심사역이 딜을 검토하듯 진단합니다. 입력 내용은 브라우저에서만 계산되며 저장·전송되지 않습니다.">
+<title>내 계좌는 몇 등급일까? 계좌 건강검진 · MONEYBALL 머니볼엑스</title>
+<meta name="description" content="잔고나 거래내역 스크린샷을 붙여넣으면 30초 만에 수익률과 매매 습관을 진단하고, 같은 기간 코스피와 머니볼 전략에 견준 성적표를 드려요. 입력한 내용은 저장하지 않아요.">
 <link rel="canonical" href="https://moneyballx.com/checkup.html">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-G45WF2KR73"></script>
 <script>
@@ -14,8 +14,8 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
 </script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MONEYBALL 머니볼엑스">
-<meta property="og:title" content="계좌 건강검진 · MONEYBALL">
-<meta property="og:description" content="내 매매 기록을 지수와 머니볼 전략 기준으로 진단합니다. 입력 내용은 저장·전송되지 않습니다.">
+<meta property="og:title" content="내 계좌는 몇 등급일까? · MONEYBALL 계좌 건강검진">
+<meta property="og:description" content="스크린샷 한 장으로 30초 진단. 코스피와 머니볼 전략에 견준 내 계좌 성적표를 받아 보세요. 입력한 내용은 저장하지 않아요.">
 <meta property="og:url" content="https://moneyballx.com/checkup.html">
 <meta property="og:image" content="https://moneyballx.com/img/og-cover.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,8 +27,8 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=53">
-<link rel="stylesheet" href="checkup.css?v=2">
+<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="checkup.css?v=3">
 </head>
 <body class="ck">
 <div class="ck-top">
@@ -38,23 +38,46 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
 
 <main class="ck-wrap">
   <section class="ck-hero">
-    <div class="ck-kicker">계좌 건강검진 · KR</div>
-    <h1>심사역이 딜을 검토하듯,<br>내 계좌를 검토합니다.</h1>
-    <p class="ck-lede">거래내역이나 보유종목을 붙여넣으면 같은 기간 KOSPI와 머니볼 전략 검증치에 비춰
-      수익·위험·매매 습관을 진단합니다.</p>
-    <div class="ck-trust"><span class="ck-dot"></span>입력하신 내역은 저장·전송되지 않습니다. 이미지도 브라우저 안에서만 인식하며, 모든 계산은 이 브라우저 안에서만 이루어집니다.</div>
+    <div class="ck-hero-copy">
+      <div class="ck-kicker">계좌 건강검진 · KR</div>
+      <h1>내 계좌는<br>몇 등급일까?</h1>
+      <p class="ck-lede">잔고나 거래내역 스크린샷을 붙여넣어 보세요. 30초 만에 수익률과 매매 습관을 진단하고, 같은 기간 코스피와 머니볼 전략에 견준 성적표를 드려요.</p>
+      <div class="ck-trust"><span class="ck-dot"></span>입력한 내용은 저장하지 않아요. 이미지 인식과 모든 계산은 이 브라우저 안에서만 이루어져요.</div>
+    </div>
+    <div class="ck-hero-art" aria-hidden="true">
+      <div class="xc">
+        <div class="xc-head"><span class="xc-chip">예시</span><span class="xc-brand">MONEYBALL CHECKUP</span></div>
+        <div class="xc-main">
+          <div class="xc-grade">A</div>
+          <div class="xc-side">
+            <div class="xc-verdict">코스피를 앞선<br>꾸준한 계좌</div>
+            <span class="xc-tag">눌림목 매수형</span>
+          </div>
+        </div>
+        <div class="xc-kpis">
+          <div><span>지수 대비</span><b>+8.2%p</b></div>
+          <div><span>PF</span><b>1.84</b></div>
+          <div><span>MDD</span><b>-11.6%</b></div>
+        </div>
+      </div>
+    </div>
   </section>
+  <ol class="ck-steps" aria-label="진단 순서">
+    <li><i>1</i>스크린샷 붙여넣기</li>
+    <li><i>2</i>내용 확인</li>
+    <li><i>3</i>성적표 받기</li>
+  </ol>
 
   <section class="ck-input card-ish" id="ckInput">
     <div class="ck-tabs" role="tablist">
       <button class="ck-tab on" data-tab="paste" role="tab">붙여넣기</button>
       <button class="ck-tab" data-tab="manual" role="tab">직접 입력</button>
-      <button class="ck-tab ck-tab-sample" data-tab="sample">예시 데이터</button>
+      <button class="ck-tab ck-tab-sample" data-tab="sample">예시로 먼저 보기</button>
     </div>
     <div class="ck-pane" data-pane="paste">
       <div class="ck-drop" id="ckDrop">
-      <textarea id="ckText" spellcheck="false" placeholder="체결내역·잔고 화면을 복사하거나 스크린샷을 붙여넣으세요.
-스크린샷은 Ctrl+V, 끌어다 놓기, 이미지 선택 버튼 모두 됩니다.
+      <textarea id="ckText" spellcheck="false" placeholder="증권사 잔고나 체결내역 화면을 여기에 붙여넣어 주세요.
+스크린샷은 Ctrl+V, 끌어다 놓기, 이미지 선택 버튼 모두 돼요.
 
 예) 체결내역
 2026.03.04  삼성전자  매수  55,000  10
@@ -62,28 +85,28 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
 
 예) 잔고
 삼성전자  보유수량 10주  매입단가 55,000원"></textarea>
-      <div class="ck-dropmsg">여기에 놓으면 스크린샷을 인식합니다</div>
+      <div class="ck-dropmsg">여기에 놓으면 스크린샷을 읽어 드려요</div>
       </div>
       <div class="ck-imgs" id="ckImgs" hidden></div>
       <div class="ck-ocr" id="ckOcr" hidden><div id="ckOcrT"></div><div class="ck-ocr-bar"><i id="ckOcrBar"></i></div></div>
       <div class="ck-row">
-        <div class="ck-hint">한국투자증권 모바일 화면을 우선 지원합니다. 텍스트는 종목명(또는 6자리 코드)·매수/매도·단가·수량·일자가 있으면 다른 증권사 형식도 읽고, 스크린샷은 여러 장을 이어서 넣을 수 있습니다. 다음 단계에서 표로 확인·수정할 수 있습니다.</div>
+        <div class="ck-hint">한국투자증권 모바일 화면을 가장 잘 읽어요. 종목명(또는 6자리 코드)·매수/매도·단가·수량·일자만 있으면 다른 증권사 형식도 괜찮고, 스크린샷은 여러 장 이어서 넣어도 돼요. 다음 단계에서 표로 확인하고 고칠 수 있어요.</div>
         <div class="ck-btns">
           <button class="ck-btn ck-btn-ghost" id="ckImgBtn" type="button">이미지 선택</button>
           <input type="file" id="ckImgIn" accept="image/*" multiple hidden>
-          <button class="ck-btn" id="ckParse">분석</button>
+          <button class="ck-btn" id="ckParse">진단하기</button>
         </div>
       </div>
     </div>
     <div class="ck-pane" data-pane="manual" hidden>
-      <div class="ck-hint">표에 직접 입력합니다. 모드를 고른 뒤 행을 추가하세요.</div>
+      <div class="ck-hint">표에 직접 입력할 수 있어요. 체결내역과 잔고 중 하나를 고른 뒤 행을 추가해 주세요.</div>
       <div class="ck-row ck-row-l">
         <button class="ck-btn ck-btn-ghost" id="ckManualTrades">체결내역 표 열기</button>
         <button class="ck-btn ck-btn-ghost" id="ckManualHold">잔고 표 열기</button>
       </div>
     </div>
     <div class="ck-pane" data-pane="sample" hidden>
-      <div class="ck-hint">합성 데이터로 리포트 형태를 미리 봅니다. 실제 계좌가 아닙니다.</div>
+      <div class="ck-hint">합성 데이터로 성적표가 어떻게 나오는지 먼저 보여 드려요. 실제 계좌가 아니에요.</div>
       <div class="ck-row ck-row-l" id="ckSamples"></div>
     </div>
   </section>
@@ -100,12 +123,12 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
     <div class="ck-tblwrap"><table class="ck-tbl ck-edit" id="ckPvTbl"></table></div>
     <div class="ck-row">
       <button class="ck-btn ck-btn-ghost" id="ckAddRow">행 추가</button>
-      <button class="ck-btn" id="ckRun">확정하고 진단</button>
+      <button class="ck-btn" id="ckRun">이걸로 진단하기</button>
     </div>
     <datalist id="ckNames"></datalist>
   </section>
 
-  <div class="ck-loading" id="ckLoading" hidden>시세를 불러오는 중입니다</div>
+  <div class="ck-loading" id="ckLoading" hidden>시세를 불러오고 있어요</div>
 
   <section class="ck-report" id="ckReport" hidden></section>
 
@@ -123,6 +146,6 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
   </footer>
 </main>
 <canvas id="ckCanvas" width="1080" height="1350" hidden></canvas>
-<script src="checkup.js?v=5"></script>
+<script src="checkup.js?v=6"></script>
 </body>
 </html>
