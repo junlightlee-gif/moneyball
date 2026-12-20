@@ -28,7 +28,7 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css?v=54">
-<link rel="stylesheet" href="checkup.css?v=4">
+<link rel="stylesheet" href="checkup.css?v=5">
 </head>
 <body class="ck">
 <div class="ck-top">
@@ -39,9 +39,9 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
 <main class="ck-wrap">
   <section class="ck-hero">
     <div class="ck-hero-copy">
-      <div class="ck-kicker">계좌 건강검진 · KR</div>
+      <div class="ck-kicker">계좌 건강검진 · KR · US</div>
       <h1>내 계좌는<br>몇 등급일까?</h1>
-      <p class="ck-lede">잔고나 거래내역 스크린샷을 붙여넣어 보세요. 30초 만에 수익률과 매매 습관을 진단하고, 같은 기간 코스피와 머니볼 전략에 견준 성적표를 드려요.</p>
+      <p class="ck-lede">잔고나 거래내역 스크린샷을 붙여넣어 보세요. 30초 만에 수익률과 매매 습관을 진단하고, 같은 기간 코스피(미국 주식은 S&amp;P 500)와 머니볼 전략에 견준 성적표를 드려요.</p>
       <div class="ck-trust"><span class="ck-dot"></span>입력한 내용은 저장하지 않아요. 이미지 인식과 모든 계산은 이 브라우저 안에서만 이루어져요.</div>
     </div>
     <div class="ck-hero-art" aria-hidden="true">
@@ -90,7 +90,7 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
       <div class="ck-imgs" id="ckImgs" hidden></div>
       <div class="ck-ocr" id="ckOcr" hidden><div id="ckOcrT"></div><div class="ck-ocr-bar"><i id="ckOcrBar"></i></div></div>
       <div class="ck-row">
-        <div class="ck-hint">한국투자증권 모바일 화면을 가장 잘 읽어요. 종목명(또는 6자리 코드)·매수/매도·단가·수량·일자만 있으면 다른 증권사 형식도 괜찮고, 스크린샷은 여러 장 이어서 넣어도 돼요. 다음 단계에서 표로 확인하고 고칠 수 있어요.</div>
+        <div class="ck-hint">한국투자증권 모바일 화면을 가장 잘 읽어요. 종목명(또는 6자리 코드, 미국 주식은 AAPL 같은 티커)·매수/매도·단가·수량·일자만 있으면 다른 증권사 형식도 괜찮고, 한국·미국 종목이 섞여 있어도 돼요. 스크린샷은 여러 장 이어서 넣어도 돼요. 다음 단계에서 표로 확인하고 고칠 수 있어요.</div>
         <div class="ck-btns">
           <button class="ck-btn ck-btn-ghost" id="ckImgBtn" type="button">이미지 선택</button>
           <input type="file" id="ckImgIn" accept="image/*" multiple hidden>
@@ -141,11 +141,11 @@ gtag('js',new Date());gtag('config','G-G45WF2KR73');
 
   <footer class="ck-foot">
     <p class="ck-disc">본 분석은 입력된 거래 기록의 통계적 요약이며 투자 자문이 아닙니다. 투자 판단과 책임은 본인에게 있습니다.</p>
-    <p class="ck-src" id="ckSrc">데이터 출처: 종목 시세 KRX 일별 종가·거래대금(머니볼 수집 캐시), KOSPI 지수, 외국인 선물 순매수 KRX 정보데이터시스템. 머니볼 전략 수치는 2016~26 백테스트 검증치이며 실제 운용 성과가 아닙니다.</p>
+    <p class="ck-src" id="ckSrc">데이터 출처: 한국 종목 시세 KRX 일별 종가·거래대금(머니볼 수집 캐시), KOSPI 지수, 외국인 선물 순매수 KRX 정보데이터시스템. 미국 종목 시세 일별 수정종가·거래대금(머니볼 수집 캐시, Yahoo Finance 원천), S&amp;P 500 지수, 원/달러 환율(Yahoo Finance). 머니볼 전략 수치는 KR 2016~26, US 2012~26 백테스트 검증치이며 실제 운용 성과가 아닙니다.</p>
     <p class="ck-links"><a href="/">MONEYBALL 홈</a> · <a href="terms.html">이용약관</a></p>
   </footer>
 </main>
 <canvas id="ckCanvas" width="1080" height="1350" hidden></canvas>
-<script src="checkup.js?v=6"></script>
+<script src="checkup.js?v=7"></script>
 </body>
 </html>

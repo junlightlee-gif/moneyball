@@ -1,12 +1,18 @@
-/* MONEYBALL 계좌 건강검진 (P1, KR)
+/* MONEYBALL 계좌 건강검진 (P2: KR·US 혼합, D 섹션 '머니볼 전략이었다면')
  * 원칙: 입력 데이터는 서버로 전송하지 않고 이 브라우저 안에서만 계산한다.
  *       analytics 이벤트에 입력 내용(종목·금액·수량 등)을 절대 싣지 않는다.
  */
 (function () {
   'use strict';
 
-  var PX = 'px/kr/';
-  var GOLD = { cagr: 26.5, mdd: -26.7, label: '머니볼 전략 골든셋', note: '2016~26 백테스트 검증치' };
+  var PX = 'px/kr/', PXU = 'px/us/';
+  var GOLDS = {
+    KR: { cagr: 26.5, mdd: -26.7, label: '머니볼 KR 골든셋', note: '2016~26 백테스트 검증치' },
+    US: { cagr: 17.6, mdd: -21.4, label: '머니볼 US 골든셋', note: '2012~26 백테스트 검증치' }
+  };
+  var GOLD = GOLDS.KR;
+  var BENCH = { KR: 'KOSPI', US: 'S&P 500', MIX: '혼합 지수' };
+  var MKNAME = { KR: '한국', US: '미국', MIX: '합산' };
   var LANG = document.documentElement.getAttribute('data-lang') || 'ko';
 
   /* ---------------- 등급 산식·진단 기준 (페이지에 그대로 공개) ---------------- */
@@ -31,7 +37,8 @@
   function t(k, d) { return (I18N[LANG] && I18N[LANG][k]) || d; }
 
   /* ---------------- state ---------------- */
-  var S = { names: null, byName: null, nameKeys: null, kospi: null, ff: null, ci: null, px: {}, mode: 'trades', rows: [], samples: null };
+  var S = { names: null, byName: null, nameKeys: null, keyRaw: null, kospi: null, ff: null, ci: null, px: {}, mode: 'trades', rows: [], samples: null,
+    us: null, usN: null, cal: {} };
 
   /* ---------------- utils ---------------- */
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -50,46 +57,83 @@
   function mean(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
   function fetchJSON(u) { return fetch(u, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function normName(s) { return String(s || '').replace(/\s+/g, '').replace(/\(주\)|㈜/g, '').toUpperCase(); }
+  // 시장 판정: KR 종목코드는 숫자로 시작(005930, 0000J0), US 티커는 영문
+  function mkOf(code) { return code && /^\d/.test(code) ? 'KR' : 'US'; }
+  function calOf(code) { return S.cal[mkOf(code)]; }
+  function isAsciiKey(k) { return /^[A-Z0-9&.\-]+$/.test(k); }
+  function money(x, cur) {
+    if (x == null || !isFinite(x)) return '-';
+    if (cur === 'USD') return (x < 0 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: Math.abs(x) >= 1000 ? 0 : 2 });
+    return num(x) + '원';
+  }
+  function pxStr(v, code) {
+    if (v == null || !isFinite(v)) return '';
+    return mkOf(code) === 'US' ? (+v).toLocaleString('en-US', { maximumFractionDigits: 4 }) : num(v);
+  }
+  function qtyStr(v) { return v == null || !isFinite(v) ? '' : Number.isInteger(+v) ? num(v) : (+v).toLocaleString('en-US', { maximumFractionDigits: 6 }); }
 
   /* ---------------- data load ---------------- */
   var baseP = null;
   function ensureBase() {
     if (baseP) return baseP;
-    baseP = Promise.all([fetchJSON(PX + '_names.json'), fetchJSON(PX + '_kospi.json'), fetchJSON(PX + '_ff.json')]).then(function (r) {
+    // 기준 파일은 매번 재검증(no-cache), 종목 파일은 기준일(asof)을 버전으로 붙여 주간 갱신 뒤 옛 캐시를 쓰지 않게 한다
+    var base = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    var usP = Promise.all([base(PXU + '_names.json'), base(PXU + '_spx.json')]).catch(function (e) { console.warn('us base', e && e.message); return null; });
+    baseP = Promise.all([base(PX + '_names.json'), base(PX + '_kospi.json'), base(PX + '_ff.json'), usP]).then(function (r) {
       S.names = r[0]; S.kospi = r[1]; S.ff = r[2];
       S.ci = {}; S.kospi.d.forEach(function (d, i) { S.ci[d] = i; });
-      S.byName = {}; var keys = [];
+      S.cal.KR = { d: S.kospi.d, c: S.kospi.c, bull: S.kospi.bull, ci: S.ci, asof: S.kospi.asof, path: PX };
+      S.byName = {}; S.keyRaw = {}; var keys = [];
       Object.keys(S.names.s).forEach(function (code) {
         var k = normName(S.names.s[code][0]);
-        if (k.length >= 2 && !S.byName[k]) { S.byName[k] = code; keys.push(k); }
+        if (k.length >= 2 && !S.byName[k]) { S.byName[k] = code; S.keyRaw[k] = S.names.s[code][0]; keys.push(k); }
       });
+      S.koAscii = {};
+      if (r[3]) {
+        S.us = r[3][0]; var sp = r[3][1]; S.usN = S.us.s;
+        var uci = {}; sp.d.forEach(function (d, i) { uci[d] = i; });
+        S.cal.US = { d: sp.d, c: sp.c, bull: sp.bull, ci: uci, asof: sp.asof, fx: sp.fx, path: PXU };
+        // 미국 종목 한글 별칭(애플, 엔비디아 등). 한국 종목명과 겹치면 한국 우선
+        Object.keys(S.us.ko || {}).forEach(function (a) {
+          var k = normName(a);
+          if (isAsciiKey(k)) { S.koAscii[k] = S.us.ko[a]; return; }
+          if (k.length >= 2 && !S.byName[k]) { S.byName[k] = S.us.ko[a]; S.keyRaw[k] = a; keys.push(k); }
+        });
+      }
       keys.sort(function (a, b) { return b.length - a.length; });
       S.nameKeys = keys;
       var dl = $('#ckNames'); var h = [];
       Object.keys(S.names.s).forEach(function (c) { h.push('<option value="' + esc(S.names.s[c][0]) + '">'); });
+      if (S.usN) Object.keys(S.usN).forEach(function (tk) { h.push('<option value="' + esc(tk) + '">' + esc(S.usN[tk][0] || '') + '</option>'); });
       dl.innerHTML = h.join('');
       var asof = S.kospi.asof;
-      var src = $('#ckSrc'); if (src) src.innerHTML = '시세 기준일 <b>' + asof + '</b> · ' + src.innerHTML;
+      var src = $('#ckSrc'); if (src) src.innerHTML = '시세 기준일 <b>KR ' + asof + (S.cal.US ? ' · US ' + S.cal.US.asof : '') + '</b> · ' + src.innerHTML;
     });
     return baseP;
   }
   function loadPx(codes) {
     var need = codes.filter(function (c) { return c && !(c in S.px); });
     return Promise.all(need.map(function (c) {
-      return fetchJSON(PX + c + '.json').then(function (j) {
-        var o = S.ci[j.s]; var n = S.kospi.d.length; var c2 = new Array(n).fill(null), a2 = new Array(n).fill(0);
-        if (o != null) for (var i = 0; i < j.c.length && o + i < n; i++) { c2[o + i] = j.c[i]; a2[o + i] = j.a[i]; }
-        S.px[c] = { c: c2, a: a2 };
+      var C = calOf(c);
+      if (!C) { S.px[c] = null; return null; }
+      var fn = /^(CON|PRN|AUX|NUL|COM\d|LPT\d)$/.test(c) ? '_' + c : c;   // Windows 예약 이름은 '_' 접두로 export
+      return fetchJSON(C.path + fn + '.json?v=' + C.asof).then(function (j) {
+        var o = C.ci[j.s], n = C.d.length, sc = j.p ? Math.pow(10, j.p) : 1;
+        var c2 = new Array(n).fill(null), a2 = new Array(n).fill(0), f2 = new Array(n).fill(null);
+        if (o != null) for (var i = 0; i < j.c.length && o + i < n; i++) { c2[o + i] = sc > 1 ? j.c[i] / sc : j.c[i]; a2[o + i] = j.a[i]; if (j.f) f2[o + i] = j.f[i]; }
+        S.px[c] = { c: c2, a: a2, f: j.f ? f2 : null, mk: mkOf(c) };
       }).catch(function () { S.px[c] = null; });
     }));
   }
   function closeAt(code, i) { var p = S.px[code]; return p && i >= 0 && i < p.c.length ? p.c[i] : null; }
   function lastClose(code) { var p = S.px[code]; if (!p) return null; for (var i = p.c.length - 1; i >= 0; i--) if (p.c[i] != null) return p.c[i]; return null; }
-  function idxOnOrAfter(d) {
-    var D = S.kospi.d; if (d in S.ci) return S.ci[d];
-    var lo = 0, hi = D.length; while (lo < hi) { var m = (lo + hi) >> 1; if (D[m] < d) lo = m + 1; else hi = m; }
-    return lo < D.length ? lo : -1;
+  function lowerBound(D, d) { var lo = 0, hi = D.length; while (lo < hi) { var m = (lo + hi) >> 1; if (D[m] < d) lo = m + 1; else hi = m; } return lo; }
+  function idxOnOrAfter(d, mk) {
+    var C = S.cal[mk || 'KR']; if (!C) return -1; if (d in C.ci) return C.ci[d];
+    var lo = lowerBound(C.d, d);
+    return lo < C.d.length ? lo : -1;
   }
+  function idxOnOrBefore(d, mk) { var C = S.cal[mk || 'KR']; if (!C) return -1; if (d in C.ci) return C.ci[d]; return lowerBound(C.d, d) - 1; }
   function ma(code, i, n) { var s = 0, k = 0; for (var j = i - n; j < i; j++) { var v = closeAt(code, j); if (v != null) { s += v; k++; } } return k >= n * 0.8 ? s / k : null; }
 
   /* ---------------- parser ---------------- */
@@ -97,6 +141,9 @@
   var RE_DATE = /(20\d{2}|\d{2})\s?[.\-\/년]\s?(\d{1,2})\s?[.\-\/월]\s?(\d{1,2})\s?일?|(?:^|[^\d,])(20\d{2})(\d{2})(\d{2})(?![\d,])/;
   var RE_MD = /(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$)/;
   var RE_SIDE = /(매수|매도)(?!가능|평균|단가|금액|수량|가(?!능))|\b(buy|sell)\b/i;
+  var US_STOP = {};
+  ('BUY SELL USD KRW QTY NO AM PM ETF KR US KRX NYSE NASDAQ AMEX ARCA OTC INC CORP LTD CO ADR TOTAL FEE TAX DATE PRICE AMOUNT NAME SIDE ID OK ' +
+   'EST KST EDT ET LLC PLC THE AND OF CLASS COM SH ORD FILLED DONE MKT LMT GTC DAY IOC FOK B S').split(' ').forEach(function (w) { US_STOP[w] = 1; });
   var LABELS = [
     ['qty', /체결\s?수량|보유\s?수량|잔고\s?수량|매도\s?가능(?:\s?수량)?|주문\s?수량|수량|보유|잔고|qty|quantity/ig],
     ['px', /체결\s?단가|체결\s?가격?|평균\s?단가|매입\s?단가|매수\s?단가|매도\s?단가|매입\s?가|매수\s?가|매도\s?가(?!능)|평균\s?가|평단가?|주문\s?단가|단가|가격|price/ig],
@@ -122,7 +169,7 @@
   function mkDate(y, m, d) { y = String(y); if (y.length === 2) y = '20' + y; if (+m < 1 || +m > 12 || +d < 1 || +d > 31) return null; return y + '-' + pad(m) + '-' + pad(d); }
 
   function scanLine(raw) {
-    var s = ' ' + raw.replace(/ |　/g, ' ').replace(/，/g, ',').replace(/￦|₩/g, '') + ' ';
+    var s = ' ' + raw.replace(/ |　/g, ' ').replace(/，/g, ',').replace(/￦|₩/g, '').replace(/US\$|\$/g, ' ') + ' ';
     var r = { date: null, code: null, side: null, nums: [], hasHeader: false, headerCols: null };
     s = s.replace(RE_TIME, ' ');
     var m = s.match(RE_DATE);
@@ -137,17 +184,31 @@
     var cm, reC = /(?:^|[^\d,.])A?(\d{6}|\d{5}[A-Z]|\d{4}[A-Z]\d)(?![\d,.])/g;
     while ((cm = reC.exec(s))) { if (S.names.s[cm[1]]) { r.code = cm[1]; s = s.replace(cm[0], cm[0].charAt(0).replace(/[A\d]/, '') + ' '); break; } }
     // 종목명 (가장 긴 일치)
-    var ns = normName(s);
+    var ns = normName(s), us = s.toUpperCase();
     for (var i = 0; i < S.nameKeys.length; i++) {
       var k = S.nameKeys[i];
       if (ns.indexOf(k) >= 0) {
+        // 영문만으로 된 이름(SK, LG, NAVER)은 다른 영문 단어(미국 티커 SKYT 등) 안에서 잡히지 않게 경계를 확인
+        if (isAsciiKey(k) && !new RegExp('(^|[^A-Z0-9&])' + k.split('').map(function (ch) { return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s*') + '(?![A-Z0-9&])').test(us)) continue;
         var code = S.byName[k];
         if (!r.code || r.code === code) { r.code = code; r.nameHit = true; }
         // 원문에서 이름 제거 (공백 무시 매칭)
-        var nm = S.names.s[code][0]; var esc2 = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '').split('').join('\\s*');
+        var nm = S.keyRaw[k] || k; var esc2 = nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '').split('').join('\\s*');
         s = s.replace(new RegExp(esc2, 'i'), ' ');
         break;
       }
+    }
+    // 미국 티커 (영문 대문자 1~5자, BRK.B 허용). 한국 종목을 못 찾은 줄에서만
+    if (!r.code && S.usN) {
+      var tm, reT = /(^|[\s|,(\/])([A-Z]{1,5}(?:[.\-][A-Z]{1,2})?)(?=$|[\s|,)\/])/g, hits = [];
+      while ((tm = reT.exec(s))) {
+        var tk = tm[2].replace('.', '-');
+        if (S.usN[tk] && !US_STOP[tk]) hits.push({ tk: tk, raw: tm[2] });
+        else if (S.koAscii[tk]) hits.push({ tk: S.koAscii[tk], raw: tm[2] });
+      }
+      var multi = hits.filter(function (h) { return h.raw.length >= 2; });
+      var pickT = multi[0] || (hits.length === 1 && (s.match(/[A-Z]{2,}/g) || []).filter(function (w) { return !US_STOP[w]; }).length === 0 ? hits[0] : null);
+      if (pickT) { r.code = pickT.tk; r.tickerHit = true; s = s.replace(new RegExp('(^|[\\s|,(/])' + pickT.raw.replace(/[.\-]/g, '\\$&') + '(?=$|[\\s|,)/])'), '$1 '); }
     }
     var sm = s.match(RE_SIDE);
     if (sm) { var w = (sm[1] || sm[2] || '').toLowerCase(); r.side = (w === '매수' || w === 'buy') ? 'B' : 'S'; }
@@ -167,7 +228,7 @@
       var cols = [], nl = 0;
       toks.forEach(function (tk) {
         if (/일자|날짜|일시|date/i.test(tk)) { nl++; return; }
-        if (/종목명|종목$|name/i.test(tk)) { nl++; return; }
+        if (/종목명|종목$|name|티커|심볼|ticker|symbol/i.test(tk)) { nl++; return; }
         if (/코드/.test(tk)) { nl++; return; }
         if (/구분|매매|side/i.test(tk)) { nl++; return; }
         var lb = findLabel(tk); if (lb) { cols.push(lb.cat); nl++; }
@@ -230,7 +291,7 @@
     if (out.qty == null) { var qs = cand.filter(function (n) { return n.suf === '주' || n.suf === '株'; })[0]; if (qs) { out.qty = qs.v; cand = cand.filter(function (n) { return n !== qs; }); } }
     var ref = null;
     if (out.code && S.px[out.code]) {
-      if (mode === 'trades' && out.date) { var i = idxOnOrAfter(out.date); ref = i >= 0 ? closeAt(out.code, i) : null; }
+      if (mode === 'trades' && out.date) { var i = idxOnOrAfter(out.date, mkOf(out.code)); ref = i >= 0 ? closeAt(out.code, i) : null; }
       if (!ref) ref = lastClose(out.code);
     }
     var amts = nums.filter(function (n) { return n.cat === 'amt'; }).map(function (n) { return n.v; }).concat(cand.map(function (n) { return n.v; }));
@@ -261,19 +322,28 @@
   }
 
   /* ---------------- preview (editable) ---------------- */
-  function codeOfName(nm) { var k = normName(nm); if (S.byName[k]) return S.byName[k]; if (/^\d{6}$/.test(nm) && S.names.s[nm]) return nm; return ''; }
-  function nameOf(code) { return code && S.names.s[code] ? S.names.s[code][0] : ''; }
+  function codeOfName(nm) {
+    var k = normName(nm); if (S.byName[k]) return S.byName[k];
+    if (/^\d{6}$/.test(nm) && S.names.s[nm]) return nm;
+    var u = String(nm || '').trim().toUpperCase().replace(/^\$/, '').replace('.', '-');
+    if (S.usN && S.usN[u]) return u;
+    if (S.koAscii && S.koAscii[k]) return S.koAscii[k];
+    return '';
+  }
+  function nameOf(code) { if (!code) return ''; if (mkOf(code) === 'US') return S.usN && S.usN[code] ? code : ''; return S.names.s[code] ? S.names.s[code][0] : ''; }
+  function longName(code) { if (mkOf(code) !== 'US') return nameOf(code); var e = S.usN && S.usN[code]; return code + (e && e[0] ? ' · ' + e[0].replace(/,? (Inc|Corp|Corporation|Ltd|Holdings|Co|Company|plc|N\.V|S\.A)\.?$/i, '') : ''); }
 
   function rowFlag(r) {
     if (!r.code) return ['종목 확인 필요', false];
     if (!(r.price > 0)) return ['단가 확인', false];
     if (!(r.qty > 0)) return ['수량 확인', false];
+    if (!calOf(r.code)) return ['시세 없음', false];
     if (S.mode === 'trades') {
       if (!r.date) return ['일자 확인', false];
       if (r.side !== 'B' && r.side !== 'S') return ['매수/매도 확인', false];
-      var i = idxOnOrAfter(r.date);
-      if (r.date < S.kospi.d[0]) return ['시세 범위 이전', false];
-      if (r.date > S.kospi.d[S.kospi.d.length - 1]) return ['시세 반영 전 일자', false];
+      var C = calOf(r.code), i = idxOnOrAfter(r.date, mkOf(r.code));
+      if (r.date < C.d[0]) return ['시세 범위 이전', false];
+      if (r.date > C.d[C.d.length - 1]) return ['시세 반영 전 일자', false];
       var c = i >= 0 ? closeAt(r.code, i) : null;
       if (c && !near(r.price, c, 0.30)) return ['당일 종가와 차이 큼', true];
     }
@@ -285,16 +355,17 @@
     $('#ckPreview').hidden = false;
     document.querySelectorAll('input[name=ckmode]').forEach(function (x) { x.checked = x.value === S.mode; });
     var T = S.mode === 'trades';
-    var h = '<thead><tr>' + (T ? '<th>일자</th>' : '') + '<th>종목</th>' + (T ? '<th>구분</th>' : '') +
+    var h = '<thead><tr>' + (T ? '<th>일자</th>' : '') + '<th>종목</th><th>시장</th>' + (T ? '<th>구분</th>' : '') +
       '<th>' + (T ? '체결단가' : '매입단가') + '</th><th>' + (T ? '체결수량' : '보유수량') + '</th>' + (T ? '' : '<th>매수일(선택)</th>') + '<th>상태</th><th></th></tr></thead><tbody>';
     S.rows.forEach(function (r, i) {
       var f = rowFlag(r);
       h += '<tr data-i="' + i + '" class="' + (f[1] ? (r.ocrLow ? 'chk' : '') : 'bad') + '">' +
         (T ? '<td class="c-date"><input type="date" data-k="date" value="' + esc(r.date) + '"></td>' : '') +
-        '<td class="c-name"><input list="ckNames" data-k="name" value="' + esc(nameOf(r.code) || r.rawName || '') + '" placeholder="종목명"></td>' +
+        '<td class="c-name"><input list="ckNames" data-k="name" value="' + esc(nameOf(r.code) || r.rawName || '') + '" placeholder="종목명·티커"' + (r.code && mkOf(r.code) === 'US' ? ' title="' + esc(longName(r.code)) + '"' : '') + '></td>' +
+        '<td class="c-mk">' + mkBadge(r.code) + '</td>' +
         (T ? '<td class="c-side"><select data-k="side"><option value=""></option><option value="B"' + (r.side === 'B' ? ' selected' : '') + '>매수</option><option value="S"' + (r.side === 'S' ? ' selected' : '') + '>매도</option></select></td>' : '') +
-        '<td class="c-n"><input class="num" inputmode="decimal" data-k="price" value="' + (r.price != null ? num(r.price) : '') + '"></td>' +
-        '<td class="c-n"><input class="num" inputmode="numeric" data-k="qty" value="' + (r.qty != null ? num(r.qty) : '') + '"></td>' +
+        '<td class="c-n"><input class="num" inputmode="decimal" data-k="price" value="' + (r.price != null ? pxStr(r.price, r.code) : '') + '"></td>' +
+        '<td class="c-n"><input class="num" inputmode="decimal" data-k="qty" value="' + (r.qty != null ? qtyStr(r.qty) : '') + '"></td>' +
         (T ? '' : '<td class="c-date"><input type="date" data-k="date" value="' + esc(r.date || '') + '"></td>') +
         '<td><span class="ck-flag' + (f[0] === '확인' ? ' ok' : '') + '">' + f[0] + '</span></td>' +
         '<td><button class="ck-del" data-del="' + i + '" aria-label="행 삭제">&times;</button></td></tr>';
@@ -302,13 +373,13 @@
     h += '</tbody>';
     $('#ckPvTbl').innerHTML = h;
     var ok = S.rows.filter(function (r) { return rowFlag(r)[1]; }).length;
-    $('#ckPvNote').innerHTML = (note ? note + ' ' : '') + '총 ' + S.rows.length + '행 중 ' + ok + '행이 분석 가능합니다. 칸을 직접 고칠 수 있고, 빨간 행은 분석에서 제외됩니다.';
+    $('#ckPvNote').innerHTML = (note ? note + ' ' : '') + '총 ' + S.rows.length + '행 중 ' + ok + '행이 분석할 수 있어요. 칸을 직접 고칠 수 있고, 빨간 행은 분석에서 빠져요.';
   }
   function onPvInput(e) {
     var tr = e.target.closest('tr'); if (!tr) return; var r = S.rows[+tr.dataset.i]; var k = e.target.dataset.k; var v = e.target.value;
     r.ocrLow = false;
     if (k === 'name') { r.code = codeOfName(v); r.rawName = v; if (r.code) loadPx([r.code]).then(refreshFlags); }
-    else if (k === 'price' || k === 'qty') { var n = parseFloat(String(v).replace(/[,원주\s]/g, '')); r[k] = isFinite(n) ? n : null; }
+    else if (k === 'price' || k === 'qty') { var n = parseFloat(String(v).replace(/[,원주$\s]/g, '')); r[k] = isFinite(n) ? n : null; }
     else r[k] = v;
     refreshFlags();
   }
@@ -316,47 +387,74 @@
     document.querySelectorAll('#ckPvTbl tbody tr').forEach(function (tr) {
       var r = S.rows[+tr.dataset.i]; if (!r) return; var f = rowFlag(r);
       tr.className = f[1] ? (r.ocrLow ? 'chk' : '') : 'bad'; var sp = tr.querySelector('.ck-flag'); sp.textContent = f[0]; sp.className = 'ck-flag' + (f[0] === '확인' ? ' ok' : '');
+      var mc = tr.querySelector('.c-mk'); if (mc) mc.innerHTML = mkBadge(r.code);
     });
   }
+  function mkBadge(code) { if (!code) return ''; var m = mkOf(code); return '<span class="ck-mk ' + m.toLowerCase() + '">' + m + '</span>'; }
 
   /* ---------------- engine: 체결내역 ---------------- */
-  function analyzeTrades(rows) {
-    var K = S.kospi, D = K.d, N = D.length, notes = [];
+  // 두 시장 달력 합집합 (혼합 계좌용)
+  function unionDates(a, b) { var o = {}; a.forEach(function (d) { o[d] = 1; }); b.forEach(function (d) { o[d] = 1; }); return Object.keys(o).sort(); }
+  // U 의 각 날짜에 대해, 해당 시장 달력에서 그 날짜 이하 마지막 거래일 인덱스 (-1 = 이전 없음)
+  function mapIdx(U, D) { var out = new Array(U.length), j = -1; for (var k = 0; k < U.length; k++) { while (j + 1 < D.length && D[j + 1] <= U[k]) j++; out[k] = j; } return out; }
+  var EPS = 1e-9;
+
+  // opt.mk: 'KR' | 'US' 로 한 시장만 따로 계산(혼합 계좌의 시장별 섹션). 없으면 입력 전체.
+  // 혼합 계좌는 달러 금액을 기준일 고정 환율(fx)로 원화 환산해 합산한다(환율 변동 효과 제외, 현지통화 수익률 기준).
+  function analyzeTrades(rows, opt) {
+    opt = opt || {};
+    var notes = [];
     var valid = rows.filter(function (r) { return rowFlag(r)[1]; });
-    var dropped = rows.length - valid.length; if (dropped) notes.push('확인되지 않은 ' + dropped + '행은 제외했습니다.');
-    var tr = valid.map(function (r, k) { return { k: k, code: r.code, side: r.side, p: +r.price, q: Math.round(+r.qty), i: idxOnOrAfter(r.date), date: r.date }; })
-      .filter(function (x) { return x.i >= 0; });
+    var dropped = rows.length - valid.length;
+    if (opt.mk) valid = valid.filter(function (r) { return mkOf(r.code) === opt.mk; });
+    else if (dropped) notes.push('확인되지 않은 ' + dropped + '행은 제외했어요.');
+    if (!valid.length) return null;
+    var mks = {}; valid.forEach(function (r) { mks[mkOf(r.code)] = 1; });
+    var mkList = Object.keys(mks).sort(), mixed = mkList.length > 1, M = mixed ? 'MIX' : mkList[0];
+    var cur = M === 'US' ? 'USD' : 'KRW', fx = (S.cal.US && S.cal.US.fx) || 1400;
+    var conv = function (code) { return mixed && mkOf(code) === 'US' ? fx : 1; };
+    var D = mixed ? unionDates(S.cal.KR.d, S.cal.US.d) : S.cal[M].d, N = D.length;
+    var map = {}; mkList.forEach(function (m) { map[m] = mixed ? mapIdx(D, S.cal[m].d) : null; });
+    var miOf = function (code, k) { var m = map[mkOf(code)]; return m ? m[k] : k; };
+    var pxU = function (code, k) { var j = miOf(code, k); return j >= 0 ? closeAt(code, j) : null; };
+    var tr = valid.map(function (r, k) {
+      var mk = mkOf(r.code), q = mk === 'KR' ? Math.round(+r.qty) : +r.qty;
+      var i = mixed ? lowerBound(D, r.date) : idxOnOrAfter(r.date, mk);
+      return { k: k, code: r.code, side: r.side, p: +r.price, q: q, i: i < N ? i : -1, date: r.date, mk: mk, mi: idxOnOrAfter(r.date, mk) };
+    }).filter(function (x) { return x.i >= 0 && x.mi >= 0; });
     if (!tr.length) return null;
     tr.sort(function (a, b) { return a.i - b.i || (a.side === b.side ? a.k - b.k : (a.side === 'B' ? -1 : 1)); });
-    var i0 = tr[0].i, lots = {}, last = {}, net = 0, netArr = [], mvArr = [], closed = [], buys = [], orphan = 0, ptr = 0, buyAmt = 0;
+    var i0 = tr[0].i, lots = {}, last = {}, net = 0, netArr = [], mvArr = [], closed = [], buys = [], orphan = 0, ptr = 0, buyAmt = 0, mkAmt = { KR: 0, US: 0 };
     var lastTradeI = tr[tr.length - 1].i;
     var twr = [1], prevMV = 0, dB, dS;
     for (var i = i0; i < N; i++) {
       dB = 0; dS = 0;
       while (ptr < tr.length && tr[ptr].i === i) {
-        var x = tr[ptr++]; last[x.code] = x.p;
+        var x = tr[ptr++], cv = conv(x.code); last[x.code] = x.p;
         if (x.side === 'B') {
-          var fl = buyFlags(x.code, i, x.p);
-          var lot = { q: x.q, p: x.p, i: i, date: D[i], fl: fl };
-          (lots[x.code] = lots[x.code] || []).push(lot); net += x.p * x.q; buyAmt += x.p * x.q; dB += x.p * x.q;
-          buys.push({ code: x.code, i: i, amt: x.p * x.q, fl: fl });
+          var fl = buyFlags(x.code, x.mi, x.p);
+          var lot = { code: x.code, q: x.q, q0: x.q, p: x.p, i: i, mi: x.mi, date: D[i], fl: fl, sells: [], mk: x.mk };
+          (lots[x.code] = lots[x.code] || []).push(lot); net += x.p * x.q * cv; buyAmt += x.p * x.q * cv; dB += x.p * x.q * cv; mkAmt[x.mk] += x.p * x.q * cv;
+          buys.push({ code: x.code, i: i, mi: x.mi, mk: x.mk, amt: x.p * x.q * cv, fl: fl, lot: lot, cv: cv });
         } else {
           var need = x.q, got = 0, cost = 0, dW = 0, first = null, L = lots[x.code] || [];
-          while (need > 0 && L.length) {
+          while (need > EPS && L.length) {
             var lt = L[0], take = Math.min(need, lt.q);
             if (!first) first = lt;
-            cost += take * lt.p; dW += take * days(lt.date, D[i]); got += take; need -= take; lt.q -= take; if (!lt.q) L.shift();
+            cost += take * lt.p; dW += take * days(lt.date, D[i]); got += take; need -= take; lt.q -= take;
+            lt.sells.push({ q: take, p: x.p, date: x.date });
+            if (lt.q <= EPS) { lt.q = 0; L.shift(); }
           }
-          if (need > 0) orphan++;
+          if (need > EPS) orphan++;
           if (got > 0) {
-            net -= x.p * got; dS += x.p * got;
-            var pnl = (x.p - cost / got) * got;
-            closed.push({ code: x.code, i: i, pnl: pnl, ret: pnl / cost, hold: dW / got, fl: first.fl });
+            net -= x.p * got * cv; dS += x.p * got * cv;
+            var pnl = (x.p - cost / got) * got * cv;
+            closed.push({ code: x.code, i: i, pnl: pnl, ret: pnl / (cost * cv), hold: dW / got, fl: first.fl, mk: x.mk });
           }
         }
       }
       var mv = 0, open = false;
-      Object.keys(lots).forEach(function (c) { lots[c].forEach(function (l) { var px = closeAt(c, i); if (px == null) px = last[c]; mv += l.q * px; open = true; }); });
+      Object.keys(lots).forEach(function (c) { var cv2 = conv(c); lots[c].forEach(function (l) { var px = pxU(c, i); if (px == null) px = last[c]; mv += l.q * px * cv2; open = true; }); });
       netArr.push(net); mvArr.push(mv);
       // 시간가중수익률: 당일 매수는 장 시작 유입, 매도 대금은 장 마감 유출로 처리
       var den = prevMV + dB;
@@ -364,14 +462,22 @@
       prevMV = mv;
       if (!open && i >= lastTradeI) break;
     }
-    if (orphan) notes.push('입력 기간 이전 매수분에 대한 매도 ' + orphan + '건은 보유 이력이 없어 일부 또는 전부 제외했습니다.');
+    if (orphan && !opt.mk) notes.push('입력 기간 이전 매수분에 대한 매도 ' + orphan + '건은 보유 이력이 없어 일부 또는 전부 제외했어요.');
     var iEnd = i0 + netArr.length - 1;
-    if (iEnd < i0 + 1 && netArr.length < 2) { /* 1일치 */ }
     var C0 = Math.max.apply(null, netArr.concat([1]));
     var eq = [C0].concat(netArr.map(function (n, k) { return C0 - n + mvArr[k]; }));
     var dates = [i0 > 0 ? D[i0 - 1] : D[i0]].concat(D.slice(i0, iEnd + 1));
     var kBase = i0 > 0 ? i0 - 1 : i0;
-    var kser = K.c.slice(kBase, iEnd + 1); if (i0 === 0) kser = [K.c[0]].concat(kser);
+    // 벤치마크: 단일 시장은 해당 지수, 혼합은 시장별 매수금액 비중으로 고정한 일간 리밸런싱 혼합 지수
+    var IC = [], wK = null, wU = null;
+    if (!mixed) IC = S.cal[M].c;
+    else {
+      var tot = mkAmt.KR + mkAmt.US; wK = tot ? mkAmt.KR / tot : 0.5; wU = 1 - wK;
+      var ik = function (m, k) { var j = map[m][k]; return j >= 0 ? S.cal[m].c[j] : S.cal[m].c[0]; };
+      IC = [100];
+      for (var k2 = 1; k2 < N; k2++) IC.push(IC[k2 - 1] * (1 + wK * (ik('KR', k2) / ik('KR', k2 - 1) - 1) + wU * (ik('US', k2) / ik('US', k2 - 1) - 1)));
+    }
+    var kser = IC.slice(kBase, iEnd + 1); if (i0 === 0) kser = [IC[0]].concat(kser);
     var perf = perfOf(twr, dates), kp = perfOf(kser, dates), mwr = perfOf(eq, dates);
     // 청산 통계
     var W = closed.filter(function (c) { return c.pnl > 0; }), Lz = closed.filter(function (c) { return c.pnl < 0; });
@@ -385,7 +491,8 @@
     };
     var openCodes = {}; Object.keys(lots).forEach(function (c) { if (lots[c].some(function (l) { return l.q > 0; })) openCodes[c] = 1; });
     return { mode: 'trades', perf: perf, kospi: kp, mwr: mwr, st: st, closed: closed, buys: buys, C0: C0, eq: twr, kser: kser, dates: dates, notes: notes,
-      nTrades: tr.length, nCodes: Object.keys(tr.reduce(function (o, x) { o[x.code] = 1; return o; }, {})).length, open: Object.keys(openCodes).length, buyAmt: buyAmt };
+      nTrades: tr.length, nCodes: Object.keys(tr.reduce(function (o, x) { o[x.code] = 1; return o; }, {})).length, open: Object.keys(openCodes).length, buyAmt: buyAmt,
+      M: M, mkList: mkList, cur: cur, fx: fx, wK: wK, wU: wU, mkAmt: mkAmt, benchName: BENCH[M], gold: GOLDS[M] || null };
   }
   function perfOf(ser, dates) {
     var a = ser[0], z = ser[ser.length - 1], pk = -Infinity, mdd = 0;
@@ -393,14 +500,17 @@
     var dd = days(dates[0], dates[dates.length - 1]), cum = z / a - 1;
     return { cum: cum, cagr: dd >= 1 ? Math.pow(1 + cum, 365 / dd) - 1 : null, mdd: mdd, days: dd, start: dates[0], end: dates[dates.length - 1] };
   }
+  // i = 해당 시장 달력 인덱스(매수일). 판정은 모두 매수 전일 종가 기준
   function buyFlags(code, i, p) {
+    var mk = mkOf(code), C = S.cal[mk];
     var c1 = closeAt(code, i - 1), c2 = closeAt(code, i - 2), c6 = closeAt(code, i - 6), m20 = ma(code, i, 20);
-    var lv = i >= 1 ? S.ff.levels[S.ff.l[i - 1]] : null;
+    var lv = mk === 'KR' && i >= 1 ? S.ff.levels[S.ff.l[i - 1]] : null;
+    var P = S.px[code], sf = P && P.f && i >= 1 ? P.f[i - 1] : null;
     return {
       prev: (c1 != null && c2) ? c1 / c2 - 1 : null,
       gap: m20 ? p / m20 - 1 : null,
       ret5: (c1 != null && c6) ? c1 / c6 - 1 : null,
-      lv: lv, bull: i >= 1 ? S.kospi.bull[i - 1] : null
+      lv: lv, bull: i >= 1 ? C.bull[i - 1] : null, sf: sf, mk: mk
     };
   }
 
@@ -409,6 +519,12 @@
   // 종목당 하나의 그룹: 업종(단일 분류) 우선, 없으면 첫 테마. 다중 소속 테마를 그대로 쓰면
   // 대형주 둘만 담아도 공통 테마(예: NFT)가 100%로 잡히는 왜곡이 생긴다.
   function groupOf(code) {
+    if (mkOf(code) === 'US') {
+      var u = S.usN && S.usN[code]; if (!u) return '미분류(미국)';
+      if (u[2] >= 0) return S.us.inds[u[2]];
+      if (u[3] >= 0) return S.us.secs[u[3]];
+      return '미분류(미국)';
+    }
     var e = S.names.s[code]; if (!e) return '미분류';
     if (e[2] >= 0) return S.names.inds[e[2]];
     if (e[3] && e[3].length) return S.names.themes[e[3][0]];
@@ -430,41 +546,53 @@
     var v1 = ev.length ? ch.length / ev.length * 100 : null;
     var g1 = grpRet(R.closed, function (c) { return c.fl.prev != null && c.fl.prev >= 0.10; }), g1o = grpRet(R.closed, function (c) { return c.fl.prev != null && c.fl.prev < 0.10; });
     out.push({ key: 'chase', v: v1, lv: level('chase', v1),
-      desc: '매수 전일 +10% 이상 급등한 종목을 산 비율입니다. 평가 가능 매수 ' + ev.length + '건 중 ' + ch.length + '건.' +
+      desc: '매수 전일 +10% 이상 급등한 종목을 산 비율이에요. 평가 가능 매수 ' + ev.length + '건 중 ' + ch.length + '건.' +
         (g1.n ? ' 이 매수에서 시작된 청산 거래 평균 ' + pct(g1.avg) + '(' + g1.n + '건), 그 외 ' + (g1o.n ? pct(g1o.avg) + '(' + g1o.n + '건)' : '-') + '.' : '') +
-        ' 머니볼 모의투자 부검에서도 전일 급등 종목 추격 매수가 주요 손실 요인으로 확인되었습니다.',
-      rx: v1 == null ? '' : v1 > DX.chase.warn ? '급등 다음 날 진입한 거래만 따로 모아 손익을 점검해 보시기 바랍니다. 전일 +10% 이상 종목은 하루 관망한다는 식의 사전 규칙이 흔히 쓰입니다.' : '전일 급등 종목 추격 매수가 드물었습니다. 현재의 진입 기준이 수치로 확인됩니다.' });
+        ' 머니볼 모의투자 부검에서도 전일 급등 종목 추격 매수가 주요 손실 요인으로 확인됐어요.',
+      rx: v1 == null ? '' : v1 > DX.chase.warn ? '급등 다음 날 진입한 거래만 따로 모아 손익을 따로 보면 패턴이 잘 보여요. 전일 +10% 이상 종목은 하루 지켜본다는 식의 사전 규칙이 흔히 쓰여요.' : '전일 급등 종목 추격 매수가 드물었어요. 지금의 진입 기준이 수치로 확인돼요.' });
     // ② 과열 진입
     var ev2 = B.filter(function (b) { return b.fl.gap != null; }), ht = ev2.filter(function (b) { return b.fl.gap > 0.15; });
     var v2 = ev2.length ? ht.length / ev2.length * 100 : null;
     var g2 = grpRet(R.closed, function (c) { return c.fl.gap != null && c.fl.gap > 0.15; });
     out.push({ key: 'heat', v: v2, lv: level('heat', v2),
-      desc: '매수가가 직전 20일 평균보다 15% 넘게 높았던 매수 비율입니다. 평가 가능 ' + ev2.length + '건 중 ' + ht.length + '건.' + (g2.n ? ' 해당 청산 거래 평균 ' + pct(g2.avg) + '(' + g2.n + '건).' : ''),
-      rx: v2 == null ? '' : v2 > DX.heat.warn ? '진입 시점의 20일 평균 대비 거리를 매매 일지에 함께 기록하면 과열 구간 진입 빈도를 스스로 확인할 수 있습니다.' : '20일 평균에서 크게 벗어난 가격의 매수는 많지 않았습니다.' });
-    // ③ 외인 레짐 역행
-    var ev3 = B.filter(function (b) { return b.fl.lv; }), ca = ev3.filter(function (b) { return b.fl.lv === 'caution'; });
-    var v3 = ev3.length ? ca.length / ev3.length * 100 : null;
-    var dist = {}; ev3.forEach(function (b) { dist[b.fl.lv] = (dist[b.fl.lv] || 0) + 1; });
-    var i0 = S.ci[R.dates[1]] || 0, iE = S.ci[R.dates[R.dates.length - 1]] || 0, cd = 0, tot = 0;
-    for (var i = i0; i <= iE; i++) { tot++; if (S.ff.levels[S.ff.l[i]] === 'caution') cd++; }
-    var bear = B.filter(function (b) { return b.fl.bull === 0; }).length;
+      desc: '매수가가 직전 20일 평균보다 15% 넘게 높았던 매수 비율이에요. 평가 가능 ' + ev2.length + '건 중 ' + ht.length + '건.' + (g2.n ? ' 해당 청산 거래 평균 ' + pct(g2.avg) + '(' + g2.n + '건).' : ''),
+      rx: v2 == null ? '' : v2 > DX.heat.warn ? '진입 시점의 20일 평균 대비 거리를 매매 일지에 함께 기록하면 과열 구간 진입 빈도를 스스로 확인할 수 있어요.' : '20일 평균에서 크게 벗어난 가격의 매수는 많지 않았어요.' });
+    // ③ 레짐 역행: KR 매수는 외인 선물 레짐 '경계', US 매수는 S&P 500 200일선 아래
+    var BK = B.filter(function (b) { return b.mk !== 'US'; }), BU = B.filter(function (b) { return b.mk === 'US'; });
+    var evK = BK.filter(function (b) { return b.fl.lv; }), evU = BU.filter(function (b) { return b.fl.bull != null; });
+    var caK = evK.filter(function (b) { return b.fl.lv === 'caution'; }).length, caU = evU.filter(function (b) { return b.fl.bull === 0; }).length;
+    var nev = evK.length + evU.length, v3 = nev ? (caK + caU) / nev * 100 : null;
+    var pS = R.dates[1] || R.dates[0], pE = R.dates[R.dates.length - 1], d3 = [];
+    if (BK.length) {
+      var dist = {}; evK.forEach(function (b) { dist[b.fl.lv] = (dist[b.fl.lv] || 0) + 1; });
+      var i0 = idxOnOrAfter(pS, 'KR'), iE = idxOnOrBefore(pE, 'KR'), cd = 0, tot = 0;
+      for (var i = Math.max(0, i0); i >= 0 && i <= iE; i++) { tot++; if (S.ff.levels[S.ff.l[i]] === 'caution') cd++; }
+      var bear = BK.filter(function (b) { return b.fl.bull === 0; }).length;
+      d3.push((BU.length ? '[한국] ' : '') + '외국인 선물 레짐이 \'경계\'(분기 누적 순매수 하위 10%)인 날 이뤄진 매수 ' + caK + '건 / ' + evK.length + '건. 같은 기간 전체 거래일 중 경계일 비중은 ' + (tot ? Math.round(cd / tot * 100) : '-') + '%였어요. 매수일 레짐 분포: ' +
+        ['bull_strong', 'favour', 'neutral', 'caution'].map(function (k) { return LV_KO[k] + ' ' + (dist[k] || 0); }).join(' · ') + '. KOSPI 200일선 아래에서의 매수 ' + bear + '건.');
+    }
+    if (BU.length) {
+      var j0 = idxOnOrAfter(pS, 'US'), jE = idxOnOrBefore(pE, 'US'), bd = 0, tu = 0;
+      for (var j = Math.max(0, j0); j >= 0 && j <= jE; j++) { tu++; if (S.cal.US.bull[j] === 0) bd++; }
+      d3.push((BK.length ? '[미국] ' : '') + 'S&P 500이 200일선 아래였던 날(전일 종가 기준) 이뤄진 매수 ' + caU + '건 / ' + evU.length + '건. 같은 기간 200일선 아래였던 거래일 비중은 ' + (tu ? Math.round(bd / tu * 100) : '-') + '%였어요.');
+    }
     out.push({ key: 'regime', v: v3, lv: level('regime', v3),
-      desc: '외국인 선물 레짐이 \'경계\'(분기 누적 순매수 하위 10%)인 날 이뤄진 매수 비율입니다. 같은 기간 전체 거래일 중 경계일 비중은 ' + (tot ? Math.round(cd / tot * 100) : '-') + '%였습니다. 매수일 레짐 분포: ' +
-        ['bull_strong', 'favour', 'neutral', 'caution'].map(function (k) { return LV_KO[k] + ' ' + (dist[k] || 0); }).join(' · ') + '. KOSPI 200일선 아래에서의 매수 ' + bear + '건.',
-      rx: v3 == null ? '' : v3 > DX.regime.warn ? '시장 수급이 불리했던 날의 신규 매수 비중이 높았습니다. 레짐이 경계일 때 신규 매수 규모를 평소보다 줄이는 규칙을 검토해 볼 만합니다.' : '외인 수급이 불리했던 날의 매수 비중은 높지 않았습니다.' });
+      name: BU.length ? (BK.length ? '레짐 역행 매수' : '지수 레짐 역행 매수') : null,
+      desc: d3.join(' '),
+      rx: v3 == null ? '' : v3 > DX.regime.warn ? '시장 환경이 불리했던 날의 신규 매수 비중이 높았어요. 레짐이 나쁠 때 신규 매수 규모를 평소보다 줄이는 규칙이 흔히 쓰여요.' : '시장 환경이 불리했던 날의 매수 비중은 높지 않았어요.' });
     // ④ 처분효과
     var W = R.closed.filter(function (c) { return c.pnl > 0; }), L = R.closed.filter(function (c) { return c.pnl < 0; });
     var hw = mean(W.map(function (c) { return c.hold; })), hl = mean(L.map(function (c) { return c.hold; }));
     var v4 = (W.length && L.length && hw > 0) ? hl / hw : null;
     out.push({ key: 'disp', v: v4, lv: level('disp', v4),
-      desc: '손실 거래 평균 보유 ' + (hl != null ? hl.toFixed(1) + '일' : '-') + ' ÷ 수익 거래 평균 보유 ' + (hw != null ? hw.toFixed(1) + '일' : '-') + '. 1보다 크면 손실 종목을 더 오래 들고 있었다는 뜻입니다.',
-      rx: v4 == null ? '수익·손실 거래가 모두 있어야 계산됩니다.' : v4 > DX.disp.warn ? '손실 종목을 수익 종목보다 오래 보유하는 경향(처분효과)이 나타났습니다. 매수 시점에 손절 기준을 미리 적어 두는 방법이 흔히 쓰입니다.' : '손실 종목을 끌고 가는 경향은 두드러지지 않았습니다.' });
+      desc: '손실 거래 평균 보유 ' + (hl != null ? hl.toFixed(1) + '일' : '-') + ' ÷ 수익 거래 평균 보유 ' + (hw != null ? hw.toFixed(1) + '일' : '-') + '. 1보다 크면 손실 종목을 더 오래 들고 있었다는 뜻이에요.',
+      rx: v4 == null ? '수익·손실 거래가 모두 있어야 계산돼요.' : v4 > DX.disp.warn ? '손실 종목을 수익 종목보다 오래 보유하는 경향(처분효과)이 나타났어요. 매수 시점에 손절 기준을 미리 적어 두는 방법이 흔히 쓰여요.' : '손실 종목을 끌고 가는 경향은 두드러지지 않았어요.' });
     // ⑤ 테마 집중도 (매수금액 가중)
     var cc = concentration(B.map(function (b) { return { code: b.code, w: b.amt }; }));
     var v5 = cc ? cc.share * 100 : null;
     out.push({ key: 'conc', v: v5, lv: level('conc', v5),
-      desc: '매수금액 기준으로 가장 큰 업종 \'' + (cc ? esc(cc.name) : '-') + '\'가 차지한 비중입니다. 종목마다 하나의 업종으로 묶어 계산했습니다.',
-      rx: v5 == null ? '' : v5 > DX.conc.warn ? '단일 업종 비중이 높으면 업종 전체 조정에 계좌가 함께 흔들립니다. 업종·테마별 비중 상한을 정해 두는 방법이 있습니다.' : '특정 업종으로의 쏠림은 크지 않았습니다.' });
+      desc: '매수금액 기준으로 가장 큰 업종 \'' + (cc ? esc(cc.name) : '-') + '\'가 차지한 비중이에요. 종목마다 하나의 업종으로 묶어 계산했어요.',
+      rx: v5 == null ? '' : v5 > DX.conc.warn ? '단일 업종 비중이 높으면 업종 전체 조정에 계좌가 함께 흔들려요. 업종·테마별 비중 상한을 정해 두는 방법이 있어요.' : '특정 업종으로의 쏠림은 크지 않았어요.' });
     return out;
   }
 
@@ -508,36 +636,46 @@
   /* ---------------- engine: 잔고 ---------------- */
   function analyzeHold(rows) {
     var valid = rows.filter(function (r) { return rowFlag(r)[1]; }), notes = [];
-    if (rows.length - valid.length) notes.push('확인되지 않은 ' + (rows.length - valid.length) + '행은 제외했습니다.');
-    var N = S.kospi.d.length, items = [];
+    if (rows.length - valid.length) notes.push('확인되지 않은 ' + (rows.length - valid.length) + '행은 제외했어요.');
+    var items = [], mks = {};
+    valid.forEach(function (r) { mks[mkOf(r.code)] = 1; });
+    var mixed = mks.KR && mks.US, fx = (S.cal.US && S.cal.US.fx) || 1400, cur = mks.US && !mks.KR ? 'USD' : 'KRW';
     valid.forEach(function (r) {
-      var c = lastClose(r.code), m20 = ma(r.code, N, 20), mv = c != null ? c * r.qty : r.price * r.qty;
-      var di = r.date ? idxOnOrAfter(r.date) : -1;
-      items.push({ code: r.code, name: nameOf(r.code), qty: +r.qty, avg: +r.price, close: c, mv: mv, cost: r.price * r.qty, ret: c != null ? c / r.price - 1 : null, gap: (c != null && m20) ? c / m20 - 1 : null,
-        lv: di > 0 ? S.ff.levels[S.ff.l[di - 1]] : null, dated: di > 0 });
+      var mk = mkOf(r.code), N = S.cal[mk].d.length, cv = mixed && mk === 'US' ? fx : 1;
+      var c = lastClose(r.code), m20 = ma(r.code, N, 20), mv = (c != null ? c * r.qty : r.price * r.qty) * cv;
+      var di = r.date ? idxOnOrAfter(r.date, mk) : -1;
+      items.push({ code: r.code, mk: mk, name: mk === 'US' ? longName(r.code) : nameOf(r.code), qty: +r.qty, avg: +r.price, close: c, mv: mv, cost: r.price * r.qty * cv, ret: c != null ? c / r.price - 1 : null, gap: (c != null && m20) ? c / m20 - 1 : null,
+        lv: mk === 'KR' && di > 0 ? S.ff.levels[S.ff.l[di - 1]] : null, bull: mk === 'US' && di > 0 ? S.cal.US.bull[di - 1] : null, dated: di > 0 });
     });
     if (!items.length) return null;
+    if (mixed) notes.push('미국 종목 금액은 기준일 환율 ' + fx.toLocaleString('ko-KR') + '원/달러로 환산해 비중을 계산했어요(환율 변동 효과 제외).');
     var tmv = items.reduce(function (s, x) { return s + x.mv; }, 0), tcost = items.reduce(function (s, x) { return s + x.cost; }, 0);
-    return { mode: 'hold', items: items, mv: tmv, cost: tcost, ret: tmv / tcost - 1, notes: notes };
+    return { mode: 'hold', items: items, mv: tmv, cost: tcost, ret: tmv / tcost - 1, notes: notes, cur: cur, mixed: !!mixed };
+  }
+  function asofText(mks) {
+    var k = mks.KR, u = mks.US && S.cal.US;
+    return k && u ? 'KR ' + S.cal.KR.asof + ' · US ' + S.cal.US.asof : u ? S.cal.US.asof : S.cal.KR.asof;
   }
   function diagHold(H) {
-    var out = [];
+    var out = [], mks = {}; H.items.forEach(function (x) { mks[x.mk] = 1; });
     var hot = H.items.filter(function (x) { return x.gap != null && x.gap > 0.15; }).reduce(function (s, x) { return s + x.mv; }, 0);
     var evm = H.items.filter(function (x) { return x.gap != null; }).reduce(function (s, x) { return s + x.mv; }, 0);
     var v = evm ? hot / evm * 100 : null;
     out.push({ key: 'hheat', v: v, lv: level('hheat', v),
-      desc: '현재가가 20일 평균보다 15% 넘게 높은 종목이 평가금액에서 차지하는 비중입니다 (시세 기준일 ' + S.kospi.asof + ').',
-      rx: v == null ? '' : v > DX.hheat.warn ? '단기 과열 구간에 있는 보유 비중이 높습니다. 변동성이 커질 수 있는 구간이므로 종목별 대응 기준을 미리 정리해 두는 편이 일반적입니다.' : '단기 과열 구간에 있는 보유 비중은 높지 않습니다.' });
+      desc: '현재가가 20일 평균보다 15% 넘게 높은 종목이 평가금액에서 차지하는 비중이에요 (시세 기준일 ' + asofText(mks) + ').',
+      rx: v == null ? '' : v > DX.hheat.warn ? '단기 과열 구간에 있는 보유 비중이 높아요. 변동성이 커지기 쉬운 구간이라 종목별 대응 기준을 미리 정리해 두는 경우가 많아요.' : '단기 과열 구간에 있는 보유 비중은 높지 않아요.' });
     var cc = concentration(H.items.map(function (x) { return { code: x.code, w: x.mv }; }));
     var v5 = cc ? cc.share * 100 : null;
     out.push({ key: 'conc', v: v5, lv: level('conc', v5),
-      desc: '평가금액 기준으로 가장 큰 업종 \'' + (cc ? esc(cc.name) : '-') + '\'가 차지하는 비중입니다. 종목마다 하나의 업종으로 묶어 계산했습니다.',
-      rx: v5 == null ? '' : v5 > DX.conc.warn ? '단일 업종 비중이 높으면 업종 전체 조정에 계좌가 함께 흔들립니다. 업종·테마별 비중 상한을 정해 두는 방법이 있습니다.' : '특정 업종으로의 쏠림은 크지 않습니다.' });
-    var dated = H.items.filter(function (x) { return x.dated; });
-    var v3 = dated.length ? dated.filter(function (x) { return x.lv === 'caution'; }).length / dated.length * 100 : null;
-    out.push({ key: 'regime', v: v3, lv: level('regime', v3),
-      desc: dated.length ? '매수일을 입력한 ' + dated.length + '개 종목 중 외인 선물 레짐 \'경계\'일에 산 비율입니다.' : '입력 확인 표에서 매수일을 넣으면 계산됩니다.',
-      rx: v3 == null ? '' : v3 > DX.regime.warn ? '수급이 불리했던 날 매수한 비중이 높았습니다.' : '수급이 불리했던 날의 매수 비중은 높지 않았습니다.' });
+      desc: '평가금액 기준으로 가장 큰 업종 \'' + (cc ? esc(cc.name) : '-') + '\'가 차지하는 비중이에요. 종목마다 하나의 업종으로 묶어 계산했어요.',
+      rx: v5 == null ? '' : v5 > DX.conc.warn ? '단일 업종 비중이 높으면 업종 전체 조정에 계좌가 함께 흔들려요. 업종·테마별 비중 상한을 정해 두는 방법이 있어요.' : '특정 업종으로의 쏠림은 크지 않아요.' });
+    var dated = H.items.filter(function (x) { return x.dated && (x.mk === 'US' ? x.bull != null : x.lv); });
+    var badN = dated.filter(function (x) { return x.mk === 'US' ? x.bull === 0 : x.lv === 'caution'; }).length;
+    var v3 = dated.length ? badN / dated.length * 100 : null;
+    var how = mks.US ? (mks.KR ? '시장 환경이 불리했던 날(한국: 외인 선물 레짐 \'경계\', 미국: S&P 500 200일선 아래)' : 'S&P 500이 200일선 아래였던 날') : '외인 선물 레짐 \'경계\'일';
+    out.push({ key: 'regime', v: v3, lv: level('regime', v3), name: mks.US ? (mks.KR ? '레짐 역행 매수' : '지수 레짐 역행 매수') : null,
+      desc: dated.length ? '매수일을 입력한 ' + dated.length + '개 종목 중 ' + how + '에 산 비율이에요.' : '입력 확인 표에서 매수일을 넣으면 계산돼요.',
+      rx: v3 == null ? '' : v3 > DX.regime.warn ? '시장 환경이 불리했던 날 매수한 비중이 높았어요.' : '시장 환경이 불리했던 날의 매수 비중은 높지 않았어요.' });
     return out;
   }
   function scoreHold(dx) {
@@ -550,78 +688,202 @@
   /* ---------------- render ---------------- */
   var DXFMT = function (d) { if (d.v == null) return '-'; return DX[d.key].unit === 'x' ? d.v.toFixed(2) + '배' : Math.round(d.v) + '%'; };
   var BADGE = { good: '양호', warn: '주의', bad: '위험', na: '산출 불가' };
+  var EUL = { 'KOSPI': '를', 'S&P 500': '을', '혼합 지수': '를' };
 
   function verdictTrades(sc, R) {
-    var ex = sc.ex, s = '', basis = sc.exBasis === 'CAGR 차이' ? '연환산 수익률로 ' : '';
-    if (ex >= 0) s = '같은 기간 KOSPI를 ' + basis + ex.toFixed(1) + '%p 앞선 계좌였습니다.';
-    else s = '같은 기간 KOSPI를 ' + basis + Math.abs(ex).toFixed(1) + '%p 밑돈 계좌였습니다.';
-    if (R.perf.cagr != null && R.perf.days >= 365 && R.perf.cagr * 100 >= GOLD.cagr) s += ' 머니볼 전략 검증치(CAGR +' + GOLD.cagr + '%)도 웃돌았습니다.';
+    var ex = sc.ex, s = '', basis = sc.exBasis === 'CAGR 차이' ? '연환산 수익률로 ' : '', bn = R.benchName + (EUL[R.benchName] || '를');
+    if (ex >= 0) s = '같은 기간 ' + bn + ' ' + basis + ex.toFixed(1) + '%p 앞선 계좌였어요.';
+    else s = '같은 기간 ' + bn + ' ' + basis + Math.abs(ex).toFixed(1) + '%p 밑돈 계좌였어요.';
+    if (R.gold && R.perf.cagr != null && R.perf.days >= 365 && R.perf.cagr * 100 >= R.gold.cagr) s += ' 머니볼 ' + R.M + ' 전략 검증치(CAGR +' + R.gold.cagr + '%)도 웃돌았어요.';
     return s;
   }
 
   function renderTrades(R) {
     var dx = diagTrades(R), sc = scoreTrades(R, dx), tags = styleTags(R, dx);
     var P = R.perf, KP = R.kospi, small = R.st.n < 30, short = P.days < 365;
-    var lbS = small ? '<span class="ck-lbl">표본 참고용</span>' : '', lbC = short ? '<span class="ck-lbl">연환산 참고용</span>' : '';
     var root = $('#ckReport'); root.innerHTML = ''; root.hidden = false;
     var card = {
       grade: sc.grade, score: sc.total, verdict: verdictTrades(sc, R), tags: tags,
       kpis: [
         ['지수 대비', (sc.ex >= 0 ? '+' : '') + sc.ex.toFixed(1) + '%p', sc.exBasis, sc.ex],
         ['손익비 PF', R.st.pf == null ? '-' : R.st.pf === Infinity ? '손실 없음' : R.st.pf.toFixed(2), '청산 ' + R.st.n + '건', R.st.pf == null ? 0 : R.st.pf - 1],
-        ['최대 낙폭', pct(P.mdd), 'KOSPI ' + pct(KP.mdd), 0]
+        ['최대 낙폭', pct(P.mdd), R.benchName + ' ' + pct(KP.mdd), 0]
       ],
-      period: P.start + ' ~ ' + P.end, parts: sc.parts,
-      note: '입력 거래 ' + R.nTrades + '건 기준' + (small ? ' · 표본 참고용' : '') + (short ? ' · 1년 미만' : '')
+      period: P.start + ' ~ ' + P.end, parts: sc.parts, asof: asofText({ KR: R.mkList.indexOf('KR') >= 0, US: R.mkList.indexOf('US') >= 0 }),
+      note: '입력 거래 ' + R.nTrades + '건 기준' + (R.M === 'MIX' ? ' · 한국+미국' : R.M === 'US' ? ' · 미국' : '') + (small ? ' · 표본 참고용' : '') + (short ? ' · 1년 미만' : '')
     };
     root.appendChild(gradeCard(card));
     if (R.notes.length) { var w = el('section', 'ck-sec'); w.innerHTML = '<div class="ck-warns">' + R.notes.map(function (n) { return '<div class="ck-warn">' + esc(n) + '</div>'; }).join('') + '</div>'; root.appendChild(w); }
-    // B. 성과표
-    var b = el('section', 'ck-sec');
+    // B. 성과표: 단일 시장은 한 장, 혼합 계좌는 합산(혼합 지수) + 시장별(각 지수·골든셋) 분리
+    if (R.M !== 'MIX') root.appendChild(perfSection(R, '내 계좌 vs ' + (R.M === 'US' ? 'S&P 500' : '코스피') + ' vs 머니볼', true));
+    else {
+      root.appendChild(perfSection(R, '합산 계좌 vs 혼합 지수', true));
+      ['KR', 'US'].forEach(function (m) {
+        var Rm = analyzeTrades(S.rows, { mk: m });
+        if (Rm) root.appendChild(perfSection(Rm, (m === 'KR' ? '한국 파트: 코스피' : '미국 파트: S&P 500') + ' vs 머니볼 ' + m, false));
+      });
+    }
+    root.appendChild(dxSection(dx, '매매 습관 진단', '매수 ' + R.buys.length + '건 · 청산 ' + R.st.n + '건 기준이에요.' + (small ? ' 표본이 30건 미만이라 참고용으로 봐 주세요.' : '')));
+    root.appendChild(strategySection(R));
+  }
+
+  function perfSection(R, title, main) {
+    var P = R.perf, KP = R.kospi, G = R.gold, small = R.st.n < 30, short = P.days < 365;
+    var lbS = small ? '<span class="ck-lbl">표본 참고용</span>' : '', lbC = short ? '<span class="ck-lbl">연환산 참고용</span>' : '';
+    var b = el('section', 'ck-sec' + (main ? '' : ' ck-sec-sub'));
     var pfTxt = R.st.pf == null ? '-' : R.st.pf === Infinity ? '손실 거래 없음' : R.st.pf.toFixed(2);
-    b.innerHTML = '<h3>내 계좌 vs 코스피 vs 머니볼</h3><div class="ck-sub">' + P.start + ' ~ ' + P.end + ' (' + Math.round(P.days) + '일). 계좌 전체가 아닌 입력된 거래 기준으로 재구성한 수치입니다. 수익률은 보유 포지션의 일별 수익률을 이어 붙인 시간가중수익률이며(보유가 없던 날은 0%), 수수료·세금은 반영하지 않았습니다.</div>' +
-      '<div class="ck-tblwrap"><table class="ck-tbl ck-cmp"><thead><tr><th></th><th class="me">내 계좌</th><th>KOSPI<br><small>같은 기간</small></th><th>' + GOLD.label + '<br><small>' + GOLD.note + '</small></th></tr></thead><tbody>' +
-      '<tr><td>누적수익률</td><td class="me ' + cls(P.cum) + '">' + pct(P.cum) + '</td><td class="' + cls(KP.cum) + '">' + pct(KP.cum) + '</td><td>-</td></tr>' +
-      '<tr><td>CAGR' + lbC + '</td><td class="me ' + cls(P.cagr) + '">' + pct(P.cagr) + '</td><td class="' + cls(KP.cagr) + '">' + pct(KP.cagr) + '</td><td class="up">+' + GOLD.cagr.toFixed(1) + '%</td></tr>' +
-      '<tr><td>MDD</td><td class="me dn">' + pct(P.mdd) + '</td><td class="dn">' + pct(KP.mdd) + '</td><td class="dn">' + GOLD.mdd.toFixed(1) + '%</td></tr>' +
-      '<tr><td>PF' + lbS + '</td><td class="me">' + pfTxt + '</td><td>-</td><td>-</td></tr>' +
-      '<tr><td>승률' + lbS + '</td><td class="me">' + (R.st.win == null ? '-' : pct(R.st.win, 0, false)) + '</td><td>-</td><td>-</td></tr>' +
-      '<tr><td>손익비</td><td class="me">' + (R.st.payoff == null ? '-' : R.st.payoff.toFixed(2)) + '</td><td>-</td><td>-</td></tr>' +
-      '<tr><td>실현손익</td><td class="me ' + cls(R.st.realized) + '">' + num(R.st.realized) + '원</td><td>-</td><td>-</td></tr>' +
-      '<tr><td>최대 투입액 대비</td><td class="me ' + cls(R.mwr.cum) + '">' + pct(R.mwr.cum) + '</td><td>-</td><td>-</td></tr>' +
-      '</tbody></table></div>' + chartSVG(R) +
-      '<div class="ck-sub" style="margin-top:10px">최대 투입액 대비 = (기간 중 최대 순투입액 ' + num(R.C0) + '원 + 실현·평가손익) ÷ 최대 순투입액 - 1. PF = 수익 거래 이익 합 ÷ 손실 거래 손실 합. 손익비 = 수익 거래 평균 수익률 ÷ 손실 거래 평균 손실률. 매도 1건을 청산 거래 1건으로 보고 선입선출로 매입 단가를 대응했습니다. 청산 ' + R.st.n + '건(수익 ' + R.st.nW + ' · 손실 ' + R.st.nL + '), 미청산 보유 ' + R.open + '종목은 시세 기준일 종가로 평가했습니다.</div>';
-    root.appendChild(b);
-    root.appendChild(dxSection(dx, '매매 습관 진단', '매수 ' + R.buys.length + '건 · 청산 ' + R.st.n + '건 기준입니다.' + (small ? ' 표본이 30건 미만이라 참고용으로 보십시오.' : '')));
+    var mixNote = R.M === 'MIX' ? ' 혼합 지수 = KOSPI ' + Math.round(R.wK * 100) + '% · S&P 500 ' + Math.round(R.wU * 100) + '%(시장별 매수금액 비중)로 매일 맞춘 지수예요. 미국 금액은 기준일 환율 ' + R.fx.toLocaleString('ko-KR') + '원/달러로 고정 환산했어요(환율 변동 효과 제외).' : '';
+    var curNote = R.M === 'US' ? ' 금액은 달러 기준이에요.' : '';
+    b.innerHTML = '<h3>' + esc(title) + '</h3><div class="ck-sub">' + P.start + ' ~ ' + P.end + ' (' + Math.round(P.days) + '일). ' +
+      (main ? '계좌 전체가 아닌 입력된 거래 기준으로 재구성한 수치예요. 수익률은 보유 포지션의 일별 수익률을 이어 붙인 시간가중수익률이고(보유가 없던 날은 0%), 수수료·세금은 반영하지 않았어요.' : '이 시장의 거래만 따로 떼어 같은 방식으로 계산했어요.') + mixNote + curNote + '</div>' +
+      '<div class="ck-tblwrap"><table class="ck-tbl ck-cmp"><thead><tr><th></th><th class="me">' + (R.M === 'MIX' ? '합산 계좌' : '내 계좌') + '</th><th>' + esc(R.benchName) + '<br><small>같은 기간</small></th>' +
+      (G ? '<th>' + G.label + '<br><small>' + G.note + '</small></th>' : '') + '</tr></thead><tbody>' +
+      '<tr><td>누적수익률</td><td class="me ' + cls(P.cum) + '">' + pct(P.cum) + '</td><td class="' + cls(KP.cum) + '">' + pct(KP.cum) + '</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>CAGR' + lbC + '</td><td class="me ' + cls(P.cagr) + '">' + pct(P.cagr) + '</td><td class="' + cls(KP.cagr) + '">' + pct(KP.cagr) + '</td>' + (G ? '<td class="up">+' + G.cagr.toFixed(1) + '%</td>' : '') + '</tr>' +
+      '<tr><td>MDD</td><td class="me dn">' + pct(P.mdd) + '</td><td class="dn">' + pct(KP.mdd) + '</td>' + (G ? '<td class="dn">' + G.mdd.toFixed(1) + '%</td>' : '') + '</tr>' +
+      '<tr><td>PF' + lbS + '</td><td class="me">' + pfTxt + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>승률' + lbS + '</td><td class="me">' + (R.st.win == null ? '-' : pct(R.st.win, 0, false)) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>손익비</td><td class="me">' + (R.st.payoff == null ? '-' : R.st.payoff.toFixed(2)) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>실현손익</td><td class="me ' + cls(R.st.realized) + '">' + money(R.st.realized, R.cur) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '<tr><td>최대 투입액 대비</td><td class="me ' + cls(R.mwr.cum) + '">' + pct(R.mwr.cum) + '</td><td>-</td>' + (G ? '<td>-</td>' : '') + '</tr>' +
+      '</tbody></table></div>' + (main ? chartSVG(R) : '') +
+      (main ? '<div class="ck-sub" style="margin-top:10px">최대 투입액 대비 = (기간 중 최대 순투입액 ' + money(R.C0, R.cur) + ' + 실현·평가손익) ÷ 최대 순투입액 - 1. PF = 수익 거래 이익 합 ÷ 손실 거래 손실 합. 손익비 = 수익 거래 평균 수익률 ÷ 손실 거래 평균 손실률. 매도 1건을 청산 거래 1건으로 보고 선입선출로 매입 단가를 맞췄어요. 청산 ' + R.st.n + '건(수익 ' + R.st.nW + ' · 손실 ' + R.st.nL + '), 미청산 보유 ' + R.open + '종목은 시세 기준일 종가로 평가했어요.</div>' : '');
+    return b;
+  }
+
+  /* ---------------- D. 머니볼 전략이었다면 (체결내역 전용) ----------------
+   * 진입 대조: 매수 전일 종가 기준 가격 조건 4개 (지수>200일선, 정배열 EMA20>60>120, 52주 종가 최고가 90% 이상, EMA20 이격 +15% 미만)
+   * 가상 청산: 같은 매수가에서 익절 신호(이격 1.2 후 RSI14 70 하향) / 종가<EMA60 / 60거래일 중 먼저 오는 날 종가
+   * 조건 비트는 px export(px_export.FLAG_DOC)에서 전체 이력으로 미리 계산해 둔 값 */
+  var VX = { tp: '익절 신호', ema: 'EMA60 이탈', time: '60거래일', open: '규칙상 보유 중' };
+  function virtualExit(code, mi) {
+    var P = S.px[code]; if (!P || !P.f) return null;
+    var C = S.cal[mkOf(code)], n = P.c.length, armed = false;
+    for (var j = mi; j < n; j++) {
+      var f = P.f[j], c = P.c[j]; if (f == null || c == null) continue;
+      if (f & 16) return { j: j, px: c, why: 'tp', date: C.d[j] };
+      // EMA60 '이탈' = 위에 있던 종가가 아래로 내려온 날. 매수 때 이미 아래였다면 한 번 위로 올라선 뒤부터 적용
+      if (!(f & 8)) armed = true;
+      else if (armed) return { j: j, px: c, why: 'ema', date: C.d[j] };
+      if (j - mi >= 60) return { j: j, px: c, why: 'time', date: C.d[j] };
+    }
+    return { j: n - 1, px: lastClose(code), why: 'open', date: C.d[n - 1] };
+  }
+  function strategyD(R) {
+    var rows = [];
+    R.buys.forEach(function (b) {
+      var lot = b.lot, code = b.code, C = S.cal[b.mk];
+      var sf = b.fl.sf, na = sf == null || (sf & 32) || b.fl.bull == null;
+      var cond = na ? null : { reg: b.fl.bull === 1, align: !!(sf & 1), high: !!(sf & 2), cool: !!(sf & 4) };
+      var pass = cond ? (cond.reg && cond.align && cond.high && cond.cool) : null;
+      var soldQ = 0, soldV = 0, holdW = 0;
+      lot.sells.forEach(function (s) { soldQ += s.q; soldV += s.q * s.p; holdW += s.q * days(lot.date, s.date); });
+      var rem = Math.max(0, lot.q0 - soldQ), lc = lastClose(code);
+      var aVal = soldV + rem * (lc != null ? lc : lot.p), cost0 = lot.q0 * lot.p;
+      var aClosed = rem <= 1e-6 * Math.max(1, lot.q0);
+      var v = virtualExit(code, b.mi), vRet = v && v.px != null ? v.px / lot.p - 1 : null, vClosed = !!(v && v.why !== 'open');
+      rows.push({ code: code, mk: b.mk, date: C.d[b.mi], p: lot.p, q: lot.q0, cost: cost0 * b.cv, cond: cond, pass: pass,
+        aRet: aVal / cost0 - 1, aClosed: aClosed, aHold: aClosed && soldQ ? holdW / soldQ : null, aPnl: (aVal - cost0) * b.cv,
+        v: v, vRet: vRet, vClosed: vClosed, vHold: vClosed ? days(C.d[b.mi], v.date) : null, vPnl: vRet != null ? vRet * cost0 * b.cv : null });
+    });
+    var ev = rows.filter(function (r) { return r.pass != null; }), ps = ev.filter(function (r) { return r.pass; }), np = ev.filter(function (r) { return !r.pass; });
+    var cmp = rows.filter(function (r) { return r.aClosed && r.vClosed; });
+    var sum = function (a, k) { return a.reduce(function (s, r) { return s + r[k]; }, 0); };
+    var A = { pnl: sum(cmp, 'aPnl'), win: cmp.length ? cmp.filter(function (r) { return r.aRet > 0; }).length / cmp.length : null, hold: mean(cmp.map(function (r) { return r.aHold; })) };
+    var V = { pnl: sum(cmp, 'vPnl'), win: cmp.length ? cmp.filter(function (r) { return r.vRet > 0; }).length / cmp.length : null, hold: mean(cmp.map(function (r) { return r.vHold; })) };
+    var cost = sum(cmp, 'cost');
+    return { rows: rows, ev: ev, ps: ps, np: np, cmp: cmp, A: A, V: V, cost: cost,
+      passAvg: mean(ps.map(function (r) { return r.aRet; })), nonAvg: mean(np.map(function (r) { return r.aRet; })) };
+  }
+  // 분해 코멘트: 과거형·기술형 서술만 (권유 문구 금지)
+  function strategyComments(X, cur) {
+    var out = [], d;
+    if (X.ps.length && X.np.length) {
+      d = (X.passAvg - X.nonAvg) * 100;
+      if (d >= 2) out.push('전략 가격 조건을 통과한 자리의 매수가 그렇지 않은 매수보다 평균 ' + d.toFixed(1) + '%p 좋았어요.');
+      else if (d <= -2) out.push('이번 기록에서는 전략 조건 밖의 매수가 오히려 평균 ' + Math.abs(d).toFixed(1) + '%p 좋았어요. 가격 조건만으로는 설명되지 않는 선정 기준이 통했던 것으로 보여요.');
+      else out.push('조건 통과 여부에 따른 매수 성과 차이는 크지 않았어요(' + (d >= 0 ? '+' : '') + d.toFixed(1) + '%p).');
+    } else if (X.ev.length) out.push('판정 가능한 매수 ' + X.ev.length + '건이 모두 조건 ' + (X.ps.length ? '통과' : '미통과') + ' 자리였어요.');
+    if (X.cmp.length) {
+      var rel = X.cost ? (X.V.pnl - X.A.pnl) / X.cost : 0, gap = money(Math.abs(X.V.pnl - X.A.pnl), cur);
+      var selGood = X.ev.length && X.ps.length / X.ev.length >= 0.5;
+      var losers = X.cmp.filter(function (r) { return r.aRet < 0; }), rescued = losers.filter(function (r) { return r.vRet > r.aRet + 0.01; });
+      var winners = X.cmp.filter(function (r) { return r.aRet > 0; }), more = winners.filter(function (r) { return r.vRet > r.aRet + 0.01; });
+      if (rel > 0.02 && X.A.hold != null && X.V.hold != null && X.A.hold > X.V.hold * 1.2) {
+        out.push((selGood ? '선정은 나쁘지 않았는데 청산이 늦었어요. ' : '청산이 늦었던 편이에요. ') + '같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았고, 실제 보유 기간이 규칙보다 평균 ' + Math.round(X.A.hold - X.V.hold) + '일 길었어요.' +
+          (rescued.length ? ' 손실로 끝난 ' + losers.length + '건 중 ' + rescued.length + '건은 규칙이 더 작은 손실이나 이익에서 정리했을 자리였어요.' : ''));
+      } else if (rel > 0.02 && X.A.hold != null && X.V.hold != null && X.V.hold > X.A.hold) {
+        out.push('수익이 더 이어질 수 있던 자리에서 일찍 내린 경우가 많았어요. 같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았고, 규칙의 평균 보유일은 ' + Math.round(X.V.hold) + '일로 실제(' + Math.round(X.A.hold) + '일)보다 길었어요.' +
+          (more.length ? ' 수익으로 끝난 ' + winners.length + '건 중 ' + more.length + '건은 규칙이 더 큰 수익에서 정리했을 자리였어요.' : ''));
+      } else if (rel > 0.02) {
+        out.push('같은 매수에 규칙을 적용하면 손익이 ' + gap + ' 더 좋았어요. 보유 기간은 비슷했고, 차이는 어느 가격에서 정리했는지에서 났어요.');
+      } else if (rel < -0.02) {
+        out.push('청산은 기계적 규칙보다 잘했어요. 같은 매수에 규칙을 적용했다면 손익이 ' + gap + ' 적었을 거예요.' +
+          (X.np.length > X.ps.length && X.nonAvg != null && X.nonAvg < 0 ? ' 아쉬웠던 쪽은 조건 밖 자리에서의 매수였어요.' : ''));
+      } else out.push('청산 성과는 규칙을 적용한 결과와 비슷했어요(차이 ' + gap + ').');
+    }
+    return out;
+  }
+  function strategySection(R) {
+    var X = strategyD(R), s = el('section', 'ck-sec ck-strat'), cur = R.cur, refLbl = X.cmp.length < 10 ? '<span class="ck-lbl">참고용</span>' : '';
+    var nNa = X.rows.length - X.ev.length;
+    var head = '매수 ' + X.rows.length + '건 중 <b>' + X.ps.length + '건</b>이 전략 가격 조건을 통과한 자리였어요.' +
+      (X.ps.length || X.np.length ? ' 통과 매수 평균 <b class="' + cls(X.passAvg) + '">' + (X.passAvg == null ? '-' : pct(X.passAvg)) + '</b>, 비통과 평균 <b class="' + cls(X.nonAvg) + '">' + (X.nonAvg == null ? '-' : pct(X.nonAvg)) + '</b>.' : '') +
+      (nNa ? ' 매수 전 시세 이력이 부족해 판정하지 못한 ' + nNa + '건은 통과·비통과 집계에서 뺐어요.' : '');
+    var cm = strategyComments(X, cur);
+    var cmpT = X.cmp.length ? '<div class="ck-tblwrap"><table class="ck-tbl ck-cmp ck-vx"><thead><tr><th>같은 매수 ' + X.cmp.length + '건' + refLbl + '</th><th class="me">실제 매매</th><th>규칙대로 청산했다면</th></tr></thead><tbody>' +
+      '<tr><td>총 손익</td><td class="me ' + cls(X.A.pnl) + '">' + money(X.A.pnl, cur) + '</td><td class="' + cls(X.V.pnl) + '">' + money(X.V.pnl, cur) + '</td></tr>' +
+      '<tr><td>승률</td><td class="me">' + (X.A.win == null ? '-' : pct(X.A.win, 0, false)) + '</td><td>' + (X.V.win == null ? '-' : pct(X.V.win, 0, false)) + '</td></tr>' +
+      '<tr><td>평균 보유일</td><td class="me">' + (X.A.hold == null ? '-' : Math.round(X.A.hold) + '일') + '</td><td>' + (X.V.hold == null ? '-' : Math.round(X.V.hold) + '일') + '</td></tr>' +
+      '</tbody></table></div><div class="ck-sub">실제 매매에서 전량 매도가 끝났고 규칙상 청산일도 시세 기준일 이전인 매수만 비교했어요. 보유일은 달력 일수예요.</div>' :
+      '<div class="ck-sub">실제로 전량 매도까지 끝난 매수가 아직 없어 청산 비교는 생략했어요.</div>';
+    var ck = function (b, t) { return '<i class="vx-c' + (b ? ' on' : '') + '" title="' + t + '">' + (b ? '✓' : '·') + '</i>'; };
+    var list = X.rows.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).map(function (r) {
+      var badge = r.pass == null ? '<span class="vx-b na">판정 불가</span>' : r.pass ? '<span class="vx-b ok">통과</span>' : '<span class="vx-b no">미통과</span>';
+      var conds = r.cond ? ck(r.cond.reg, '지수 200일선 위') + ck(r.cond.align, '정배열') + ck(r.cond.high, '52주 고점 10% 이내') + ck(r.cond.cool, '과열 아님') : '<span class="vx-na">-</span>';
+      var vtxt = r.v ? VX[r.v.why] + (r.v.why !== 'open' ? '<small>' + r.v.date.slice(2).replace(/-/g, '.') + '</small>' : '') : '-';
+      return '<tr><td class="c-d">' + r.date.slice(2).replace(/-/g, '.') + '</td><td class="c-nm">' + esc(r.mk === 'US' ? r.code : nameOf(r.code)) + (R.M === 'MIX' ? ' ' + mkBadge(r.code) : '') + '</td><td class="c-cd">' + conds + '</td><td>' + badge + '</td>' +
+        '<td class="' + cls(r.aRet) + '">' + pct(r.aRet) + (r.aClosed ? '' : '<small>보유 중</small>') + '</td><td class="c-vx">' + vtxt + '</td><td class="' + cls(r.vRet) + '">' + (r.vRet == null ? '-' : pct(r.vRet)) + '</td></tr>';
+    }).join('');
+    s.innerHTML = '<h3>머니볼 전략이었다면</h3>' +
+      '<div class="ck-sub">같은 매수를 머니볼 전략의 가격 조건과 청산 규칙에 대 봤어요. 가격 조건 기반 근사이며 실제 전략의 실적 필터는 제외했어요.</div>' +
+      '<div class="vx-head">' + head + '</div>' +
+      (cm.length ? '<ul class="vx-cm">' + cm.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '') +
+      cmpT +
+      '<details class="vx-list"><summary>매수별 대조 보기 (' + X.rows.length + '건)</summary><div class="vx-legend">조건 순서: 지수 200일선 위 · 정배열 · 52주 고점 10% 이내 · 과열 아님. 실제 수익률은 매도분은 체결가, 남은 수량은 기준일 종가로 계산했어요.</div>' +
+      '<div class="ck-tblwrap vx-scroll"><table class="ck-tbl vx-tbl"><thead><tr><th>매수일</th><th>종목</th><th>조건</th><th>판정</th><th>실제</th><th>규칙 청산</th><th>규칙 수익률</th></tr></thead><tbody>' + list + '</tbody></table></div></details>' +
+      '<div class="ck-sub vx-disc">판정은 매수 전일 종가 기준이고, 규칙 청산은 신호가 난 날 종가에 판 것으로 계산했어요(수수료·세금 제외). 과거 기록을 규칙과 비교한 통계이며 특정 종목의 매수·매도 권유가 아니에요.</div>';
+    return s;
   }
 
   function renderHold(H) {
-    var dx = diagHold(H), sc = scoreHold(dx);
+    var dx = diagHold(H), sc = scoreHold(dx), mks = {}; H.items.forEach(function (x) { mks[x.mk] = 1; });
     var cc = dx.filter(function (d) { return d.key === 'conc'; })[0], hh = dx.filter(function (d) { return d.key === 'hheat'; })[0];
     var root = $('#ckReport'); root.innerHTML = ''; root.hidden = false;
     var tags = [];
     if (cc.v != null && cc.v > 60) tags.push('업종 집중형'); else if (H.items.length >= 10 && cc.v <= 35) tags.push('분산형');
     if (hh.v != null && hh.v > 35) tags.push('과열 보유형');
     tags.push('잔고 약식');
+    var asof = asofText(mks);
     root.appendChild(gradeCard({
-      grade: sc.grade, score: sc.total, verdict: '보유 구성 기준 약식 진단입니다. 성과 데이터가 없어 S 등급은 부여하지 않습니다.', tags: tags,
+      grade: sc.grade, score: sc.total, verdict: '보유 구성만 보고 낸 약식 진단이에요. 성과 데이터가 없어 S 등급은 드리지 않아요.', tags: tags,
       kpis: [['평가수익률', pct(H.ret), '시세 기준일 종가', H.ret], ['상위 업종 비중', cc.v == null ? '-' : Math.round(cc.v) + '%', '', 0], ['보유 과열도', hh.v == null ? '-' : Math.round(hh.v) + '%', '20일선 +15% 초과', 0]],
-      period: S.kospi.asof + ' 기준', parts: null, note: '보유 ' + H.items.length + '종목 · 약식'
+      period: asof + ' 기준', parts: null, asof: asof, note: '보유 ' + H.items.length + '종목 · 약식'
     }));
     if (H.notes.length) { var w = el('section', 'ck-sec'); w.innerHTML = '<div class="ck-warns">' + H.notes.map(function (n) { return '<div class="ck-warn">' + esc(n) + '</div>'; }).join('') + '</div>'; root.appendChild(w); }
     var t = el('section', 'ck-sec');
-    t.innerHTML = '<h3>보유 현황</h3><div class="ck-sub">입력한 잔고 기준, 시세 기준일 ' + S.kospi.asof + ' 종가로 평가했습니다.</div><div class="ck-tblwrap"><table class="ck-tbl ck-hold"><thead><tr><th>종목</th><th>평가금액</th><th>비중</th><th>평가수익률</th><th>20일선 이격</th></tr></thead><tbody>' +
+    t.innerHTML = '<h3>보유 현황</h3><div class="ck-sub">입력한 잔고를 시세 기준일(' + asof + ') 종가로 평가했어요.' + (H.cur === 'USD' ? ' 금액은 달러 기준이에요.' : '') + '</div><div class="ck-tblwrap"><table class="ck-tbl ck-hold"><thead><tr><th>종목</th><th>평가금액</th><th>비중</th><th>평가수익률</th><th>20일선 이격</th></tr></thead><tbody>' +
       H.items.slice().sort(function (a, b) { return b.mv - a.mv; }).map(function (x) {
-        return '<tr><td>' + esc(x.name) + '</td><td>' + num(x.mv) + '</td><td>' + Math.round(x.mv / H.mv * 100) + '%</td><td class="' + cls(x.ret) + '">' + pct(x.ret) + '</td><td class="' + (x.gap > 0.15 ? 'dn' : '') + '">' + pct(x.gap) + '</td></tr>';
+        return '<tr><td>' + esc(x.name) + (H.mixed ? ' ' + mkBadge(x.code) : '') + '</td><td>' + money(x.mv, H.cur).replace(/원$/, '') + '</td><td>' + Math.round(x.mv / H.mv * 100) + '%</td><td class="' + cls(x.ret) + '">' + pct(x.ret) + '</td><td class="' + (x.gap > 0.15 ? 'dn' : '') + '">' + pct(x.gap) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     root.appendChild(t);
-    root.appendChild(dxSection(dx, '보유 구성 진단', '잔고 모드에서는 성과 비교 없이 외인 레짐(매수일 입력 시)·업종 집중·보유 과열도만 진단합니다.'));
+    root.appendChild(dxSection(dx, '보유 구성 진단', '잔고 모드에서는 성과 비교 없이 레짐 역행(매수일 입력 시)·업종 집중·보유 과열도만 진단해요.'));
   }
 
   function dxSection(dx, title, sub) {
     var s = el('section', 'ck-sec');
     s.innerHTML = '<h3>' + title + '</h3><div class="ck-sub">' + sub + '</div><div class="dx">' + dx.map(function (d, k) {
-      return '<div class="dx-item"><div class="dx-name">' + ('①②③④⑤⑥'.charAt(k)) + ' ' + DX[d.key].name + '<span class="dx-badge ' + d.lv + '">' + BADGE[d.lv] + '</span></div>' +
+      return '<div class="dx-item"><div class="dx-name">' + ('①②③④⑤⑥'.charAt(k)) + ' ' + (d.name || DX[d.key].name) + '<span class="dx-badge ' + d.lv + '">' + BADGE[d.lv] + '</span></div>' +
         '<div class="dx-val ' + (d.lv === 'bad' ? 'dn' : d.lv === 'good' ? 'up' : '') + '">' + DXFMT(d) + '</div>' +
         '<div class="dx-desc">' + d.desc + '</div>' + (d.rx ? '<div class="dx-rx"><b>처방</b>' + d.rx + '</div>' : '') + '</div>';
     }).join('') + '</div>';
@@ -637,9 +899,9 @@
     var g = '', ticks = 4;
     for (var t = 0; t <= ticks; t++) { var v = lo + (hi - lo) * t / ticks; g += '<line x1="' + pL + '" x2="' + (W - pR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (pL - 6) + '" y="' + (Y(v) + 3) + '" fill="var(--mut)" font-size="10" text-anchor="end" font-family="JetBrains Mono">' + ((v - 1) * 100).toFixed(0) + '%</text>'; }
     g += '<text x="' + pL + '" y="' + (H - 6) + '" fill="var(--mut)" font-size="10" font-family="JetBrains Mono">' + R.dates[0] + '</text><text x="' + (W - pR) + '" y="' + (H - 6) + '" fill="var(--mut)" font-size="10" text-anchor="end" font-family="JetBrains Mono">' + R.dates[n - 1] + '</text>';
-    return '<div class="ck-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="입력 거래 기준 계좌 가치와 KOSPI 추이">' + g +
+    return '<div class="ck-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="입력 거래 기준 계좌 가치와 ' + esc(R.benchName) + ' 추이">' + g +
       '<path d="' + path(k) + '" fill="none" stroke="#848D9C" stroke-width="1.5"/><path d="' + path(u) + '" fill="none" stroke="#E8C35A" stroke-width="2.2"/></svg>' +
-      '<div class="ck-legend"><span><i style="background:#E8C35A"></i>내 계좌 (입력 거래 기준)</span><span><i style="background:#848D9C"></i>KOSPI</span></div></div>';
+      '<div class="ck-legend"><span><i style="background:#E8C35A"></i>내 계좌 (입력 거래 기준)</span><span><i style="background:#848D9C"></i>' + esc(R.benchName) + '</span></div></div>';
   }
 
   function gradeCard(c) {
@@ -704,7 +966,7 @@
       // footer
       x.fillStyle = '#EBCB6E'; x.font = '700 30px ' + MF; x.fillText('moneyballx.com/checkup', 80, 1150);
       x.fillStyle = '#848D9C'; x.font = '400 22px ' + PF;
-      x.fillText(c.note + ' · 시세 기준일 ' + S.kospi.asof, 80, 1196);
+      x.fillText(c.note + ' · 시세 기준일 ' + (c.asof || S.kospi.asof), 80, 1196);
       x.fillText('입력된 거래 기록의 통계적 요약이며 투자 자문이 아닙니다.', 80, 1232);
       cv.toBlob(function (blob) {
         var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'moneyball-checkup-' + c.grade + '.png';
@@ -721,23 +983,35 @@
   /* ---------------- method (공개 산식) ---------------- */
   function renderMethod() {
     var th = function (k) { var R = DX[k], u = R.unit === 'x' ? '배' : '%'; return '양호 ' + R.warn + u + ' 이하 · 주의 ' + R.warn + '~' + R.bad + u + ' · 위험 ' + R.bad + u + ' 초과'; };
+    var GK = GOLDS.KR, GU = GOLDS.US;
     $('#ckMethodBody').innerHTML =
       '<h4>종합 등급 (체결내역 모드, 100점)</h4><ul>' +
-      '<li><b>지수 대비 알파 40점</b>: 20점 + 초과수익(%p), 0~40점. 기간 1년 이상이면 CAGR 차이, 1년 미만이면 누적수익률 차이로 비교합니다.</li>' +
-      '<li><b>손익 구조 PF 25점</b>: (PF - 0.5) ÷ 1.5 × 25, 0~25점. PF 2.0 이상 만점, 0.5 이하 0점. 청산 거래가 없으면 중립 12.5점. 청산 30건 미만이면 표본 크기에 비례해 중립점 쪽으로 축소합니다(예: 10건이면 중립점과의 차이의 1/3만 반영).</li>' +
+      '<li><b>지수 대비 알파 40점</b>: 20점 + 초과수익(%p), 0~40점. 기간 1년 이상이면 CAGR 차이, 1년 미만이면 누적수익률 차이로 비교해요. 비교 지수는 한국 계좌 KOSPI, 미국 계좌 S&P 500, 혼합 계좌는 아래 혼합 지수예요.</li>' +
+      '<li><b>손익 구조 PF 25점</b>: (PF - 0.5) ÷ 1.5 × 25, 0~25점. PF 2.0 이상 만점, 0.5 이하 0점. 청산 거래가 없으면 중립 12.5점. 청산 30건 미만이면 표본 크기에 비례해 중립점 쪽으로 줄여요(예: 10건이면 중립점과의 차이의 1/3만 반영).</li>' +
       '<li><b>MDD 관리 20점</b>: 최대 낙폭 10% 이내 20점, 40% 이상 0점, 사이 선형.</li>' +
       '<li><b>매매 습관 15점</b>: 15점에서 진단 항목 위험 1개당 3점, 주의 1개당 1.5점 차감.</li>' +
       '<li>등급: S 85점 이상 · A 70 · B 55 · C 40 · D 40 미만.</li></ul>' +
-      '<h4>잔고 모드 약식 등급</h4><p>보유 과열도·업종 집중도·레짐 역행(매수일 입력 시) 항목을 양호 100, 주의 50, 위험 0으로 평균해 A 80 · B 60 · C 40 · D 미만으로 매깁니다. 성과 데이터가 없어 S는 부여하지 않습니다.</p>' +
-      '<h4>성과 재구성</h4><p>입력된 거래만으로 계좌를 재구성합니다. 기간 중 최대 순투입액(매수 합계 - 매도 대금의 최댓값)을 원금으로 보고, 일별 평가액 = 원금 - 순투입액 + 보유 평가액으로 계산합니다. 보유분은 해당일 종가로 평가하며 수수료·세금은 반영하지 않습니다. 매도는 선입선출로 매입 단가를 대응하고, 입력 기간 이전 매수분에 대한 매도는 제외합니다. 청산 30건 미만은 표본 참고용, 기간 1년 미만의 CAGR은 연환산 참고용입니다.</p>' +
+      '<h4>한국·미국 혼합 계좌</h4><ul>' +
+      '<li>시장 판정: 6자리 종목코드나 한글 종목명은 한국, 영문 티커는 미국으로 봐요. 대표 미국 종목은 한글 이름(애플, 엔비디아 등)도 알아봐요.</li>' +
+      '<li>합산 수익률: 미국 금액을 시세 기준일 환율(고정)로 원화 환산해 두 시장을 한 계좌로 이어 붙인 시간가중수익률이에요. 환율 변동 효과는 빼고 각 시장 현지통화 수익률만 반영해요. 달력은 두 시장 거래일의 합집합이고, 한쪽 휴장일은 직전 종가를 써요.</li>' +
+      '<li>혼합 지수: 매일 수익률 = w<sub>KR</sub> × KOSPI 일간 수익률 + w<sub>US</sub> × S&P 500 일간 수익률. w는 기간 중 시장별 매수금액(원화 환산) 비중으로 고정해요. 종합 등급의 알파는 이 혼합 지수 대비로 계산해요.</li>' +
+      '<li>시장별 섹션: 한국 거래는 KOSPI와 ' + GK.label + '(CAGR +' + GK.cagr + '%, MDD ' + GK.mdd + '%), 미국 거래는 S&P 500과 ' + GU.label + '(CAGR +' + GU.cagr + '%, MDD ' + GU.mdd + '%)에 따로 비교해요.</li></ul>' +
+      '<h4>잔고 모드 약식 등급</h4><p>보유 과열도·업종 집중도·레짐 역행(매수일 입력 시) 항목을 양호 100, 주의 50, 위험 0으로 평균해 A 80 · B 60 · C 40 · D 미만으로 매겨요. 성과 데이터가 없어 S는 드리지 않아요.</p>' +
+      '<h4>성과 재구성</h4><p>입력된 거래만으로 계좌를 다시 만들어요. 기간 중 최대 순투입액(매수 합계 - 매도 대금의 최댓값)을 원금으로 보고, 일별 평가액 = 원금 - 순투입액 + 보유 평가액으로 계산해요. 보유분은 해당일 종가로 평가하고 수수료·세금은 반영하지 않아요. 매도는 선입선출로 매입 단가를 맞추고, 입력 기간 이전 매수분에 대한 매도는 빼요. 청산 30건 미만은 표본 참고용, 기간 1년 미만의 CAGR은 연환산 참고용이에요.</p>' +
       '<h4>행동 진단 기준</h4><ul>' +
       '<li>① 추격 지수: 매수 전일 종가 상승률 +10% 이상 종목의 매수 비율. ' + th('chase') + '</li>' +
       '<li>② 과열 진입: 매수가 ÷ 직전 20일 종가 평균 - 1 이 +15% 초과인 매수 비율. ' + th('heat') + '</li>' +
-      '<li>③ 외인 레짐 역행 매수: 매수 전일 기준 외국인 선물 레짐(머니볼 4단계: 강한 우호·우호·중립·경계)이 경계인 날의 매수 비율. ' + th('regime') + '</li>' +
+      '<li>③ 레짐 역행 매수: 한국 매수는 매수 전일 외국인 선물 레짐(머니볼 4단계: 강한 우호·우호·중립·경계)이 경계인 날, 미국 매수는 매수 전일 S&P 500 종가가 200일 단순이평 아래인 날의 매수 비율. ' + th('regime') + '</li>' +
       '<li>④ 처분효과: 손실 거래 평균 보유일 ÷ 수익 거래 평균 보유일. ' + th('disp') + '</li>' +
-      '<li>⑤ 테마·업종 집중도: 종목마다 하나의 업종(업종 정보가 없으면 대표 테마)으로 묶었을 때 가장 큰 그룹의 비중(체결내역은 매수금액, 잔고는 평가금액 기준). ' + th('conc') + '</li>' +
+      '<li>⑤ 테마·업종 집중도: 종목마다 하나의 업종(업종 정보가 없으면 대표 테마, 미국은 업종 또는 섹터)으로 묶었을 때 가장 큰 그룹의 비중(체결내역은 매수금액, 잔고는 평가금액 기준). ' + th('conc') + '</li>' +
       '<li>⑥ 보유 과열도(잔고): 현재가가 20일선 대비 +15% 초과인 보유 비중. ' + th('hheat') + '</li></ul>' +
-      '<h4>비교 기준</h4><p>' + GOLD.label + ' 수치(CAGR +' + GOLD.cagr + '%, MDD ' + GOLD.mdd + '%)는 ' + GOLD.note + '로 실제 운용 성과가 아니며, 같은 기간 비교가 아닌 장기 기준선입니다.</p>';
+      '<h4>머니볼 전략이었다면 (체결내역 모드)</h4><p>가격 조건 기반 근사이며 실제 전략의 실적 필터(분기 실적 개선 등)는 제외했어요. 지표는 종가만으로 계산하고, 머니볼 수집 캐시의 전체 이력(워밍업 포함)으로 미리 계산해 둔 값이에요.</p><ul>' +
+      '<li><b>진입 대조</b>: 매수 전일 종가 기준으로 네 조건을 모두 만족하면 통과예요. ① 시장 지수 종가 &gt; 200일 단순이평(한국 KOSPI, 미국 S&P 500) ② 정배열 EMA20 &gt; EMA60 &gt; EMA120 ③ 종가가 최근 250거래일 종가 최고가의 90% 이상(52주 신고가 10% 이내 근사) ④ 과열 아님: 종가 ÷ EMA20 - 1 이 +15% 미만. 해당 종목 상장 후 120거래일이 안 됐거나 시세가 없으면 판정 불가로 집계에서 빼요.</li>' +
+      '<li><b>통과·비통과 평균</b>: 매수 건별 실제 수익률(매도분은 체결가, 남은 수량은 시세 기준일 종가)의 단순 평균이에요.</li>' +
+      '<li><b>가상 청산</b>: 같은 매수가에서 출발해 매수일 종가부터 다음 중 먼저 오는 날의 종가에 판 것으로 봐요. 익절 신호(최근 20거래일 안에 종가 ÷ EMA20 ≥ 1.20이 있었고, 그날 RSI14가 70 위에서 아래로 내려옴) · EMA60 이탈(EMA60 위에 있던 종가가 아래로 내려온 날, 매수 때 이미 아래였다면 한 번 위로 올라선 뒤부터 적용) · 매수일로부터 60거래일 경과. 시세 기준일까지 어느 것도 없으면 규칙상 보유 중으로 표시해요.</li>' +
+      '<li><b>실제 vs 규칙 비교</b>: 실제로 전량 매도가 끝났고 규칙상 청산도 끝난 매수만 같은 수량으로 비교해요(총 손익·승률·평균 보유 달력일). 비교 건수 10건 미만은 참고용이에요.</li>' +
+      '<li><b>코멘트 규칙</b>: 통과 매수 평균이 비통과보다 2%p 이상 높거나 낮으면 선정 차이로 서술해요. 규칙 손익이 실제보다 비교 원금의 2% 넘게 좋고 실제 보유가 규칙보다 20% 넘게 길면 \'청산이 늦었음\', 규칙 보유가 더 길면 \'일찍 내림\', 규칙 손익이 2% 넘게 나쁘면 \'청산은 규칙보다 나았음\', 그 사이는 \'비슷함\'으로 서술해요.</li></ul>' +
+      '<h4>비교 기준</h4><p>' + GK.label + ' 수치(CAGR +' + GK.cagr + '%, MDD ' + GK.mdd + '%)는 ' + GK.note + ', ' + GU.label + ' 수치(CAGR +' + GU.cagr + '%, MDD ' + GU.mdd + '%)는 ' + GU.note + '로 실제 운용 성과가 아니며, 같은 기간 비교가 아닌 장기 기준선이에요.</p>';
   }
 
   /* ---------------- 이미지 입력: 스크린샷 OCR ----------------
@@ -745,7 +1019,7 @@
    * 언어 모델 파일뿐이며(jsdelivr CDN, 이미지가 처음 들어올 때만), 인식은 이 브라우저의 Web Worker에서 돈다. */
   var TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   var OCR = { opt: null, items: [], seq: 0, workerP: null, running: false, idleT: null, cur: null, engineReady: false };
-  var OCR_FAIL = '이미지를 읽지 못했습니다. 증권사 화면의 글자를 복사해 텍스트로 붙여넣어 주세요.';
+  var OCR_FAIL = '이미지를 읽지 못했어요. 증권사 화면의 글자를 복사해 텍스트로 붙여넣어 주세요.';
 
   function lev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -836,7 +1110,7 @@
   function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
   function getWorker() {
     if (OCR.workerP) return OCR.workerP;
-    ocrStatus('인식 엔진을 내려받는 중입니다. 처음 한 번만 받으며 약 9MB입니다.', 0.02);
+    ocrStatus('인식 엔진을 내려받는 중이에요. 처음 한 번만 받고 약 9MB예요.', 0.02);
     OCR.workerP = withTimeout(loadScript(TESS_URL).then(function () {
       return window.Tesseract.createWorker(['kor', 'eng'], 1, { logger: ocrLog });
     }).then(function (w) {
@@ -859,7 +1133,7 @@
     if (m.status === 'recognizing text' && OCR.cur) {
       ocrStatus('이미지 인식 중 ' + OCR.cur.k + '/' + OCR.cur.n + ' · ' + Math.round(p * 100) + '%', (OCR.cur.k - 1 + p) / OCR.cur.n);
     } else if (!OCR.engineReady) {
-      var lab = /traineddata/.test(m.status) ? '한글 인식 모델을 내려받는 중입니다' : '인식 엔진을 준비하는 중입니다';
+      var lab = /traineddata/.test(m.status) ? '한글 인식 모델을 내려받는 중이에요' : '인식 엔진을 준비하는 중이에요';
       ocrStatus(lab + ' (처음 한 번, 약 9MB) · ' + Math.round(p * 100) + '%', 0.05 + p * 0.9);
     }
   }
@@ -1157,7 +1431,7 @@
           // 머리글 없이 읽은 화면에서 자모 거리로만 맞춘 이름은 수치가 맞을 때만 인정
           if (f && f.d > 1 && !L.hasHeader && !r.ok) { r.code = null; r.nameLow = r.low = true; }
           // 영문 2~3자 종목명(TP 등)은 잡음과 겹치기 쉬워 수치가 맞을 때만 인정
-          if (r.code && /^[A-Z0-9&]{1,3}$/.test(normName(S.names.s[r.code][0])) && !r.ok) { r.code = null; r.nameLow = r.low = true; }
+          if (r.code && /^[A-Z0-9&]{1,3}$/.test(normName(nameOf(r.code))) && !r.ok) { r.code = null; r.nameLow = r.low = true; }
         });
         L.recs = L.recs.filter(function (r) { return r.code || (/[가-힣A-Za-z]{2}/.test(r.name) && r.nums.length >= 2); });
         L.G = G; L.scale = pre.scale; L.mh = G.mh / pre.scale; L.w = pre.canvas.width / pre.scale;
@@ -1254,7 +1528,7 @@
     function finish() {
       var ok = OCR.items.filter(function (x) { return x.st === 'done'; });
       if (!ok.length) { ocrStatus(OCR_FAIL, null, 'err'); return; }
-      ocrStatus(fails ? ('일부 이미지(' + fails + '장)를 읽지 못했습니다. 읽은 내용만 표에 옮겼습니다.') : '인식을 마쳤습니다. 아래 표에서 확인해 주세요.', 1, fails ? 'warn' : 'ok');
+      ocrStatus(fails ? ('일부 이미지(' + fails + '장)를 읽지 못했어요. 읽은 내용만 표에 옮겼어요.') : '인식을 마쳤어요. 아래 표에서 확인해 주세요.', 1, fails ? 'warn' : 'ok');
       buildFromImages();
     }
     next();
@@ -1305,12 +1579,12 @@
         // 잔고: 매입가가 현재 시세와 6배 이상 어긋나면 인식 오류로 표시
         S.rows.forEach(function (o) { if (o.code && o.price > 0) { var lc = lastClose(o.code); if (lc && (o.price > lc * 6 || o.price < lc / 6)) o.ocrLow = true; } });
         busy(false);
-        var note = '스크린샷 ' + (done.length - skipped) + '장을 ' + (mode === 'trades' ? '체결내역' : '잔고') + ' 형식으로 읽었습니다.';
-        if (skipped) note += ' 형식이 다른 화면 ' + skipped + '장은 제외했습니다.';
-        if (dup) note += ' 여러 장에 겹쳐 나온 ' + dup + '행은 하나로 합쳤습니다.';
-        if (filled) note += ' 화면에 체결일자가 없어 오늘 날짜로 채웠습니다. 다른 날이면 고쳐 주세요.';
+        var note = '스크린샷 ' + (done.length - skipped) + '장을 ' + (mode === 'trades' ? '체결내역' : '잔고') + ' 형식으로 읽었어요.';
+        if (skipped) note += ' 형식이 다른 화면 ' + skipped + '장은 제외했어요.';
+        if (dup) note += ' 여러 장에 겹쳐 나온 ' + dup + '행은 하나로 합쳤어요.';
+        if (filled) note += ' 화면에 체결일자가 없어 오늘 날짜로 채웠어요. 다른 날이면 고쳐 주세요.';
         if (S.rows.some(function (o) { return o.ocrLow; })) note += ' 노란 행은 인식이 불확실하니 원본과 대조해 주세요.';
-        renderPreview(S.rows.length ? note : '이미지에서 읽어낸 행이 없습니다. 화면의 글자를 복사해 붙여넣거나 표에 직접 입력해 주세요.');
+        renderPreview(S.rows.length ? note : '이미지에서 읽어낸 행이 없어요. 화면의 글자를 복사해 붙여넣거나 표에 직접 입력해 주세요.');
         $('#ckPreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }).catch(function (e) { busy(false); console.warn(e); });
@@ -1362,10 +1636,10 @@
         S.rows = P.recs.map(function (r) { return resolveRec(r, S.mode); });
         if (S.mode === 'hold') S.rows.forEach(function (r) { r.side = null; });
         busy(false);
-        renderPreview(S.rows.length ? (S.mode === 'trades' ? '체결내역' : '잔고') + ' 형식으로 읽었습니다.' : '읽어낸 행이 없습니다. 표에 직접 입력하실 수 있습니다.');
+        renderPreview(S.rows.length ? (S.mode === 'trades' ? '체결내역' : '잔고') + ' 형식으로 읽었어요.' : '읽어낸 행이 없어요. 표에 직접 입력할 수 있어요.');
         $('#ckPreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
-    }).catch(function (e) { busy(false); alert('데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주십시오.'); console.warn(e); });
+    }).catch(function (e) { busy(false); alert('데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); console.warn(e); });
   }
   function run() {
     busy(true);
@@ -1373,7 +1647,7 @@
     loadPx(codes).then(function () {
       busy(false);
       var R = S.mode === 'trades' ? analyzeTrades(S.rows) : analyzeHold(S.rows);
-      if (!R) { alert('분석 가능한 행이 없습니다. 입력 확인 표의 빨간 행을 고쳐 주십시오.'); return; }
+      if (!R) { alert('분석할 수 있는 행이 없어요. 입력 확인 표의 빨간 행을 고쳐 주세요.'); return; }
       if (R.mode === 'trades') renderTrades(R); else renderHold(R);
       S.last = R;
       $('#ckReport').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1399,7 +1673,7 @@
       startFromText($('#ckText').value);
     });
     initImageInput();
-    function manual(mode) { ensureBase().then(function () { S.mode = mode; S.rows = [0, 1, 2].map(function () { return { date: '', code: '', side: mode === 'trades' ? '' : null, price: null, qty: null }; }); renderPreview('직접 입력 모드입니다.'); }); }
+    function manual(mode) { ensureBase().then(function () { S.mode = mode; S.rows = [0, 1, 2].map(function () { return { date: '', code: '', side: mode === 'trades' ? '' : null, price: null, qty: null }; }); renderPreview('직접 입력 모드예요.'); }); }
     $('#ckManualTrades').addEventListener('click', function () { manual('trades'); });
     $('#ckManualHold').addEventListener('click', function () { manual('hold'); });
     $('#ckPvTbl').addEventListener('change', onPvInput);
@@ -1411,7 +1685,7 @@
   }
   function loadSamples() {
     if (S.samples) return;
-    fetchJSON('checkup-samples.json?v=1').then(function (j) {
+    fetchJSON('checkup-samples.json?v=2').then(function (j) {
       S.samples = j; var box = $('#ckSamples'); box.innerHTML = '';
       Object.keys(j).forEach(function (k) {
         var b = el('button', 'ck-btn ck-btn-ghost', esc(j[k].label));
@@ -1421,6 +1695,6 @@
     });
   }
   // 테스트용 훅 (입력 내용을 외부로 보내지 않음)
-  window.__ck = { S: S, parseText: parseText, resolveRec: resolveRec, analyzeTrades: analyzeTrades, analyzeHold: analyzeHold, diagTrades: diagTrades, scoreTrades: scoreTrades, ensureBase: ensureBase, loadPx: loadPx, OCR: OCR, addImages: addImages, fuzzyCode: fuzzyCode, ocrNum: ocrNum, prepImage: prepImage, groupRows: groupRows, ocrWords: ocrWords, layoutRecs: layoutRecs, solveHold: solveHold, finalizeRec: finalizeRec };
+  window.__ck = { S: S, strategyD: strategyD, virtualExit: virtualExit, strategyComments: strategyComments, parseText: parseText, resolveRec: resolveRec, analyzeTrades: analyzeTrades, analyzeHold: analyzeHold, diagTrades: diagTrades, scoreTrades: scoreTrades, ensureBase: ensureBase, loadPx: loadPx, OCR: OCR, addImages: addImages, fuzzyCode: fuzzyCode, ocrNum: ocrNum, prepImage: prepImage, groupRows: groupRows, ocrWords: ocrWords, layoutRecs: layoutRecs, solveHold: solveHold, finalizeRec: finalizeRec };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

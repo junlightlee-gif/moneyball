@@ -234,3 +234,46 @@ body.ck { background: var(--bg); color: var(--ink); background-image: var(--dotg
   .xc-grade { font-size: 84px; }
   .ck-steps { font-size: 12.5px; }
 }
+
+/* ---------- P2: 시장 뱃지 · 시장별 섹션 · 머니볼 전략이었다면 ---------- */
+.ck-mk { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 5px; vertical-align: 1px; border: 1px solid var(--line-strong); color: var(--ink2); }
+.ck-mk.us { color: #7FB4FF; border-color: rgba(127,180,255,.4); background: rgba(127,180,255,.08); }
+.ck-mk.kr { color: var(--acc-ink); border-color: var(--acc-line); background: rgba(232,195,90,.06); }
+.ck-edit td.c-mk { text-align: center; width: 44px; }
+.ck-report > .ck-sec.ck-sec-sub { border-style: dashed; }
+.ck-sec-sub h3 { font-size: 14.5px; }
+.vx-head { font-size: 14.5px; line-height: 1.7; color: var(--ink); background: var(--tint); border-radius: 10px; padding: 12px 14px; }
+.vx-head b { font-family: var(--mono); }
+.vx-cm { margin: 12px 0 0; padding: 0 0 0 18px; display: grid; gap: 6px; }
+.vx-cm li { font-size: 13.5px; line-height: 1.7; color: var(--ink); }
+.vx-cm li::marker { color: var(--acc-ink); }
+.ck-vx { margin-top: 14px; }
+.ck-vx + .ck-sub { margin-top: 6px; }
+.vx-list { margin-top: 6px; }
+.vx-list summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--acc-ink); padding: 6px 0; }
+.vx-legend { font-size: 11.5px; color: var(--mut); margin: 4px 0 0; line-height: 1.6; }
+.vx-scroll { max-height: 420px; overflow: auto; }
+.vx-tbl th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+.vx-tbl td { font-size: 12.5px; white-space: nowrap; }
+.vx-tbl td.c-d { font-family: var(--mono); color: var(--ink2); }
+.vx-tbl td.c-nm { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.vx-tbl td small { display: block; font-size: 10.5px; color: var(--mut); font-family: var(--mono); }
+.vx-tbl td.up, .vx-tbl td.dn { font-family: var(--mono); }
+.vx-c { display: inline-block; width: 16px; text-align: center; font-style: normal; color: var(--mut); font-size: 12px; }
+.vx-c.on { color: var(--up-ink); font-weight: 700; }
+.vx-b { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.vx-b.ok { color: var(--up-ink); background: var(--up-soft); }
+.vx-b.no { color: var(--dn-ink); background: var(--dn-soft); }
+.vx-b.na { color: var(--mut); background: var(--tint2); }
+.vx-disc { margin: 12px 0 0; font-size: 11.5px; }
+@media (max-width: 640px) {
+  .vx-head { font-size: 13.5px; padding: 10px 12px; }
+  .vx-cm li { font-size: 13px; }
+  .vx-tbl td.c-nm { max-width: 96px; }
+}
+.ck-vx th { white-space: normal; }
+@media (max-width: 640px) {
+  .ck-vx td, .ck-vx th { font-size: 12px; padding: 8px 4px; }
+  .ck-vx th:first-child { min-width: 72px; }
+}
