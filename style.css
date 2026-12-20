@@ -660,6 +660,84 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
 .skrow .ov { grid-column: 3 / 5; grid-row: 1 / span 2; }
 .skrow .ov svg { width: 130px; height: 40px; display: block; }
 
+/* SKETCH 공유 바 + 오늘의 패턴 + 공유 카드 모달 (v55) */
+.skshbar { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px 10px 16px; margin: 12px 0 8px; border: 1px solid var(--acc-line);
+  border-radius: var(--r); background: var(--acc-soft); }
+.skshtx { font-size: 13px; font-weight: 600; color: var(--acc-ink); }
+.skshbtn, .sktd-card { border: 1px solid var(--acc); background: var(--acc); color: var(--on-acc);
+  padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; }
+.skshbtn:hover, .sktd-card:hover { background: var(--acc-h); }
+#sktoday { margin: 4px 0 16px; }
+.sktd { border: 1px solid var(--acc-line); border-radius: 18px; overflow: hidden;
+  background: radial-gradient(90% 120% at 0% 0%, rgba(232, 195, 90, .10), transparent 55%), var(--card);
+  box-shadow: var(--shadow-lg); }
+.sktd-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 16px 20px 0; }
+.sktd-k { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.sktd-k::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--acc); margin-right: 8px; vertical-align: 2px; }
+.sktd-d { font-family: var(--mono); font-size: 11px; color: var(--mut); }
+.sktd-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 18px; padding: 14px 20px 16px; }
+.sktd-l { display: flex; flex-direction: column; gap: 10px; }
+.sktd-svg { width: 100%; height: 130px; display: block; background: var(--tint);
+  border: 1px solid var(--line); border-radius: var(--r-sm); }
+.sktd-desc { font-size: 13px; color: var(--ink2); line-height: 1.6; }
+.sktd-desc b { color: var(--acc-ink); }
+.sktd-try { align-self: flex-start; border: 1px solid var(--acc-line); background: transparent;
+  color: var(--acc-ink); padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.sktd-try:hover { background: var(--acc-soft); }
+.sktd-rh { font-size: 12px; font-weight: 700; color: var(--mut); margin-bottom: 4px; }
+.sktd-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 96px 56px; gap: 10px; align-items: center;
+  width: 100%; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--line2); background: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.sktd-row:last-child { border-bottom: 0; }
+.sktd-row:hover { background: var(--row-hover); }
+.sktd-rk { font-family: var(--mono); font-size: 11px; color: var(--mut); }
+.sktd-nm { display: flex; flex-direction: column; min-width: 0; }
+.sktd-nm b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sktd-nm small { font-size: 11px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sktd-sp { width: 96px; height: 30px; color: var(--acc); display: block; }
+.sktd-sim { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--acc-ink); text-align: right; }
+.sktd-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 12px 20px; border-top: 1px solid var(--line); background: rgba(0, 0, 0, .18); }
+.sktd-dis { font-size: 11.5px; color: var(--mut); }
+.sktd-act { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sktd-tg { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font-size: 12.5px; font-weight: 700; }
+.sktd-tg:hover { border-color: var(--acc-line); color: var(--acc-ink); }
+#skshare { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
+#skshare[hidden] { display: none; }
+.skm-bg { position: absolute; inset: 0; background: rgba(4, 5, 7, .78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.skm-box { position: relative; width: 100%; max-width: 420px; max-height: calc(100vh - 32px); overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line-strong); border-radius: 20px; padding: 18px;
+  display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-lg); }
+.skm-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; background: none;
+  color: var(--ink2); font-size: 24px; line-height: 1; cursor: pointer; z-index: 1; }
+.skm-img { min-height: 160px; display: flex; align-items: center; justify-content: center; }
+.skm-img img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+.skm-act { display: flex; gap: 8px; }
+.skm-act button { flex: 1; padding: 11px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--acc); background: var(--acc); color: var(--on-acc); }
+.skm-act .skm-share { background: transparent; color: var(--acc-ink); }
+.skm-act button[hidden] { display: none; }
+.skm-sub { font-size: 13px; font-weight: 600; color: var(--ink); text-align: center; margin-top: 2px; }
+.skm-links { display: flex; gap: 8px; justify-content: center; }
+.skm-links a, .skm-links button { flex: 1; text-align: center; padding: 9px 10px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--ink2); font-size: 12.5px;
+  font-weight: 600; text-decoration: none; cursor: pointer; font-family: inherit; }
+.skm-links a:hover, .skm-links button:hover { color: var(--acc-ink); border-color: var(--acc-line); }
+.skm-hint { text-align: center; }
+@media (max-width: 760px) {
+  .sktd-b { grid-template-columns: 1fr; padding: 12px 14px 14px; gap: 14px; }
+  .sktd-h { padding: 14px 14px 0; }
+  .sktd-f { padding: 12px 14px; }
+  .sktd-row { grid-template-columns: 16px minmax(0, 1fr) 72px 52px; gap: 8px; }
+  .sktd-sp { width: 72px; }
+  .skshbar { flex-wrap: wrap; }
+}
+
 /* ── DEALS ───────────────────────────── */
 .dlhead { font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
   color: var(--acc-ink); margin: 18px 0 8px; display: flex; gap: 10px;

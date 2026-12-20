@@ -1296,6 +1296,7 @@
         ctx.stroke();
       }
     };
+    SK.draw = draw;
     let down = false;
     const pos = (e) => {
       const r = cv.getBoundingClientRect();
@@ -1344,6 +1345,7 @@
       }
       det.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
+    sktLoad();
   }
 
   /* ── KR 인터랙티브 차트: 자체 OHLCV 샤드(chartdata 브랜치) + lightweight-charts ── */
@@ -1642,7 +1644,16 @@
       : T(`${comma(scanned)}종목 중 유사도 ${Math.round(SK_MIN * 100)}% 이상 없음. 가장 가까운 5종목만 표시 (${tfName} ${nb}봉)`, `No stock above ${Math.round(SK_MIN * 100)}% similarity among ${comma(scanned)}. Showing 5 closest (${tfName}, ${nb} bars)`);
     const tgtMinMax = skMinMax(t32);
     const iv = { d: "D", w: "W", m: "M" }[tf];
-    $("sk-res").innerHTML = show.map(([r, m, i], rank) => {
+    SK.last = {
+      tgt: tgtMinMax, tf, nb, mk, scanned, pass: pass.length,
+      rows: show.slice(0, 5).map(([r, m, i]) => {
+        const S = window.SKETCH_DATA[m];
+        return { r, m, n: S.n[i], tk: S.t[i], ser: skMinMax(skSer(S[tf][i].slice(-nb))) };
+      }),
+    };
+    const bar = show.length ? `<div class="skshbar"><span class="skshtx">${T("이 결과, 카드 한 장으로 남겨보세요", "Keep this result as a card")}</span>
+      <button type="button" id="sk-card" class="skshbtn">${T("카드로 저장하기", "Save as card")}</button></div>` : "";
+    $("sk-res").innerHTML = bar + show.map(([r, m, i], rank) => {
       const S = window.SKETCH_DATA[m];
       const ser = skSer(S[tf][i].slice(-nb));
       const links = m === "kr"
@@ -1659,6 +1670,7 @@
         <span class="ov">${skOverlay(tgtMinMax, ser, S.chg[i])}</span></div>
       <div class="skdet"><div class="sklink">${links}</div><div class="skifr"></div></div>`;
     }).join("") || `<div class='panel mini'>${T("결과 없음. 봉 수를 줄이거나 다른 시장을 선택해 보세요", "No results. Try fewer bars or another market")}</div>`;
+    if ($("sk-card")) $("sk-card").onclick = () => skCardOpen(skCardFromScan());
   }
 
   function skMinMax(z) {
@@ -1674,6 +1686,240 @@
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
       <polyline points="${pt(tgt)}" fill="none" stroke="var(--amb)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8"/>
       <polyline points="${pt(skMinMax(vec))}" fill="none" stroke="${col}" stroke-width="1.8"/></svg>`;
+  }
+
+  /* ── SKETCH 오늘의 패턴: sketch_today.json (sketch_today.py 일일 발행). 없거나 오래되면 숨김 ── */
+  const SK_SITE = "https://moneyballx.com/#sketch";
+  function sktSpark(c, w, h, cls) {
+    const p = c.map((v, i) => `${(i / (c.length - 1) * (w - 4) + 2).toFixed(1)},${(h - 3 - v / 99 * (h - 6)).toFixed(1)}`).join(" ");
+    return `<svg class="${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${p}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  }
+  function sktBig(c) {
+    const w = 320, h = 120;
+    const xy = c.map((v, i) => [(i / (c.length - 1) * (w - 8) + 4), (h - 8 - v / 99 * (h - 16))]);
+    const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+    const area = `M4,${h} L` + xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" L") + ` L${w - 4},${h} Z`;
+    return `<svg class="sktd-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${T("오늘의 템플릿 곡선", "Today's template curve")}">
+      <defs><linearGradient id="sktdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C35A" stop-opacity=".28"/><stop offset="1" stop-color="#E8C35A" stop-opacity="0"/></linearGradient></defs>
+      <path d="${area}" fill="url(#sktdg)"/><polyline points="${line}" fill="none" stroke="#E8C35A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  }
+  function sktLoad() {
+    const box = $("sktoday");
+    if (!box || SK.today !== undefined) return;
+    SK.today = null;
+    fetch("sketch_today.json?d=" + new Date().toISOString().slice(0, 13), { cache: "no-cache" })
+      .then((r) => r.ok ? r.json() : null)
+      .then((j) => {
+        if (!j || !j.date || !Array.isArray(j.template) || !Array.isArray(j.top5) || !j.top5.length) return;
+        const age = (Date.now() - new Date(j.date + "T15:30:00+09:00").getTime()) / 864e5;
+        if (!(age < 6)) return;  // 오래된 발행물은 숨김 (주말·연휴 여유)
+        SK.today = j;
+        sktRender(j);
+      }).catch(() => {});
+  }
+  function sktRender(j) {
+    const box = $("sktoday");
+    const rows = j.top5.map((s, k) => `<button type="button" class="sktd-row stk" data-mkt="kr" data-tk="${esc(s.code)}" data-n="${esc(s.name)}" data-ctx="${esc(s.theme ? T("테마: ", "Theme: ") + s.theme : "")}">
+        <span class="sktd-rk">${k + 1}</span>
+        <span class="sktd-nm"><b>${esc(s.name)}</b><small>${esc(s.theme || s.code)}</small></span>
+        ${sktSpark(s.curve, 96, 30, "sktd-sp")}
+        <span class="sktd-sim">${(s.score * 100).toFixed(1)}%</span></button>`).join("");
+    box.innerHTML = `<div class="sktd">
+      <div class="sktd-h"><span class="sktd-k">${T("오늘의 패턴", "Today's Pattern")}</span><span class="sktd-d">${esc(j.date)} ${T("종가 기준", "close")}</span></div>
+      <div class="sktd-b">
+        <div class="sktd-l">
+          ${sktBig(j.template)}
+          <p class="sktd-desc">${T(`최근 2년 급등 사례 <b>${comma(j.cases)}건</b>의 직전 흐름에서 추출한 오늘의 템플릿이에요. 그중 모양이 비슷한 ${comma(j.cluster)}건을 평균 낸 48일 곡선이에요.`,
+            `Today's template, extracted from the run-up shapes of <b>${comma(j.cases)}</b> big moves over the last 2 years. It averages the ${comma(j.cluster)} most alike into one 48-day curve.`)}</p>
+          <button type="button" class="sktd-try" id="sktd-try">${T("이 모양으로 직접 스캔해보기", "Scan with this shape")}</button>
+        </div>
+        <div class="sktd-r">
+          <div class="sktd-rh">${T(`지금 이 모양과 가장 닮은 종목 (KR ${comma(j.scanned)}종목 비교)`, `Closest matches right now (vs ${comma(j.scanned)} KR stocks)`)}</div>
+          ${rows}
+        </div>
+      </div>
+      <div class="sktd-f">
+        <span class="sktd-dis">${T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice.")}</span>
+        <span class="sktd-act">
+          <button type="button" class="sktd-card" id="sktd-card">${T("카드로 저장", "Save card")}</button>
+          <a class="sktd-tg" href="https://t.me/moneyballx_brief" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>${T("매일 아침 받아보기", "Get it every morning")}</a>
+        </span>
+      </div></div>`;
+    box.hidden = false;
+    $("sktd-try").onclick = () => sktTry(j.template);
+    $("sktd-card").onclick = () => skCardOpen({
+      kicker: "TODAY'S PATTERN", title: T("오늘의 패턴", "Today's Pattern"),
+      sub: T(`${j.date} · 최근 2년 급등 사례 ${comma(j.cases)}건에서 추출`, `${j.date} · from ${comma(j.cases)} past big moves`),
+      curve: j.template, label: T("지금 이 모양과 가장 닮은 종목", "Closest matches right now"),
+      rows: j.top5.map((s) => ({ n: s.name, tk: s.code, m: "kr", r: s.score, ser: s.curve })),
+      file: "moneyball-today-" + j.date,
+    });
+  }
+  function sktTry(c) {  // 템플릿을 캔버스에 옮겨 그리고 일봉 48봉 스캔
+    const cv = $("skcv");
+    if (!cv || !SK.draw) return;
+    const W = cv.width, H = cv.height, px = 24, py = 22;
+    SK.pts = c.map((v, i) => [px + i * (W - 2 * px) / (c.length - 1), H - py - v / 99 * (H - 2 * py)]);
+    SK.draw();
+    document.querySelectorAll("#sk-tf button").forEach((x) => x.classList.toggle("on", x.dataset.v === "d"));
+    $("sk-n").max = TF_MAX.d; $("sk-n").value = 48;
+    cv.scrollIntoView({ block: "center", behavior: "smooth" });
+    skRun();
+  }
+
+  /* ── SKETCH 공유 카드: 1080x1350 PNG (스캔 결과·오늘의 패턴 공용) ── */
+  function skCardFromScan() {
+    const L = SK.last;
+    const tfName = { d: T("일봉", "daily"), w: T("주봉", "weekly"), m: T("월봉", "monthly") }[L.tf];
+    const mk = { all: "KR+US", kr: "KR", us: "US" }[L.mk] || "";
+    const day = (D.generated || "").slice(0, 10) || new Date().toISOString().slice(0, 10);
+    return {
+      kicker: "PATTERN SKETCH", title: T("내가 그린 차트 모양", "The shape I drew"),
+      sub: T(`${day} · ${tfName} ${L.nb}봉 · ${mk} ${comma(L.scanned)}종목 스캔`, `${day} · ${tfName} ${L.nb} bars · ${mk} ${comma(L.scanned)} stocks scanned`),
+      curve: L.tgt, label: L.pass ? T("지금 이 모양을 그리고 있는 종목", "Stocks drawing this shape now") : T("지금 가장 가까운 종목", "Closest stocks right now"),
+      rows: L.rows, file: "moneyball-sketch-" + day,
+    };
+  }
+  function skCardDraw(c) {
+    // Pretendard 는 유니코드 분할 서브셋이라 카드에 쓰는 글자를 넘겨 해당 조각까지 받아둔다
+    const txt = [c.title, c.sub, c.label, T("직접 그려보기", "Draw your own"), T("유사도", "SIMILARITY"),
+      T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice.")]
+      .concat(c.rows.map((r) => r.n)).join(" ") + " 0123456789.%·…";
+    const fonts = document.fonts ? Promise.all(['700 52px "Pretendard Variable"', '600 30px "Pretendard Variable"', '400 22px "Pretendard Variable"', '700 40px "JetBrains Mono"', '400 22px "JetBrains Mono"']
+      .map((f) => document.fonts.load(f, txt).catch(() => {}))) : Promise.resolve();
+    const logo = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = "img/logo-white.svg?v=4"; });
+    return Promise.all([fonts, logo]).then(([, lg]) => {
+      const cv = document.createElement("canvas"), W = 1080, H = 1350;
+      cv.width = W; cv.height = H;
+      const x = cv.getContext("2d");
+      const PF = '"Pretendard Variable", Pretendard, sans-serif', MF = '"JetBrains Mono", monospace';
+      const rr = (a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+      const fit = (s, mw) => { if (x.measureText(s).width <= mw) return s; while (s.length > 1 && x.measureText(s + "…").width > mw) s = s.slice(0, -1); return s + "…"; };
+      // 배경 (체크업 성적표와 같은 톤)
+      const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#17140C"); bg.addColorStop(.6, "#0E0F12"); bg.addColorStop(1, "#0A0B0E");
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      const gl = x.createRadialGradient(900, 80, 10, 900, 80, 760); gl.addColorStop(0, "rgba(232,195,90,.22)"); gl.addColorStop(1, "rgba(232,195,90,0)");
+      x.fillStyle = gl; x.fillRect(0, 0, W, H);
+      x.fillStyle = "rgba(232,195,90,.07)";
+      for (let gx = 30; gx < W; gx += 30) for (let gy = 30; gy < 280; gy += 30) { x.beginPath(); x.arc(gx, gy, 1.4, 0, 7); x.fill(); }
+      x.strokeStyle = "rgba(168,132,46,.8)"; x.lineWidth = 2; rr(24, 24, W - 48, H - 48, 36); x.stroke();
+      if (lg) x.drawImage(lg, 80, 86, 300, 300 * 40 / 243.6);
+      else { x.fillStyle = "#F2F4F8"; x.font = "700 40px " + MF; x.textAlign = "left"; x.fillText("MONEYBALL", 80, 124); }
+      x.textAlign = "right"; x.fillStyle = "#EBCB6E"; x.font = "700 22px " + MF; x.fillText(c.kicker, W - 80, 112);
+      x.textAlign = "left"; x.fillStyle = "#F2F4F8"; x.font = "700 52px " + PF; x.fillText(c.title, 80, 218);
+      x.fillStyle = "#9BA3B4"; x.font = "400 25px " + PF; x.fillText(fit(c.sub, W - 160), 80, 262);
+      // 곡선 패널
+      const px0 = 80, py0 = 296, pw = W - 160, ph = 330;
+      x.fillStyle = "rgba(17,18,20,.9)"; rr(px0, py0, pw, ph, 26); x.fill();
+      x.strokeStyle = "rgba(168,132,46,.5)"; x.lineWidth = 2; rr(px0, py0, pw, ph, 26); x.stroke();
+      x.strokeStyle = "rgba(242,244,248,.06)"; x.lineWidth = 1;
+      for (let k = 1; k < 4; k++) { const yy = py0 + ph * k / 4; x.beginPath(); x.moveTo(px0 + 24, yy); x.lineTo(px0 + pw - 24, yy); x.stroke(); }
+      const cx0 = px0 + 44, cw = pw - 88, cy0 = py0 + 44, ch = ph - 88, n = c.curve.length;
+      const XY = (i) => [cx0 + i / (n - 1) * cw, cy0 + ch - c.curve[i] / 99 * ch];
+      const ag = x.createLinearGradient(0, cy0, 0, cy0 + ch + 40); ag.addColorStop(0, "rgba(232,195,90,.30)"); ag.addColorStop(1, "rgba(232,195,90,0)");
+      x.beginPath(); x.moveTo(cx0, cy0 + ch + 20);
+      for (let i = 0; i < n; i++) { const [a, b] = XY(i); x.lineTo(a, b); }
+      x.lineTo(cx0 + cw, cy0 + ch + 20); x.closePath(); x.fillStyle = ag; x.fill();
+      x.beginPath(); for (let i = 0; i < n; i++) { const [a, b] = XY(i); i ? x.lineTo(a, b) : x.moveTo(a, b); }
+      x.strokeStyle = "#E8C35A"; x.lineWidth = 7; x.lineJoin = "round"; x.lineCap = "round";
+      x.shadowColor = "rgba(232,195,90,.55)"; x.shadowBlur = 28; x.stroke(); x.shadowBlur = 0;
+      const [ex, ey] = XY(n - 1); x.fillStyle = "#F2D27A"; x.beginPath(); x.arc(ex, ey, 10, 0, 7); x.fill();
+      // 매칭 종목
+      x.fillStyle = "#EBCB6E"; x.font = "700 26px " + PF; x.fillText(c.label, 80, 690);
+      x.textAlign = "right"; x.fillStyle = "#848D9C"; x.font = "500 20px " + MF; x.fillText(T("유사도", "SIMILARITY"), W - 80, 690); x.textAlign = "left";
+      const rows = c.rows.slice(0, 5), rh = 84, ry0 = 714;
+      rows.forEach((r, k) => {
+        const y = ry0 + k * rh;
+        if (k) { x.strokeStyle = "rgba(242,244,248,.08)"; x.lineWidth = 1; x.beginPath(); x.moveTo(80, y); x.lineTo(W - 80, y); x.stroke(); }
+        x.fillStyle = "#5D6573"; x.font = "700 24px " + MF; x.fillText(String(k + 1).padStart(2, "0"), 80, y + 50);
+        x.fillStyle = "#F2F4F8"; x.font = "700 34px " + PF; x.fillText(fit(String(r.n), 380), 136, y + 44);
+        x.fillStyle = "#848D9C"; x.font = "400 19px " + MF; x.fillText((r.m || "kr").toUpperCase() + " · " + r.tk, 136, y + 72);
+        // 미니 곡선: 금색 점선 = 기준 모양, 실선 = 종목 최근 흐름
+        const mx = 560, mw = 250, my = y + 16, mh = 54, sv = r.ser || [];
+        const mp = (arr, i) => [mx + i / (arr.length - 1) * mw, my + mh - arr[i] / 99 * mh];
+        if (c.curve.length > 1) {
+          x.setLineDash([7, 7]); x.strokeStyle = "rgba(232,195,90,.55)"; x.lineWidth = 2.5; x.beginPath();
+          c.curve.forEach((_, i) => { const [a, b] = mp(c.curve, i); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); x.setLineDash([]);
+        }
+        if (sv.length > 1) {
+          x.strokeStyle = sv[sv.length - 1] >= sv[0] ? "#5BD893" : "#FF8A80"; x.lineWidth = 3.5; x.beginPath();
+          sv.forEach((_, i) => { const [a, b] = mp(sv, i); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke();
+        }
+        x.textAlign = "right"; x.fillStyle = "#E8C35A"; x.font = "700 40px " + MF;
+        x.fillText((r.r * 100).toFixed(1) + "%", W - 80, y + 54); x.textAlign = "left";
+      });
+      // 하단 유도
+      const fy = 1222;
+      x.strokeStyle = "rgba(168,132,46,.35)"; x.lineWidth = 1; x.beginPath(); x.moveTo(80, fy - 60); x.lineTo(W - 80, fy - 60); x.stroke();
+      x.fillStyle = "#F2F4F8"; x.font = "600 30px " + PF; const lead = T("직접 그려보기", "Draw your own");
+      x.fillText(lead, 80, fy); const lw = x.measureText(lead).width;
+      x.fillStyle = "#EBCB6E"; x.font = "700 32px " + MF; x.fillText("moneyballx.com", 80 + lw + 18, fy);
+      x.fillStyle = "#848D9C"; x.font = "400 22px " + PF;
+      x.fillText(T("과거 가격 흐름과의 통계적 유사성이며 투자 자문이 아닙니다.", "Statistical similarity to past price paths. Not investment advice."), 80, fy + 54);
+      return cv;
+    });
+  }
+  function skModal() {
+    let m = $("skshare");
+    if (m) return m;
+    m = document.createElement("div");
+    m.id = "skshare"; m.hidden = true;
+    m.innerHTML = `<div class="skm-bg"></div><div class="skm-box" role="dialog" aria-modal="true" aria-label="${T("공유 카드", "Share card")}">
+      <button type="button" class="skm-x" aria-label="${T("닫기", "Close")}">×</button>
+      <div class="skm-img"><span class="mini">${T("카드 만드는 중…", "Making card…")}</span></div>
+      <div class="skm-act"><button type="button" class="skm-save">${T("이미지 저장", "Save image")}</button>
+        <button type="button" class="skm-share" hidden>${T("바로 공유하기", "Share")}</button></div>
+      <div class="skm-sub">${T("재밌었다면 친구에게도 그려보라고 알려주세요", "Enjoyed it? Let a friend try drawing one")}</div>
+      <div class="skm-links">
+        <a class="skm-tg" target="_blank" rel="noopener">${T("텔레그램", "Telegram")}</a>
+        <a class="skm-em">${T("이메일", "Email")}</a>
+        <button type="button" class="skm-cp">${T("링크 복사", "Copy link")}</button>
+      </div>
+      <div class="skm-hint mini">${T("모바일에서는 이미지를 길게 눌러 저장할 수도 있어요", "On mobile you can also long-press the image to save")}</div>
+    </div>`;
+    document.body.appendChild(m);
+    const close = () => { m.hidden = true; document.body.style.overflow = ""; };
+    m.querySelector(".skm-bg").onclick = close;
+    m.querySelector(".skm-x").onclick = close;
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.hidden) close(); });
+    const msg = T("차트 모양을 손으로 그리면, 지금 그 모양을 그리고 있는 종목을 찾아줘요. 너도 한번 그려봐!", "Draw a chart shape and it finds the stocks drawing it right now. Try yours!");
+    m.querySelector(".skm-tg").href = "https://t.me/share/url?url=" + encodeURIComponent(SK_SITE) + "&text=" + encodeURIComponent(msg);
+    m.querySelector(".skm-em").href = "mailto:?subject=" + encodeURIComponent(T("차트 모양으로 종목 찾기", "Find stocks by drawing a chart")) + "&body=" + encodeURIComponent(msg + "\n" + SK_SITE);
+    m.querySelector(".skm-cp").onclick = (e) => {
+      const b = e.currentTarget, done = () => { b.textContent = T("복사됐어요", "Copied"); setTimeout(() => { b.textContent = T("링크 복사", "Copy link"); }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(SK_SITE).then(done).catch(() => prompt("URL", SK_SITE));
+      else prompt("URL", SK_SITE);
+    };
+    return m;
+  }
+  function skCardOpen(c) {
+    if (!c || !c.rows) return;
+    const m = skModal();
+    m.querySelector(".skm-img").innerHTML = `<span class="mini">${T("카드 만드는 중…", "Making card…")}</span>`;
+    m.hidden = false; document.body.style.overflow = "hidden";
+    skCardDraw(c).then((cv) => new Promise((res) => cv.toBlob((b) => res([cv, b]), "image/png"))).then(([cv, blob]) => {
+      if (!blob) throw new Error("blob");
+      if (m._url) URL.revokeObjectURL(m._url);
+      const url = m._url = URL.createObjectURL(blob), name = c.file + ".png";
+      const img = new Image(); img.src = url; img.alt = c.title;
+      const box = m.querySelector(".skm-img"); box.innerHTML = ""; box.appendChild(img);
+      m.querySelector(".skm-save").onclick = () => {
+        const a = document.createElement("a"); a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        try { gtag("event", "sketch_card_save", { kind: c.kicker }); } catch (e) {}
+      };
+      const sb = m.querySelector(".skm-share");
+      let file = null;
+      try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+      const can = file && navigator.canShare && navigator.canShare({ files: [file] });
+      sb.hidden = !can;
+      sb.onclick = () => {
+        navigator.share({ files: [file], title: "MONEYBALL", text: T("너도 그려봐 ", "Try yours ") + SK_SITE }).catch(() => {});
+        try { gtag("event", "sketch_card_share", { kind: c.kicker }); } catch (e) {}
+      };
+    }).catch(() => {
+      m.querySelector(".skm-img").innerHTML = `<span class="mini">${T("카드를 만들지 못했어요. 다시 시도해 주세요", "Could not make the card. Please try again")}</span>`;
+    });
   }
 
   /* ── DEALS: backroom-api Worker 연동 (티저 + 구독 + 검색) — 풀판 주소는 비공개 유지 ── */
