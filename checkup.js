@@ -5,8 +5,9 @@
 (function () {
   'use strict';
 
-  // 시세(px)는 Cloudflare R2(px.moneyballx.com)에서 받는다. 실패하면 같은 사이트 px/ 경로로 한 번 더 시도(이전 과도기 안전판)
-  var PXR = 'https://px.moneyballx.com/', PXL = 'px/';
+  // 시세(px)는 Cloudflare R2(px.moneyballx.com)에서 받는다(주 1회 갱신). 실패하면 1회 재시도 후 안내 문구
+  var PXR = 'https://px.moneyballx.com/';
+  var PX_FAIL = '시세 서버에 잠시 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
   var PX = 'kr/', PXU = 'us/';
   var GOLDS = {
     KR: { cagr: 26.5, mdd: -26.7, label: '머니볼 KR 골든셋', note: '2016~26 백테스트 검증치' },
@@ -77,7 +78,7 @@
   function mean(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
   function fetchJSON(u) { return fetch(u, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function getJSON(u, mode) { return fetch(u, { cache: mode }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  function pxJSON(rel, mode) { return getJSON(PXR + rel, mode).catch(function () { return getJSON(PXL + rel, mode); }); }
+  function pxJSON(rel, mode) { return getJSON(PXR + rel, mode).catch(function () { return new Promise(function (ok) { setTimeout(ok, 800); }).then(function () { return getJSON(PXR + rel, 'reload'); }); }); }
   function normName(s) { return String(s || '').replace(/\s+/g, '').replace(/\(주\)|㈜/g, '').toUpperCase(); }
   // 시장 판정: KR 종목코드는 숫자로 시작(005930, 0000J0), US 티커는 영문
   function mkOf(code) { return code && /^\d/.test(code) ? 'KR' : 'US'; }
@@ -1942,7 +1943,7 @@
         renderPreview(S.rows.length ? (S.mode === 'trades' ? '체결내역' : '잔고') + ' 형식으로 읽었어요.' : '읽어낸 행이 없어요. 표에 직접 입력할 수 있어요.');
         $('#ckPreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
-    }).catch(function (e) { busy(false); alert('데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); console.warn(e); });
+    }).catch(function (e) { busy(false); alert(PX_FAIL); console.warn(e); });
   }
   function run(prev) {
     busy(true);
@@ -2033,7 +2034,7 @@
         S.mode = sv.mode; S.rows = cleanRows(sv.rows);
         renderPreview('지난 진단(' + dotDate(sv.saved) + ')에 저장된 행이에요.');
         return run(sv);
-      }).catch(function (e) { busy(false); alert('데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); console.warn(e); });
+      }).catch(function (e) { busy(false); alert(PX_FAIL); console.warn(e); });
     });
     $('#ckRsDel').addEventListener('click', function () {
       if (!confirm('이 브라우저에 저장된 지난 진단을 지울까요?')) return;
