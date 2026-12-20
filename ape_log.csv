@@ -999,17 +999,17 @@
 2026-12-19,IWM,BlackRock Institutional Trust Company N.A. - BTC iShares Russell 2000,3,5
 2026-12-19,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,3,6
 2026-12-19,SOFI,SoFi,3,21
-2026-12-20,SPY,SPDR S&P 500 ETF Trust,55,143
-2026-12-20,NVDA,NVIDIA,52,133
+2026-12-20,SPY,SPDR S&P 500 ETF Trust,56,143
+2026-12-20,NVDA,NVIDIA,53,138
 2026-12-20,MU,Micron Technology,33,168
 2026-12-20,QQQ,Invesco QQQ ETF,27,59
-2026-12-20,API,Agora.io,21,1370
-2026-12-20,DTE,DTE Energy,20,113
-2026-12-20,FA,First Advantage,20,265
-2026-12-20,VOO,Vanguard S&P 500 ETF,19,82
-2026-12-20,IBKR,Interactive Brokers,18,224
+2026-12-20,API,Agora.io,21,1358
+2026-12-20,DTE,DTE Energy,20,116
+2026-12-20,FA,First Advantage,20,266
+2026-12-20,VOO,Vanguard S&P 500 ETF,19,80
+2026-12-20,IBKR,Interactive Brokers,18,236
+2026-12-20,RDDT,Reddit,13,51
 2026-12-20,GOOGL,Alphabet (Google),12,49
-2026-12-20,RDDT,Reddit,12,50
 2026-12-20,SOFI,SoFi,11,68
 2026-12-20,TSLA,Tesla,10,15
 2026-12-20,SPCX,SpaceX,10,15
@@ -1024,36 +1024,36 @@
 2026-12-20,PLTR,Palantir,8,16
 2026-12-20,AAPL,Apple,7,121
 2026-12-20,ES,Eversource Energy,7,15
-2026-12-20,ET,Energy Transfer Partners,7,17
 2026-12-20,BYD,Boyd Gaming,7,6
 2026-12-20,JUST,Goldman Sachs ETF Trust - Goldman Sachs Just Us Large Cap Equity ETF,7,20
 2026-12-20,MSFT,Microsoft,6,20
 2026-12-20,IP,International Paper,6,11
 2026-12-20,IQ,iQIYI,6,60
+2026-12-20,ET,Energy Transfer Partners,6,17
 2026-12-20,BIL,SPDR Series Trust - SPDR Bloomberg Barclays 1-3 Month T-Bill ETF,6,15
-2026-12-20,GME,GameStop,6,110
+2026-12-20,GME,GameStop,6,120
 2026-12-20,YOU,CLEAR Secure,6,23
 2026-12-20,LOT,Lotus Technology,6,31
 2026-12-20,TP,Ticketplus,6,23
-2026-12-20,SO,Southern Company,5,175
+2026-12-20,SO,Southern Company,5,182
 2026-12-20,IT,Gartner,5,8
 2026-12-20,AM,Antero Midstream,5,6
 2026-12-20,TLT,BlackRock Institutional Trust Company N.A. - BTC iShares 20+ Year Trea,5,8
 2026-12-20,CD,Chindata,5,9
-2026-12-20,JPM,JPMorgan Chase,4,108
-2026-12-20,CPA,Copa Holdings,4,5
+2026-12-20,JPM,JPMorgan Chase,4,109
 2026-12-20,HOOD,Robinhood,4,9
 2026-12-20,PR,Permian Resources,4,12
 2026-12-20,EU,enCore Energy,4,8
 2026-12-20,RR,Richtech Robotics,4,11
 2026-12-20,MA,Mastercard,3,25
 2026-12-20,KO,Coca-Cola,3,7
-2026-12-20,ASML,ASML,3,8
-2026-12-20,VC,Visteon,3,10
+2026-12-20,ASML,ASML,3,9
+2026-12-20,VC,Visteon,3,12
 2026-12-20,CC,Chemours,3,4
-2026-12-20,MANU,Manchester United,3,7
+2026-12-20,MANU,Manchester United,3,8
 2026-12-20,TS,Tenaris,3,16
-2026-12-20,BE,Bloom Energy,3,11
+2026-12-20,CPA,Copa Holdings,3,4
+2026-12-20,BE,Bloom Energy,3,12
 2026-12-20,AA,Alcoa,3,9
 2026-12-20,FTXL,First Trust Exchange-Traded Fund III - First Trust Nasdaq Semiconducto,3,3
 2026-12-20,FCF,First Commonwealth Financial Corp,3,5
@@ -1093,7 +1093,7 @@
 2026-12-20,PFE,Pfizer,1,2
 2026-12-20,CSCO,Cisco,1,2
 2026-12-20,TM,Toyota,1,0
-2026-12-20,BA,Boeing,1,10
+2026-12-20,BA,Boeing,1,9
 2026-12-20,ADBE,Adobe,1,2
 2026-12-20,ORCL,Oracle,1,3
 2026-12-20,NFLX,Netflix,1,1

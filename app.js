@@ -781,6 +781,33 @@
     return parts.length ? `<div class="xd">${parts.join("")}</div>` : "";
   }
 
+  /* 트레이드 로그 상세: 거래 구간(약 60봉) 차트 + BUY/SELL 타점 마커 */
+  function tradeChart(j, mkt) {
+    const v = j.w && j.w.px;
+    if (!v || v.length < 2) return "";
+    const w = 300, h = 72, mn = Math.min(...v), mx = Math.max(...v), sp = mx - mn || 1;
+    const X = (i) => (i / (v.length - 1)) * (w - 10) + 5;
+    const Y = (p) => h - 8 - ((p - mn) / sp) * (h - 22);
+    const pts = v.map((p, i) => `${X(i).toFixed(1)},${Y(p).toFixed(1)}`).join(" ");
+    const mark = (i, buy) => {
+      if (i == null || i < 0 || i >= v.length) return "";
+      const x = X(i), y = Y(v[i]), c = buy ? "var(--up)" : "var(--dn)";
+      const lx = Math.min(Math.max(x, 12), w - 14);
+      return `<line x1="${x.toFixed(1)}" y1="${(y + 3).toFixed(1)}" x2="${x.toFixed(1)}" y2="${h - 7}" stroke="${c}" stroke-width="1" stroke-dasharray="2 2" opacity="0.6"/>` +
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${c}" stroke="var(--bg, #0b0c0e)" stroke-width="1.4"/>` +
+        `<text x="${lx.toFixed(1)}" y="${h - 1}" fill="${c}" font-size="9" font-weight="700" text-anchor="middle">${buy ? "B" : "S"}</text>`;
+    };
+    const svg = `<svg class="spark tchart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` +
+      `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>` +
+      mark(j.w.e, true) + mark(j.w.x, false) + `</svg>`;
+    const parts = [`<span class="xspark ${pctCls(j.ret || 0)}">${svg}</span><span class="mini">${mdDate(j.w.d0)}~${mdDate(j.w.d1)} · ${v.length}${T("봉", " bars")}</span>`];
+    parts.push(`<span class="mini">${T("진입", "Buy")} <b>${fmtPx(mkt, j.ep)}</b> → ${T("청산", "Sell")} <b>${fmtPx(mkt, j.xp)}</b></span>`);
+    if (j.hi52 != null) parts.push(`<span>52W H <b>${fmtPx(mkt, j.hi52)}</b></span><span>52W L <b>${fmtPx(mkt, j.lo52)}</b></span>`);
+    const f = j.fin || {};
+    if (f.cap) parts.push(`<span>시총 <b>${esc(f.cap)}</b></span>`);
+    return `<div class="xd">${parts.join("")}</div>`;
+  }
+
   function maxDD(vals) {
     let peak = -Infinity, dd = 0;
     for (const v of vals) { peak = Math.max(peak, v); dd = Math.min(dd, v / peak - 1); }
@@ -903,7 +930,8 @@
     $("journal").innerHTML = jr.length ? `<table class="g">
       <tr><th>${T("종목", "Stock")}</th><th>${T("진입", "Entry")}</th><th>${T("청산", "Exit")}</th><th>${T("수익률", "Return")}</th><th>${T("매크로", "Macro")}</th><th>${T("사유", "Reason")}</th></tr>` +
       jr.map((j) => {
-        const det = j.spk ? stockDetail({ spark: j.spk, hi52: j.hi52, lo52: j.lo52, fin: j.fin, ret: j.ret }, t.mkt) : "";
+        const det = (j.w && tradeChart(j, t.mkt)) ||
+          (j.spk ? stockDetail({ spark: j.spk, hi52: j.hi52, lo52: j.lo52, fin: j.fin, ret: j.ret }, t.mkt) : "");
         return `<tr${det ? ' class="xrow"' : ""}><td class="nm">${logoImg(t.mkt, j.t)}${esc(j.n)} <span class="mini mono">${esc(j.t)}</span>${det ? '<span class="rcaret">▾</span>' : ""}</td>
         <td>${mdDate(j.ed)}</td><td>${mdDate(j.xd)}</td>
         <td class="${pctCls(j.ret)}" style="font-weight:600">${pct(j.ret)}</td>

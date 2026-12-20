@@ -600,6 +600,8 @@ tr.xdet > td { background: var(--tint); text-align: left; white-space: normal;
 .xd { display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
   font-size: 11.5px; color: var(--ink2); }
 .xd .xspark svg { width: 180px; height: 44px; display: block; }
+.xd .xspark svg.tchart { width: 300px; height: 72px; max-width: 100%; }
+.xd .xspark svg.tchart text { font-family: var(--mono, monospace); }
 .xd b { color: var(--ink); font-weight: 600; }
 .crow { border-bottom: 1px solid var(--line2); }
 .crow:last-child { border-bottom: 0; }
