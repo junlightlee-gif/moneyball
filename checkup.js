@@ -1221,6 +1221,33 @@
     s.onload = go;
     document.head.appendChild(s);
   };
+  /* 카드 이미지를 카카오에 올려 피드형(이미지+버튼)으로 공유. 실패하면 텍스트형 폴백 */
+  window.mbKakaoShareCard = window.mbKakaoShareCard || function (file, title, desc, url, btn, onEnd) {
+    var fin = function () { if (onEnd) onEnd(); };
+    var fallback = function () { window.mbKakaoShare(desc, url); fin(); };
+    var go = function () {
+      try {
+        if (!window.Kakao.isInitialized()) window.Kakao.init(window.MB_KAKAO_KEY);
+        if (!file || !window.Kakao.Share.uploadImage) { fallback(); return; }
+        window.Kakao.Share.uploadImage({ file: [file] }).then(function (res) {
+          var iu = res && res.infos && res.infos.original && res.infos.original.url;
+          if (!iu) { fallback(); return; }
+          window.Kakao.Share.sendDefault({
+            objectType: 'feed',
+            content: { title: title, description: desc, imageUrl: iu, imageWidth: 1080, imageHeight: 1350, link: { webUrl: url, mobileWebUrl: url } },
+            buttons: [{ title: btn, link: { webUrl: url, mobileWebUrl: url } }]
+          });
+          fin();
+        }).catch(fallback);
+      } catch (e) { fallback(); }
+    };
+    if (window.Kakao && window.Kakao.Share) { go(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js';
+    s.crossOrigin = 'anonymous';
+    s.onload = go;
+    document.head.appendChild(s);
+  };
   function copyText(s) {
     return new Promise(function (res, rej) {
       var legacy = function () {
@@ -1242,7 +1269,7 @@
       '<div class="skm-act"><button type="button" class="skm-save">이미지 저장</button><button type="button" class="skm-share" hidden>바로 공유하기</button></div>' +
       '<div class="skm-sub">성적표가 마음에 들었다면, 친구 계좌도 한번 진단해 보라고 알려 주세요</div>' +
       '<div class="skm-links"><button type="button" class="skm-kk">카카오톡</button><a class="skm-tg" target="_blank" rel="noopener">텔레그램</a><a class="skm-em">이메일</a><button type="button" class="skm-cp">링크 복사</button></div>' +
-      '<div class="skm-hint mini">입력한 내용은 서버에 보내거나 저장하지 않아요. 공유 링크에도 내 계좌 정보는 담기지 않아요. 모바일에서는 이미지를 길게 눌러 저장할 수도 있어요.</div></div>';
+      '<div class="skm-hint mini">입력한 내용은 서버에 보내거나 저장하지 않아요. 공유 링크에도 내 계좌 정보는 담기지 않아요. 카카오톡 공유를 누를 때만 이 성적표 이미지 한 장이 카드 전송을 위해 카카오에 올라가요. 모바일에서는 이미지를 길게 눌러 저장할 수도 있어요.</div></div>';
     document.body.appendChild(m);
     var close = function () { m.hidden = true; document.body.style.overflow = ''; };
     m.querySelector('.skm-bg').onclick = close; m.querySelector('.skm-x').onclick = close;
@@ -1252,9 +1279,13 @@
     em.href = 'mailto:?subject=' + encodeURIComponent('내 주식 계좌는 몇 등급일까?') + '&body=' + encodeURIComponent(CK_MSG + '\n' + CK_URL);
     tg.addEventListener('click', function () { track('telegram'); });
     em.addEventListener('click', function () { track('email'); });
-    m.querySelector('.skm-kk').addEventListener('click', function () {
+    m.querySelector('.skm-kk').addEventListener('click', function (e) {
       track('kakao');
-      mbKakaoShare(CK_MSG, CK_URL);
+      var b = e.currentTarget, old = b.textContent;
+      b.textContent = '카드 올리는 중…'; b.disabled = true;
+      var done = function () { b.textContent = old; b.disabled = false; };
+      var t = setTimeout(done, 6000);
+      window.mbKakaoShareCard(m._file || null, '내 계좌 성적표가 나왔어요', CK_MSG, CK_URL, '내 계좌도 진단해 보기', function () { clearTimeout(t); done(); });
     });
     m.querySelector('.skm-cp').onclick = function (e) {
       var b = e.currentTarget, done = function () { b.textContent = '복사됐어요'; setTimeout(function () { b.textContent = '링크 복사'; }, 1600); };
@@ -1280,6 +1311,7 @@
       };
       var sb = m.querySelector('.skm-share'), file = null;
       try { file = new File([blob], name, { type: 'image/png' }); } catch (e) {}
+      m._file = file;
       var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
       sb.hidden = !(canFile || navigator.share);
       sb.onclick = function () {

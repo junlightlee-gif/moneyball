@@ -1950,7 +1950,38 @@
       s.onload = go;
       document.head.appendChild(s);
     };
-    m.querySelector(".skm-kk").addEventListener("click", () => { skTrack("kakao"); window.mbKakaoShare(msg, SK_SITE); });
+    window.mbKakaoShareCard = window.mbKakaoShareCard || function (file, title, desc, url, btn, onEnd) {
+      const fin = () => { if (onEnd) onEnd(); };
+      const fallback = () => { window.mbKakaoShare(desc, url); fin(); };
+      const go = () => {
+        try {
+          if (!window.Kakao.isInitialized()) window.Kakao.init(window.MB_KAKAO_KEY);
+          if (!file || !window.Kakao.Share.uploadImage) { fallback(); return; }
+          window.Kakao.Share.uploadImage({ file: [file] }).then((res) => {
+            const iu = res && res.infos && res.infos.original && res.infos.original.url;
+            if (!iu) { fallback(); return; }
+            window.Kakao.Share.sendDefault({
+              objectType: "feed",
+              content: { title, description: desc, imageUrl: iu, imageWidth: 1080, imageHeight: 1350, link: { webUrl: url, mobileWebUrl: url } },
+              buttons: [{ title: btn, link: { webUrl: url, mobileWebUrl: url } }]
+            });
+            fin();
+          }).catch(fallback);
+        } catch (e) { fallback(); }
+      };
+      if (window.Kakao && window.Kakao.Share) { go(); return; }
+      const s = document.createElement("script");
+      s.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js";
+      s.crossOrigin = "anonymous"; s.onload = go; document.head.appendChild(s);
+    };
+    m.querySelector(".skm-kk").addEventListener("click", (e) => {
+      skTrack("kakao");
+      const b = e.currentTarget, old = b.textContent;
+      b.textContent = T("카드 올리는 중…", "Uploading…"); b.disabled = true;
+      const done = () => { b.textContent = old; b.disabled = false; };
+      const t = setTimeout(done, 6000);
+      window.mbKakaoShareCard(m._file || null, T("차트 모양으로 종목 찾기", "Find stocks by drawing a chart"), msg, SK_SITE, T("직접 그려보기", "Try drawing"), () => { clearTimeout(t); done(); });
+    });
     m.querySelector(".skm-cp").onclick = (e) => {
       skTrack("copy");
       const b = e.currentTarget, done = () => { b.textContent = T("복사됐어요", "Copied"); setTimeout(() => { b.textContent = T("링크 복사", "Copy link"); }, 1600); };
@@ -1987,6 +2018,7 @@
       const sb = m.querySelector(".skm-share");
       let file = null;
       try { file = new File([blob], name, { type: "image/png" }); } catch (e) {}
+      m._file = file;
       const can = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
       sb.hidden = !(can || navigator.share);
       sb.onclick = () => {
