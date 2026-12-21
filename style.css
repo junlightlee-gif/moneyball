@@ -44,7 +44,14 @@ header { position: sticky; top: 0; z-index: 30; background: var(--nav-bg);
   border-bottom: 1px solid var(--line); }
 .hrow { max-width: 1280px; margin: 0 auto; height: 56px; padding: 0 20px;
   display: flex; align-items: center; gap: 18px; }
-.logo { display: flex; align-items: center; flex: none; }
+.logo { display: flex; align-items: center; flex: none; position: relative; }
+/* 연말 이벤트 (xmas.js가 12월에만 html.xmas 부여) */
+.xhat { display: none; }
+html.xmas .xhat { display: block; position: absolute; width: 19px; height: 14px;
+  top: -8px; left: -6px; transform: rotate(-17deg); pointer-events: none; }
+html.xmas .xhat svg { display: block; width: 100%; height: 100%; }
+.xsnow { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+@media (max-width: 480px) { html.xmas .xhat { width: 16px; height: 12px; top: -7px; left: -5px; } }
 .logo img { height: 20px; display: block; }
 .logo .lg-d { display: none; }
 .logo .lg-d { display: block; }
