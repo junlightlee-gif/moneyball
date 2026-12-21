@@ -43,7 +43,7 @@ async function start() {
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.94;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   stage.appendChild(renderer.domElement);
 
@@ -72,13 +72,13 @@ async function start() {
 
   // Lights: HDR is the base, these add a warm key, a warm fill on the cluster and a cool rim
   scene.add(new THREE.HemisphereLight(0xfff2d6, 0x1a1408, 0.35));
-  const key = new THREE.DirectionalLight(0xfff0d8, 1.2);
+  const key = new THREE.DirectionalLight(0xfff0d8, 0.95);
   key.position.set(-5, 7, 9);
   scene.add(key);
   const rim = new THREE.DirectionalLight(0x9fc4ff, 0.6);
   rim.position.set(8, 3, -6);
   scene.add(rim);
-  const fill = new THREE.PointLight(0xffd27a, 12, 30, 1.6);
+  const fill = new THREE.PointLight(0xffd27a, 8, 30, 1.6);
   fill.position.set(2, 1, 6);
   scene.add(fill);
 
@@ -240,11 +240,11 @@ async function start() {
   const edge = makeEdgeMaps();
   const edgeMat = new THREE.MeshPhysicalMaterial({
     color: GOLD.clone().multiplyScalar(0.95), metalness: 1.0, roughness: 1.0, roughnessMap: edge.rough,
-    normalMap: edge.normal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.25
+    normalMap: edge.normal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.05
   });
   const faceMat = new THREE.MeshPhysicalMaterial({
     color: GOLD, map: fr.colorTex, metalness: 1.0, roughness: 1.0, roughnessMap: fr.roughTex,
-    normalMap: faceNormal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.5
+    normalMap: faceNormal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.25
   });
   // unit coin: radius 1, thickness 0.14, axis along Z so the face looks at the camera at rest
   const coinGeo = new THREE.CylinderGeometry(1, 1, 0.14, 128, 1);
@@ -325,7 +325,7 @@ async function start() {
   // ---------- post: restrained bloom ----------
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.25, 0.97);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.1, 0.25, 0.98);
   // the blur passes write alpha=1; add glow to color only and keep the scene alpha so the canvas stays transparent
   // (premultiplied canvas: glow outside the coins composites additively over the panels)
   Object.assign(bloom.blendMaterial, {

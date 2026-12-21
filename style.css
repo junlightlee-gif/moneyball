@@ -1198,13 +1198,18 @@ body { overflow-x: clip; }
     radial-gradient(ellipse 46% 60% at 72% 62%, rgba(201, 164, 76, .16), transparent 70%),
     radial-gradient(ellipse 80% 50% at 70% 100%, rgba(201, 164, 76, .07), transparent 70%),
     linear-gradient(180deg, #0A0B0E 0%, #0D0E12 100%); }
-/* 터미널 콜라주 배경 이미지 (나노바나나 생성, 장식용). 코인 캔버스 뒤 */
-.chero .ch-panels { position: absolute; inset: 0; pointer-events: none;
-  background: url(assets/hero-terminal.webp) right center / cover no-repeat; }
+/* 터미널 콜라주 배경 이미지 (나노바나나 생성, 장식용). 코인 캔버스 뒤, 우측 절반에만 */
+.chero .ch-panels { position: absolute; top: 0; bottom: 0; right: 0; width: 55%; pointer-events: none;
+  background: url(assets/hero-terminal.webp) right center / cover no-repeat;
+  filter: contrast(1.06) saturate(1.05); }
 .chero .ch-panels::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(10, 11, 14, .96) 0%, rgba(10, 11, 14, .55) 34%, rgba(10, 11, 14, 0) 56%),
-    linear-gradient(180deg, rgba(10, 11, 14, .55) 0%, rgba(10, 11, 14, 0) 24%, rgba(10, 11, 14, 0) 82%, rgba(10, 11, 14, .6) 100%); }
-@media (max-width: 1023px) { .chero .ch-panels { display: none; } }
+  background: linear-gradient(90deg, rgba(10, 11, 14, 1) 0%, rgba(10, 11, 14, .55) 20%, rgba(10, 11, 14, 0) 46%),
+    linear-gradient(180deg, rgba(10, 11, 14, .5) 0%, rgba(10, 11, 14, 0) 22%, rgba(10, 11, 14, 0) 80%, rgba(10, 11, 14, .6) 100%); }
+@media (max-width: 1023px) {
+  .chero .ch-panels { width: 100%; opacity: .55; background-position: center bottom; }
+  .chero .ch-panels::after { background:
+    linear-gradient(180deg, rgba(10, 11, 14, .97) 0%, rgba(10, 11, 14, .72) 38%, rgba(10, 11, 14, .18) 64%, rgba(10, 11, 14, .45) 100%); }
+}
 @media (max-width: 767px) { .chero.ch-live > .ch-stage canvas { opacity: .82; } }
 .chero .ch-stage { position: absolute; inset: 0; }
 .chero .ch-stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; }
