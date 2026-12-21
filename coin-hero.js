@@ -1,9 +1,10 @@
-/* MONEYBALL home hero: 3D gold coins rolling toward the viewer (three.js 0.160 via import map).
- * Scene, materials and motion are ported 1:1 from the approved coin_hero demo
- * (proof finish, 24k yellow gold: GOLD 0xFFDC6E, roughness base 0.115, no anisotropy, envMapIntensity 1.45).
- * Fallbacks: no WebGL or prefers-reduced-motion -> static gradient hero (CSS only, three.js never loaded).
+/* MONEYBALL home hero: 3D gold coins floating over a terminal panel collage (three.js 0.160 via import map).
+ * Coin finish is the approved proof finish (24k yellow gold: GOLD 0xFFDC6E, roughness base 0.115, no anisotropy).
+ * The canvas is transparent: the CSS panel collage (.ch-panels) and hero gradient show through behind the coins.
+ * Coins sit in the right ~45% of the hero, slowly tumbling and bobbing in place.
+ * Fallbacks: no WebGL or prefers-reduced-motion -> static hero (CSS only, three.js never loaded).
  * Perf: rAF stops when the hero is off-screen, the home tab is hidden or document.hidden.
- *       <768px: 5 coins, pixelRatio <= 1.5, wider FOV, 1024px face relief. */
+ *       <768px: 3 coins, pixelRatio <= 1.5, wider FOV, 1024px face relief, panels hidden by CSS. */
 const host = document.getElementById('coinhero');
 const stage = host && host.querySelector('.ch-stage');
 
@@ -38,20 +39,19 @@ async function start() {
   }
 
   const mobile = window.innerWidth < 768;
-  const BG = 0x0A0B0E;
   const HDR_URL = 'assets/env.hdr';
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  renderer.toneMappingExposure = 1.35;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   stage.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.Fog(BG, 14, 58);
+  scene.background = null;              // transparent: panels + gradient behind
 
   // ---------- environment: local HDR (fallback: RoomEnvironment) ----------
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -68,18 +68,22 @@ async function start() {
     if (!running) renderOnce();
   }, undefined, () => { host.dataset.env = 'room'; pmrem.dispose(); });
 
-  const camera = new THREE.PerspectiveCamera(mobile ? 50 : 38, 1, 0.1, 200);
-  camera.position.set(0, 1.35, 9);
-  camera.lookAt(0, 1.2, -12);
+  const CAM_Z = 12;
+  const camera = new THREE.PerspectiveCamera(mobile ? 40 : 32, 1, 0.1, 100);
+  camera.position.set(0, 0, CAM_Z);
+  camera.lookAt(0, 0, 0);
 
-  // Lights: HDR is the key light, these only add a warm kick and a cool rim
-  scene.add(new THREE.HemisphereLight(0x8899aa, 0x0a0b0e, 0.08));
-  const key = new THREE.DirectionalLight(0xfff0d8, 0.9);
-  key.position.set(-6, 9, 6);
+  // Lights: HDR is the base, these add a warm key, a warm fill on the cluster and a cool rim
+  scene.add(new THREE.HemisphereLight(0xfff2d6, 0x1a1408, 0.35));
+  const key = new THREE.DirectionalLight(0xfff0d8, 1.6);
+  key.position.set(-5, 7, 9);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x9fc4ff, 0.55);
-  rim.position.set(7, 4, -14);
+  const rim = new THREE.DirectionalLight(0x9fc4ff, 0.6);
+  rim.position.set(8, 3, -6);
   scene.add(rim);
+  const fill = new THREE.PointLight(0xffd27a, 26, 30, 1.6);
+  fill.position.set(2, 1, 6);
+  scene.add(fill);
 
   // ---------- procedural helpers ----------
   function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -235,158 +239,99 @@ async function start() {
   const edge = makeEdgeMaps();
   const edgeMat = new THREE.MeshPhysicalMaterial({
     color: GOLD.clone().multiplyScalar(0.95), metalness: 1.0, roughness: 1.0, roughnessMap: edge.rough,
-    normalMap: edge.normal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.15
+    normalMap: edge.normal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.6
   });
   const faceMat = new THREE.MeshPhysicalMaterial({
     color: GOLD, map: fr.colorTex, metalness: 1.0, roughness: 1.0, roughnessMap: fr.roughTex,
-    normalMap: faceNormal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.45
+    normalMap: faceNormal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 2.0
   });
-  // unit coin: radius 1, thickness 0.14, axis along X so it rolls toward +Z
+  // unit coin: radius 1, thickness 0.14, axis along Z so the face looks at the camera at rest
   const coinGeo = new THREE.CylinderGeometry(1, 1, 0.14, 128, 1);
-  coinGeo.rotateZ(Math.PI / 2);
+  coinGeo.rotateX(Math.PI / 2);
   const coinMats = [edgeMat, faceMat, faceMat];
-  // mirrored copies fade out with distance below the floor, like a real semi-gloss floor reflection
-  function fadeReflection(mat) {
-    const m = mat.clone();
-    m.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying float vMirY;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvMirY = (modelMatrix * vec4(transformed, 1.0)).y;');
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vMirY;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb *= 0.55 * exp(1.6 * min(vMirY, 0.0));');
-    };
-    m.customProgramCacheKey = () => 'mirror-fade';
-    return m;
-  }
-  const mirrorMats = [fadeReflection(edgeMat), fadeReflection(faceMat), null];
-  mirrorMats[2] = mirrorMats[1];
 
-  // ---------- floor + faint reflection ----------
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(240, 240),
-    new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.9, metalness: 0, envMapIntensity: 0.16, transparent: true, opacity: 0.95 })
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.renderOrder = 2;
-  scene.add(floor);
-
-  const grid = new THREE.GridHelper(240, 120, 0x1c2230, 0x141821);
-  grid.position.y = 0.002;
-  grid.material.transparent = true; grid.material.opacity = 0.5; grid.material.depthWrite = false;
-  grid.renderOrder = 3;
-  scene.add(grid);
-
-  // contact shadow texture: soft radial falloff
-  const shadowTex = (() => {
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
-    const g = c.getContext('2d'), gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-    gr.addColorStop(0, 'rgba(0,0,0,0.95)'); gr.addColorStop(0.25, 'rgba(0,0,0,0.7)');
-    gr.addColorStop(0.6, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, S, S);
-    return new THREE.CanvasTexture(c);
-  })();
-  const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, color: 0x000000 });
-  const shadowGeo = new THREE.PlaneGeometry(1, 1); shadowGeo.rotateX(-Math.PI / 2);
-
-  const world = new THREE.Group();
-  const mirror = new THREE.Group();
-  mirror.scale.y = -1;            // mirrored copies under the semi-transparent floor
-  scene.add(world, mirror);
-
-  // ---------- coins ----------
-  const COIN_COUNT = mobile ? 5 : 9;
-  const FAR_Z = -58, NEAR_Z = camera.position.z + 1.5;
-  const rand = (a, b) => a + Math.random() * (b - a);
-
-  function makeCoin() {
-    const pivot = new THREE.Group();
-    const spin = new THREE.Mesh(coinGeo, coinMats);
-    pivot.add(spin); world.add(pivot);
-    const mPivot = new THREE.Group();
-    const mSpin = new THREE.Mesh(coinGeo, mirrorMats);
-    mPivot.add(mSpin); mirror.add(mPivot);
-    const shadow = new THREE.Mesh(shadowGeo, shadowMat);
-    shadow.renderOrder = 4; scene.add(shadow);
-    const shadowWide = new THREE.Mesh(shadowGeo, shadowMat.clone());
-    shadowWide.material.opacity = 0.45; shadowWide.renderOrder = 4; scene.add(shadowWide);
-    return { pivot, spin, mPivot, mSpin, shadow, shadowWide };
-  }
-
-  function resetCoin(c, z) {
-    c.r = rand(0.55, 1.05);
-    c.speed = rand(3.2, 6.5);
-    c.yaw = (Math.random() < 0.5 ? -1 : 1) * rand(0.26, 0.55);
-    const zCross = rand(-10, 3.5), xCross = rand(-2.4, 2.4);
-    c.x = xCross + Math.tan(c.yaw) * (z - zCross);
-    c.lean = rand(-0.14, 0.14);
-    c.wobble = rand(0, Math.PI * 2);
-    c.z = z;
-    c.angle = rand(0, Math.PI * 2);
-    c.pivot.scale.setScalar(c.r);
-    c.mPivot.scale.setScalar(c.r);
-  }
+  // ---------- layouts: screen fractions (fx from left, fy from top), depth z, radius r ----------
+  // desktop keeps every coin right of ~62% so the left copy column stays clear
+  const LAYOUTS = {
+    desktop: [
+      { fx: 0.735, fy: 0.50, z: 1.2, r: 1.0 },
+      { fx: 0.655, fy: 0.29, z: -1.5, r: 0.62 },
+      { fx: 0.865, fy: 0.27, z: -0.6, r: 0.72 },
+      { fx: 0.660, fy: 0.74, z: -0.4, r: 0.66 },
+      { fx: 0.880, fy: 0.72, z: 0.6, r: 0.58 },
+      { fx: 0.790, fy: 0.13, z: -4.0, r: 0.5 },
+    ],
+    tablet: [
+      { fx: 0.84, fy: 0.30, z: -0.6, r: 0.55 },
+      { fx: 0.80, fy: 0.62, z: 0.6, r: 0.72 },
+      { fx: 0.93, fy: 0.80, z: -1.0, r: 0.45 },
+      { fx: 0.70, fy: 0.86, z: -2.0, r: 0.42 },
+    ],
+    // mobile: the copy sits on top, coins float in the lower band
+    mobile: [
+      { fx: 0.60, fy: 0.78, z: 0.8, r: 0.6 },
+      { fx: 0.18, fy: 0.90, z: -1.5, r: 0.46 },
+      { fx: 0.90, fy: 0.64, z: -2.0, r: 0.42 },
+    ],
+  };
+  const COIN_COUNT = mobile ? 3 : 6;
+  const rnd = mulberry(4242);
+  const rand = (a, b) => a + rnd() * (b - a);
 
   const coins = [];
   for (let i = 0; i < COIN_COUNT; i++) {
-    const c = makeCoin();
-    resetCoin(c, FAR_Z + (i + Math.random() * 0.8) * ((NEAR_Z - 4 - FAR_Z) / COIN_COUNT));
-    coins.push(c);
+    const pivot = new THREE.Group();
+    const spin = new THREE.Mesh(coinGeo, coinMats);
+    pivot.add(spin); scene.add(pivot);
+    coins.push({
+      pivot, spin,
+      bx: rand(-0.55, 0.55), by: rand(-0.7, 0.7), bz: rand(-0.4, 0.4),   // resting 3/4 tilt
+      spinY: (i % 2 ? -1 : 1) * rand(0.22, 0.42),                       // slow tumble
+      wx: rand(0.35, 0.6), wz: rand(0.25, 0.5),
+      bob: rand(0.45, 0.7), ph: rand(0, Math.PI * 2),
+      home: new THREE.Vector3(), r: 1, amp: 0.15,
+    });
   }
 
-  // horizontal framing shift: the coin lane sits right of center so the left copy stays clear
-  let shiftFrac = 0;
-  function updateCoin(c, dt, t) {
-    c.z += Math.cos(c.yaw) * c.speed * dt;
-    c.x += Math.sin(c.yaw) * c.speed * dt;
-    c.angle += (c.speed * dt) / c.r;
-    const lean = c.lean + Math.sin(t * 1.3 + c.wobble) * 0.025;
-    const y = c.r * Math.cos(lean);
-    c.pivot.position.set(c.x, y, c.z);
-    c.pivot.rotation.set(0, c.yaw, lean, 'YZX');
-    c.spin.rotation.x = c.angle;
-    c.mPivot.position.copy(c.pivot.position);
-    c.mPivot.rotation.copy(c.pivot.rotation);
-    c.mSpin.rotation.x = c.angle;
-    // contact shadow: tight core at the touch point + wide soft ellipse along the rolling direction,
-    // offset slightly toward the lean side
-    const lx = -Math.sin(lean) * c.r * 0.5;
-    const sx = c.x + Math.cos(c.yaw) * lx, sz = c.z - Math.sin(c.yaw) * lx;
-    c.shadow.position.set(c.x, 0.004, c.z);
-    c.shadow.rotation.y = c.yaw;
-    c.shadow.scale.set(0.34 * c.r, 1, 1.3 * c.r);
-    c.shadowWide.position.set(sx, 0.003, sz);
-    c.shadowWide.rotation.y = c.yaw;
-    c.shadowWide.scale.set((0.9 + Math.abs(lean) * 3) * c.r, 1, 2.4 * c.r);
-    const depth = camera.position.z - c.z;
-    const halfW = depth * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    // the view is shifted right by shiftFrac of the frame, so the visible band is offset by that much
-    const off = -2 * shiftFrac * halfW;
-    const leaving = Math.sign(c.x - off) === Math.sign(c.yaw) && Math.abs(c.x - off) > halfW * (1 + 2 * shiftFrac) + 2.2 * c.r + 0.5;
-    if (c.z > NEAR_Z || leaving) resetCoin(c, FAR_Z - rand(0, 12));
+  function place(layout) {
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    coins.forEach((c, i) => {
+      const L = layout[i];
+      c.pivot.visible = !!L;
+      if (!L) return;
+      const d = CAM_Z - L.z, halfH = d * tanH, halfW = halfH * camera.aspect;
+      c.home.set((L.fx * 2 - 1) * halfW, (1 - L.fy * 2) * halfH, L.z);
+      c.r = L.r; c.amp = 0.12 + L.r * 0.1;
+      c.pivot.scale.setScalar(L.r);
+    });
   }
 
-  function separate() {
-    for (let i = 0; i < coins.length; i++) for (let j = i + 1; j < coins.length; j++) {
-      const a = coins[i], b = coins[j];
-      const dx = a.x - b.x, dz = a.z - b.z, min = (a.r + b.r) * 1.05;
-      const d = Math.hypot(dx, dz);
-      if (d < min) {
-        const back = a.z < b.z ? a : b;
-        const push = min - d;
-        back.z -= Math.cos(back.yaw) * push;
-        back.x -= Math.sin(back.yaw) * push;
-        back.speed = Math.min(back.speed, (back === a ? b : a).speed);
-        back.pivot.position.set(back.x, back.pivot.position.y, back.z);
-        back.mPivot.position.copy(back.pivot.position);
-      }
-    }
+  function updateCoin(c, t) {
+    if (!c.pivot.visible) return;
+    c.pivot.position.set(
+      c.home.x + Math.sin(t * c.bob * 0.6 + c.ph) * 0.06,
+      c.home.y + Math.sin(t * c.bob + c.ph) * c.amp,
+      c.home.z
+    );
+    c.pivot.rotation.set(
+      c.bx + Math.sin(t * c.wx + c.ph) * 0.32,
+      c.by + t * c.spinY,
+      c.bz + Math.sin(t * c.wz + c.ph * 1.3) * 0.18,
+      'XYZ'
+    );
   }
 
-  // ---------- post: very restrained bloom ----------
+  // ---------- post: restrained bloom ----------
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.08, 1.0);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.25, 0.92);
+  // the blur passes write alpha=1; add glow to color only and keep the scene alpha so the canvas stays transparent
+  // (premultiplied canvas: glow outside the coins composites additively over the panels)
+  Object.assign(bloom.blendMaterial, {
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  });
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
@@ -400,12 +345,8 @@ async function start() {
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
     camera.aspect = w / h;
-    // desktop: push the vanishing point right so coins roll in beside the copy
-    // mobile: copy sits on top, so drop the horizon lower instead
-    shiftFrac = w >= 900 ? 0.17 : w >= 768 ? 0.1 : 0;
-    const dropY = w < 768 ? 0.17 : 0;
-    if (shiftFrac || dropY) camera.setViewOffset(w, h, -w * shiftFrac, -h * dropY, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    place(w < 768 ? LAYOUTS.mobile : w < 1024 ? LAYOUTS.tablet : LAYOUTS.desktop);
   }
   window.addEventListener('resize', () => { resize(); if (!running) renderOnce(); });
   resize();
@@ -413,10 +354,9 @@ async function start() {
   const clock = new THREE.Clock();
   let running = false, onScreen = true;
   function frame() {
-    const dt = Math.min(clock.getDelta(), 0.05);
+    clock.getDelta();
     const t = clock.elapsedTime;
-    for (const c of coins) updateCoin(c, dt, t);
-    separate();
+    for (const c of coins) updateCoin(c, t);
     composer.render();
   }
   function renderOnce() { if (lastW) composer.render(); }

@@ -31,7 +31,7 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=IBM+Plex+Mono:wght@600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -72,6 +72,21 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
 <main class="wrap">
   <section class="page on" id="p-home">
     <div class="chero" id="coinhero">
+      <div class="ch-panels" aria-hidden="true">
+        <div class="chp chp-a">
+          <div class="chp-cell"><i class="chp-t"></i><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path class="g" d="M0 15H100M0 30H100M0 45H100"/><path class="ln" d="M0 50L8 46L15 48L22 40L30 42L37 33L45 36L52 27L60 30L67 21L75 24L82 15L90 18L100 8"/></svg></div>
+          <div class="chp-cell"><i class="chp-t"></i><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path class="g" d="M0 15H100M0 30H100M0 45H100"/><path class="bars" d="M4 60V40M12 60V34M20 60V44M28 60V30M36 60V38M44 60V26M52 60V36M60 60V22M68 60V32M76 60V18M84 60V28M92 60V14"/></svg></div>
+          <div class="chp-cell chp-wide"><i class="chp-t"></i><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path class="g" d="M0 15H200M0 30H200M0 45H200"/><path class="area" d="M0 44L14 40L28 42L42 34L56 37L70 28L84 31L98 24L112 29L126 20L140 23L154 16L168 20L182 12L200 14V60H0Z"/><path class="ln" d="M0 44L14 40L28 42L42 34L56 37L70 28L84 31L98 24L112 29L126 20L140 23L154 16L168 20L182 12L200 14"/><path class="ln2" d="M0 30L14 33L28 29L42 36L56 32L70 38L84 35L98 40L112 37L126 42L140 39L154 44L168 41L182 46L200 43"/></svg></div>
+          <div class="chp-cell"><i class="chp-t"></i><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path class="g" d="M0 15H100M0 30H100M0 45H100"/><path class="wick" d="M8 14V40M20 20V48M32 10V34M44 18V42M56 8V30M68 16V38M80 6V26M92 12V32"/><path class="body" d="M8 20V34M20 26V42M32 14V28M44 24V36M56 12V24M68 20V32M80 10V20M92 16V26"/></svg></div>
+          <div class="chp-cell"><i class="chp-t"></i><div class="chp-rows"><i></i><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="chp chp-b">
+          <div class="chp-cell"><i class="chp-t"></i><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path class="g" d="M0 20H100M0 40H100"/><path class="ln" d="M0 46L12 40L24 43L36 30L48 34L60 22L72 26L84 14L100 18"/></svg></div>
+        </div>
+        <div class="chp chp-c">
+          <div class="chp-cell"><i class="chp-t"></i><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path class="g" d="M0 20H100M0 40H100"/><path class="bars" d="M6 60V38M18 60V30M30 60V42M42 60V26M54 60V34M66 60V20M78 60V30M90 60V16"/></svg></div>
+        </div>
+      </div>
       <div class="ch-stage"></div>
       <div class="ch-scrim"></div>
       <div class="ch-in">
@@ -437,6 +452,6 @@ if (location.hash.indexOf("#nverr=") === 0) history.replaceState(null, "", locat
 </script>
 <script src="data.js"></script>
 <script src="app.js?v=100"></script>
-<script type="module" src="coin-hero.js?v=2"></script>
+<script type="module" src="coin-hero.js?v=3"></script>
 </body>
 </html>
