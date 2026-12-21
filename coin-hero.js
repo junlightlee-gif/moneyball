@@ -285,8 +285,8 @@ async function start() {
     pivot.add(spin); scene.add(pivot);
     coins.push({
       pivot, spin,
-      bx: rand(-0.55, 0.55), by: rand(-0.7, 0.7), bz: rand(-0.4, 0.4),   // resting 3/4 tilt
-      spinY: (i % 2 ? -1 : 1) * rand(0.22, 0.42),                       // slow tumble
+      bx: rand(-0.55, 0.55), by: rand(-0.5, 0.5), bz: rand(-0.4, 0.4),   // resting 3/4 tilt
+      spinY: (i % 2 ? -1 : 1) * rand(0.22, 0.42),                       // yaw sway speed
       wx: rand(0.35, 0.6), wz: rand(0.25, 0.5),
       bob: rand(0.45, 0.7), ph: rand(0, Math.PI * 2),
       home: new THREE.Vector3(), r: 1, amp: 0.15,
@@ -315,7 +315,7 @@ async function start() {
     );
     c.pivot.rotation.set(
       c.bx + Math.sin(t * c.wx + c.ph) * 0.32,
-      c.by + t * c.spinY,
+      c.by + Math.sin(t * c.spinY + c.ph * 0.7) * 0.5,  // sway, never fully edge-on
       c.bz + Math.sin(t * c.wz + c.ph * 1.3) * 0.18,
       'XYZ'
     );
