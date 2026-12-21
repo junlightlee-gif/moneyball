@@ -33,10 +33,7 @@ async function start() {
     import('three/addons/postprocessing/UnrealBloomPass.js'),
     import('three/addons/postprocessing/OutputPass.js'),
   ]);
-  // emblem font: wait (bounded) so the face relief is generated once, with the final glyph
-  if (document.fonts && document.fonts.load) {
-    await Promise.race([document.fonts.load('600 100px "IBM Plex Mono"'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
-  }
+  // emblem is drawn with canvas strokes, so no font wait is needed
 
   const mobile = window.innerWidth < 768;
   const HDR_URL = 'assets/env.hdr';
@@ -46,7 +43,7 @@ async function start() {
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.35;
+  renderer.toneMappingExposure = 1.08;
   renderer.domElement.setAttribute('aria-hidden', 'true');
   stage.appendChild(renderer.domElement);
 
@@ -75,13 +72,13 @@ async function start() {
 
   // Lights: HDR is the base, these add a warm key, a warm fill on the cluster and a cool rim
   scene.add(new THREE.HemisphereLight(0xfff2d6, 0x1a1408, 0.35));
-  const key = new THREE.DirectionalLight(0xfff0d8, 1.6);
+  const key = new THREE.DirectionalLight(0xfff0d8, 1.2);
   key.position.set(-5, 7, 9);
   scene.add(key);
   const rim = new THREE.DirectionalLight(0x9fc4ff, 0.6);
   rim.position.set(8, 3, -6);
   scene.add(rim);
-  const fill = new THREE.PointLight(0xffd27a, 26, 30, 1.6);
+  const fill = new THREE.PointLight(0xffd27a, 12, 30, 1.6);
   fill.position.set(2, 1, 6);
   scene.add(fill);
 
@@ -146,10 +143,14 @@ async function start() {
     }
     g.strokeStyle = '#8a8a8a'; g.lineWidth = 12 * k;
     g.beginPath(); g.arc(m, m, m * 0.71, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = '#e0e0e0';
-    g.font = `600 ${Math.round(S * 0.42)}px "IBM Plex Mono", monospace`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('M', m, m + S * 0.02);
+    // emblem: empty-set glyph (the MONEYBALL mark), drawn so no font is needed
+    g.strokeStyle = '#e0e0e0'; g.lineCap = 'round';
+    const er = m * 0.335;
+    g.lineWidth = m * 0.085;
+    g.beginPath(); g.arc(m, m, er, 0, Math.PI * 2); g.stroke();
+    const sd = er * 1.42 * Math.SQRT1_2;
+    g.lineWidth = m * 0.075;
+    g.beginPath(); g.moveTo(m - sd, m + sd); g.lineTo(m + sd, m - sd); g.stroke();
     // tiny bevel only, keeps edges crisp
     const b = document.createElement('canvas'); b.width = b.height = S;
     const bg = b.getContext('2d'); bg.filter = `blur(${2.2 * k}px)`; bg.drawImage(c, 0, 0);
@@ -239,11 +240,11 @@ async function start() {
   const edge = makeEdgeMaps();
   const edgeMat = new THREE.MeshPhysicalMaterial({
     color: GOLD.clone().multiplyScalar(0.95), metalness: 1.0, roughness: 1.0, roughnessMap: edge.rough,
-    normalMap: edge.normal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.6
+    normalMap: edge.normal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.25
   });
   const faceMat = new THREE.MeshPhysicalMaterial({
     color: GOLD, map: fr.colorTex, metalness: 1.0, roughness: 1.0, roughnessMap: fr.roughTex,
-    normalMap: faceNormal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 2.0
+    normalMap: faceNormal, normalScale: new THREE.Vector2(1, 1), envMapIntensity: 1.5
   });
   // unit coin: radius 1, thickness 0.14, axis along Z so the face looks at the camera at rest
   const coinGeo = new THREE.CylinderGeometry(1, 1, 0.14, 128, 1);
@@ -254,24 +255,24 @@ async function start() {
   // desktop keeps every coin right of ~62% so the left copy column stays clear
   const LAYOUTS = {
     desktop: [
-      { fx: 0.735, fy: 0.50, z: 1.2, r: 1.0 },
-      { fx: 0.655, fy: 0.29, z: -1.5, r: 0.62 },
-      { fx: 0.865, fy: 0.27, z: -0.6, r: 0.72 },
-      { fx: 0.660, fy: 0.74, z: -0.4, r: 0.66 },
-      { fx: 0.880, fy: 0.72, z: 0.6, r: 0.58 },
-      { fx: 0.790, fy: 0.13, z: -4.0, r: 0.5 },
+      { fx: 0.735, fy: 0.50, z: 1.2, r: 0.72 },
+      { fx: 0.655, fy: 0.29, z: -1.5, r: 0.46 },
+      { fx: 0.865, fy: 0.27, z: -0.6, r: 0.52 },
+      { fx: 0.660, fy: 0.74, z: -0.4, r: 0.48 },
+      { fx: 0.880, fy: 0.72, z: 0.6, r: 0.42 },
+      { fx: 0.790, fy: 0.13, z: -4.0, r: 0.38 },
     ],
     tablet: [
-      { fx: 0.84, fy: 0.30, z: -0.6, r: 0.55 },
-      { fx: 0.80, fy: 0.62, z: 0.6, r: 0.72 },
-      { fx: 0.93, fy: 0.80, z: -1.0, r: 0.45 },
-      { fx: 0.70, fy: 0.86, z: -2.0, r: 0.42 },
+      { fx: 0.84, fy: 0.30, z: -0.6, r: 0.42 },
+      { fx: 0.80, fy: 0.62, z: 0.6, r: 0.54 },
+      { fx: 0.93, fy: 0.80, z: -1.0, r: 0.35 },
+      { fx: 0.70, fy: 0.86, z: -2.0, r: 0.33 },
     ],
     // mobile: the copy sits on top, coins float in the lower band
     mobile: [
-      { fx: 0.60, fy: 0.78, z: 0.8, r: 0.6 },
-      { fx: 0.18, fy: 0.90, z: -1.5, r: 0.46 },
-      { fx: 0.90, fy: 0.64, z: -2.0, r: 0.42 },
+      { fx: 0.60, fy: 0.78, z: 0.8, r: 0.46 },
+      { fx: 0.18, fy: 0.90, z: -1.5, r: 0.36 },
+      { fx: 0.90, fy: 0.64, z: -2.0, r: 0.33 },
     ],
   };
   const COIN_COUNT = mobile ? 3 : 6;
@@ -324,7 +325,7 @@ async function start() {
   // ---------- post: restrained bloom ----------
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.25, 0.92);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.16, 0.25, 0.97);
   // the blur passes write alpha=1; add glow to color only and keep the scene alpha so the canvas stays transparent
   // (premultiplied canvas: glow outside the coins composites additively over the panels)
   Object.assign(bloom.blendMaterial, {
