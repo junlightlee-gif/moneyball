@@ -991,7 +991,13 @@
     }).filter((s) => s.pts.length > 1);
     if (!S.length) { svg.innerHTML = ""; return; }
     const Wd = Math.round(svg.getBoundingClientRect().width) || 680;
-    const W = Math.max(280, Wd), narrow = W < 520, H = narrow ? 240 : 310;
+    const W = Math.max(280, Wd), narrow = W < 520;
+    let H = narrow ? 240 : 310;
+    /* 데스크톱 2열(순위 리스트 우측)일 때: 리스트 높이에 맞춰 차트를 늘려 공백 제거 */
+    if (!narrow && window.matchMedia("(min-width: 1100px)").matches) {
+      const leg = $("eqleg"), lh = leg ? Math.round(leg.getBoundingClientRect().height) - 16 : 0;
+      if (lh > H) H = Math.min(lh, 760);
+    }
     const pl = narrow ? 40 : 48, pr = narrow ? 8 : 14, pt = 14, pb = 26;
     const xMaxAll = Math.max(...S.map((s) => s.pts[s.pts.length - 1].x));
     const xMinAll = Math.min(...S.map((s) => s.pts[0].x));
@@ -1000,7 +1006,7 @@
     S.forEach((s) => s.pts.forEach((p) => { if (p.x >= x0) vis.push(p.r); }));
     let lo = Math.min(0, ...vis), hi = Math.max(0, ...vis);
     const padY = (hi - lo || 0.02) * 0.1; lo -= padY; hi += padY;
-    const span = hi - lo, raw = span / (narrow ? 4 : 5);
+    const span = hi - lo, raw = span / (narrow ? 4 : Math.max(5, Math.round((H - pt - pb) / 60)));
     const step = [0.005, 0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find((c) => c >= raw) || 1;
     lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
     const X = (x) => pl + (x - x0) / ((x1 - x0) || 1) * (W - pl - pr);
