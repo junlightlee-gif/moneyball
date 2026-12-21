@@ -1200,7 +1200,7 @@ body { overflow-x: clip; }
     linear-gradient(180deg, #0A0B0E 0%, #0D0E12 100%); }
 /* 터미널 콜라주 배경 이미지 (나노바나나 생성, 장식용). 코인 캔버스 뒤, 우측 절반에만 */
 .chero .ch-panels { position: absolute; top: 0; bottom: 0; right: 0; width: 55%; pointer-events: none;
-  background: url(assets/hero-terminal.webp) right center / cover no-repeat;
+  background: url(assets/hero-terminal.webp?v=2) right center / cover no-repeat;
   filter: contrast(1.06) saturate(1.05); }
 .chero .ch-panels::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, rgba(10, 11, 14, 1) 0%, rgba(10, 11, 14, .55) 20%, rgba(10, 11, 14, 0) 46%),
