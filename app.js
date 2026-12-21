@@ -815,8 +815,11 @@
   }
 
   function renderLegend() {
-    $("eqleg").innerHTML = P.map((t) => `<button type="button" class="eqlg${t.id === selTrack ? " on" : ""}" data-t="${t.id}" style="--pc:${pcol(t.id)}" aria-expanded="${t.id === selTrack}">
-      <i></i><span class="m">${t.mkt.toUpperCase()}</span><b>${esc(t.label)}</b><span class="mono ${pctCls(t.cum)}">${pct(t.cum)}</span></button>`).join("");
+    /* 리더보드: 누적 수익률 내림차순, 1위 골드 강조 (클릭 = 트랙 상세 토글, 기존 동작 유지) */
+    const rk = P.slice().sort((a, b) => (b.cum == null ? -Infinity : b.cum) - (a.cum == null ? -Infinity : a.cum));
+    $("eqleg").innerHTML = `<div class="eqlh"><span>${T("트랙 순위", "Track ranking")}</span><span class="mini">${T("누적 수익률", "Cum. return")}</span></div>` +
+      rk.map((t, i) => `<button type="button" class="eqlg${i === 0 ? " top" : ""}${t.id === selTrack ? " on" : ""}" data-t="${t.id}" style="--pc:${pcol(t.id)}" aria-expanded="${t.id === selTrack}">
+      <span class="rk mono">${i + 1}</span><i></i><span class="chip ${t.mkt}">${t.mkt.toUpperCase()}</span><b>${esc(t.label)}</b><span class="mono ${pctCls(t.cum)}">${pct(t.cum)}</span></button>`).join("");
   }
 
   function renderPaper() {
@@ -1198,8 +1201,8 @@
     };
     const both = new Set((B.md1 || []).map((r) => r.t).filter((t) => (B.d1 || []).some((x) => x.t === t)));
     const bChip = (t) => both.has(t) ? ` <span class="chip ok" style="font-size:9px;padding:1px 6px">${T("개미×미디어", "crowd×media")}</span>` : "";
-    const row = (r, i, kind) => `<div class="crow nodet"><div class="prow">
-      <span class="mini mono" style="width:22px">${i + 1}</span>
+    const row = (r, i, kind) => `<div class="crow nodet"><div class="prow bzrow">
+      <span class="mini mono bz-rk">${i + 1}</span>
       <span class="nm">${stkSpan("us", r.t, r.n,
         kind === "d1" ? T(`레딧 24시간 언급 ${r.m.toLocaleString()}건 · 시장 전체 ${i + 1}위`, `Reddit 24h mentions ${r.m.toLocaleString()} · market-wide #${i + 1}`)
         : kind === "cum" ? T(`레딧 누적 언급 ${r.m.toLocaleString()}건 · ${r.days}일 집계`, `Reddit cumulative mentions ${r.m.toLocaleString()} · ${r.days}d tracked`)
@@ -1208,8 +1211,8 @@
       ${kind === "d1"
         ? `${tone(r)}<span class="mini mono ${r.d > 0 ? "pos" : r.d < 0 ? "neg" : "flat"}" style="width:52px;text-align:right" title="${T("전일 대비 증감", "change vs prior day")}">${r.d > 0 ? "▲" : r.d < 0 ? "▼" : ""}${Math.abs(r.d)}</span><span class="score" title="${T("24시간 언급", "24h mentions")}">${r.m.toLocaleString()}</span>`
         : kind === "md1"
-        ? `<span class="score" title="${T("오늘 헤드라인 언급", "headline mentions today")}">${r.m}</span>`
-        : `<span class="mini mono" style="width:60px;text-align:right">${r.days}${T("일", "d")}</span><span class="score" title="${T("누적 언급", "cumulative mentions")}">${r.m.toLocaleString()}</span>`}
+        ? `<span class="bz-e"></span><span class="bz-e"></span><span class="score" title="${T("오늘 헤드라인 언급", "headline mentions today")}">${r.m}</span>`
+        : `<span class="bz-e"></span><span class="mini mono bz-n" title="${T("집계 일수", "days tracked")}">${r.days}${T("일", "d")}</span><span class="score" title="${T("누적 언급", "cumulative mentions")}">${r.m.toLocaleString()}</span>`}
       </div></div>`;
     const panel = (title, list, kind, empty) =>
       `<div class="panel"><div class="note">${title}</div>` +
@@ -1239,10 +1242,70 @@
       <div class="nt">${esc(it.t)}</div>
       ${it.d ? `<div class="nd">${esc(it.d)}</div>` : ""}</div>${img}</a>`;
   }
+  let newsMkt = "all";
+  function renderMovers() {
+    const N = D.news || {};
+    const list = (N.movers || []).filter((it) => newsMkt === "all" || it.mkt === newsMkt);
+    $("news-movers").innerHTML = list.length
+      ? list.map(newsRow).join("") : `<span class='mini'>${T("선별된 뉴스 없음", "No curated news")}</span>`;
+  }
+  /* NEWS 우측 레일: 실데이터만 (시장 필터 건수 · 제목 속 종목명 빈도 · 출처별 건수) */
+  function renderNewsRail() {
+    const el = $("news-rail");
+    if (!el) return;
+    const N = D.news || {}, mv = N.movers || [];
+    const all = mv.concat(N.tech || [], (N.theme || []).map((x) => x.news || {}).filter((x) => x.t));
+    const cnt = (m) => mv.filter((x) => x.mkt === m).length;
+    const segB = (k, lbl, n) => `<button type="button" data-m="${k}"${newsMkt === k ? ` class="on"` : ""}>${lbl} <span class="mono">${n}</span></button>`;
+    const filt = `<div class="nwr-box"><div class="nwr-h">${T("Market Movers 시장 필터", "Market Movers filter")}</div>
+      <div class="seg nwseg" id="nwseg">${segB("all", T("전체", "All"), mv.length)}${segB("kr", "KR", cnt("kr"))}${segB("us", "US", cnt("us"))}</div></div>`;
+    /* 핫 티커: 뉴스 스키마에 종목 필드가 없어 제목 속 종목명 매칭으로 집계 */
+    const names = new Map();
+    const add = (mkt, t, n) => {
+      if (!n || !t) return;
+      let nm = String(n).trim();
+      if (mkt === "us") nm = nm.replace(/[,.]?\s+(Inc|Corp|Corporation|Co|Ltd|plc|PLC|Holdings|Group|Company|Class [A-C]|N\.V|S\.A|AG|SE)\.?\b.*$/i, "").trim();
+      if (nm.length < (mkt === "us" ? 4 : 3) || names.has(nm)) return;
+      names.set(nm, { mkt, t });
+    };
+    const F = D.flow || {};
+    (F.drivers || []).forEach((g) => (g.drivers || []).forEach((x) => add("kr", x.t, x.name)));
+    ((F.cum && F.cum.kr && F.cum.kr.rows) || []).forEach((r) => (r.mem || []).forEach((x) => add("kr", x.t, x.n)));
+    ((D.kr && D.kr.today) || []).forEach((x) => add("kr", x.t, x.n));
+    (N.theme || []).forEach((x) => add(x.mkt || "kr", x.t, x.stock));
+    (D.today || []).forEach((x) => add("us", x.t, x.n));
+    ((D.buzz && D.buzz.d1) || []).forEach((x) => add("us", x.t, x.n));
+    const esc2 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const hits = [];
+    names.forEach((v, nm) => {
+      const re = v.mkt === "us" ? new RegExp(`\\b${esc2(nm)}\\b`) : null;
+      const c = all.filter((it) => re ? re.test(it.t || "") : String(it.t || "").includes(nm)).length;
+      if (c >= 2) hits.push({ nm, c, ...v });
+    });
+    hits.sort((a, b) => b.c - a.c || a.nm.localeCompare(b.nm));
+    const hot = hits.length >= 3 ? `<div class="nwr-box"><div class="nwr-h">${T("핫 티커 · 오늘 헤드라인 언급", "Hot tickers · headline mentions today")}</div>` +
+      hits.slice(0, 5).map((h, i) => `<div class="nwr-row"><span class="mono nwr-rk">${i + 1}</span><span class="nwr-nm">${stkSpan(h.mkt, h.t, h.nm, T(`오늘 선별 뉴스 제목 ${h.c}건에 등장`, `Appears in ${h.c} curated headlines today`))}</span><span class="mono nwr-c">${T(`${h.c}건`, `${h.c}`)}</span></div>`).join("") +
+      `<div class="mini nwr-ft">${T("선별된 뉴스 제목 속 종목명 매칭 기준", "Based on stock names matched in curated headlines")}</div></div>` : "";
+    /* 출처별 건수 */
+    const src = new Map();
+    all.forEach((it) => { if (it.src) src.set(it.src, (src.get(it.src) || 0) + 1); });
+    const srcRows = [...src.entries()].sort((a, b) => b[1] - a[1]);
+    const srcBox = srcRows.length ? `<div class="nwr-box nwr-src"><div class="nwr-h">${T("오늘 선별 기사 출처", "Today's curated sources")}</div>` +
+      srcRows.map(([s, c]) => `<div class="nwr-row"><span class="nwr-nm">${esc(s)}</span><span class="mono nwr-c">${c}</span></div>`).join("") + `</div>` : "";
+    el.innerHTML = filt + hot + srcBox;
+    el.hidden = false;
+  }
+  if ($("news-rail")) $("news-rail").addEventListener("click", (e) => {
+    const b = e.target.closest("#nwseg button");
+    if (!b) return;
+    newsMkt = b.dataset.m;
+    document.querySelectorAll("#nwseg button").forEach((x) => x.classList.toggle("on", x === b));
+    renderMovers();
+  });
   function renderNews() {
     const N = D.news || {};
-    $("news-movers").innerHTML = (N.movers || []).length
-      ? N.movers.map(newsRow).join("") : `<span class='mini'>${T("선별된 뉴스 없음", "No curated news")}</span>`;
+    renderMovers();
+    try { renderNewsRail(); } catch (e) { console.warn("newsrail", e); }
     $("news-tech").innerHTML = (N.tech || []).length
       ? N.tech.map(newsRow).join("") : `<span class='mini'>${T("선별된 뉴스 없음", "No curated news")}</span>`;
     const th = N.theme || [];
@@ -1697,7 +1760,7 @@
       return `<div class="skrow" data-m="${m}" data-tk="${esc(S.t[i])}" data-iv="${iv}">
         <span class="rank">${String(rank + 1).padStart(2, "0")}</span>
         <span class="nm"><span class="chip ${m}">${m.toUpperCase()}</span> ${esc(S.n[i])} <span class="tk">${esc(S.t[i])}</span></span>
-        <span class="sim">${(r * 100).toFixed(1)}%</span>
+        <span class="sim simb${rank === 0 ? " top" : ""}" title="${T(`유사도 ${(r * 100).toFixed(1)}%`, `Similarity ${(r * 100).toFixed(1)}%`)}">${T(`${Math.round(r * 100)}% 유사`, `${Math.round(r * 100)}% match`)}</span>
         <span class="meta num">${fmtPx(m, S.px[i])} <span class="${pctCls(S.chg[i] / 100)}">${pct(S.chg[i] / 100)}</span></span>
         <span class="ov">${skOverlay(tgtMinMax, ser, S.chg[i])}</span></div>
       <div class="skdet"><div class="sklink">${links}</div><div class="skifr"></div></div>`;
@@ -1769,7 +1832,7 @@
         <span class="sktd-rk">${k + 1}</span>
         <span class="sktd-nm"><b>${esc(s.name)}</b><small>${mk(s.market)} ${esc(s.ctx || s.code)}</small></span>
         ${sktOver(r.curve, s.curve)}
-        <span class="sktd-sim">${(s.score * 100).toFixed(1)}%</span>
+        <span class="sktd-sim simb${k === 0 ? " top" : ""}" title="${T(`유사도 ${(s.score * 100).toFixed(1)}%`, `Similarity ${(s.score * 100).toFixed(1)}%`)}">${T(`${Math.round(s.score * 100)}% 유사`, `${Math.round(s.score * 100)}% match`)}</span>
         <span class="sktd-why">${(s.alike || []).map((a) => `<span>${esc(MBLANG === "en" ? a.en : a.ko)}</span>`).join("")}</span></button>`).join("");
     const right = j.no_match
       ? `<div class="sktd-none"><b>${T("오늘은 레퍼런스와 충분히 닮은 차트가 없었어요.", "No chart today looked close enough to the reference.")}</b>
@@ -2092,8 +2155,10 @@
     const [label, cls] = DTAG[r.type] || [r.type, ""];
     return `<div class="drow"><span class="dtag ${cls}">${esc(label)}</span>
       <span class="dnm">${esc(r.name || "")}</span>
-      <span class="dmeta">${esc(r.date || "")}${r.extra ? " · " + esc(r.extra) : ""}</span></div>`;
+      <span class="dmeta">${esc(r.date || "")}</span>
+      <span class="dext">${esc(r.extra || "")}</span></div>`;
   }
+  const dHead = () => `<div class="drow dhd" aria-hidden="true"><span>${T("구분", "Type")}</span><span>${T("대상", "Company")}</span><span>${T("일자", "Date")}</span><span>${T("내용", "Details")}</span></div>`;
 
   function dGate(sub) {  // sub=구독자: 잠금·구독유도·티저 숨기고 전체 리스트 모드
     ["dlock", "dcta", "dl-rows"].forEach((id) => { const el = $(id); if (el) el.style.display = sub ? "none" : ""; });
@@ -2108,8 +2173,13 @@
     const dummy = [["review", "██████████", "2026-11-··"], ["uw", "████████", "2026-11-··"],
       ["fund", "██████████████", T("만기 D-··", "mat. D-··")], ["review", "████████████", "2026-10-··"],
       ["uw", "██████", "2026-10-··"], ["fund", "████████", T("만기 D-··", "mat. D-··")]];
-    $("dlock").innerHTML = dummy.map(([t, n, d]) => dRow({ type: t, name: n, date: d })).join("")
-      + `<div class="lockov">▮ LOCKED // MEMBERS ONLY<span class="mini">${T("전체 리스트 · 검색은 무료 가입 계정으로 열립니다", "Full list and search open with a free account")}</span></div>`;
+    $("dlock").innerHTML = dummy.map(([t, n, d]) => dRow({ type: t, name: n, date: d, extra: "████ · ███" })).join("")
+      + `<div class="lockov"><div class="lockcard">
+        <span class="lockglyph" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <span class="locktt">LOCKED <span class="mono">// MEMBERS ONLY</span></span>
+        <span class="lockds">${T("전체 리스트와 검색은 무료 가입 계정으로 열립니다", "Full list and search open with a free account")}</span>
+        <a class="gjoin" href="https://deals.moneyballx.com/signup" target="_blank" rel="noopener">${T("무료 가입하고 전체 보기", "Join free to see everything")}</a>
+      </div></div>`;
     renderAuth(false);
     loadTeaser();
   }
@@ -2117,7 +2187,7 @@
   async function loadTeaser() {
     const r = await dApi("/api/public/teaser");
     if (r.ok && Array.isArray(r.data.rows) && r.data.rows.length) {
-      $("dl-rows").innerHTML = r.data.rows.map(dRow).join("");
+      $("dl-rows").innerHTML = dHead() + r.data.rows.map(dRow).join("");
       $("dl-asof").textContent = r.data.asof ? "as of " + r.data.asof : "";
     } else {
       $("dl-rows").innerHTML = `<div class='mini' style='padding:10px'>${T("라이브 샘플 준비 중(백엔드 연결 대기)", "Preparing live sample (waiting for backend)")}</div>`;
@@ -2206,7 +2276,7 @@
     const rows = r.data.rows || [];
     DL.page = r.data.page || page; DL.pages = r.data.pages || 1;
     $("ds-res").innerHTML = rows.length
-      ? `<div class="panel" style="padding:0">${rows.map(dRow).join("")}</div>`
+      ? `<div class="panel" style="padding:0">${dHead()}${rows.map(dRow).join("")}</div>`
       : `<div class='mini' style='padding:8px'>${T("결과 없음", "No results")}</div>`;
     const pg = $("ds-pg");
     pg.style.display = DL.pages > 1 ? "" : "none";
@@ -2401,15 +2471,24 @@
     /* 레벨 라벨(영문 대문자 병기) */
     const LVEN = { bull_strong: "BULLISH", favour: "FAVOURABLE", neutral: "NEUTRAL", caution: "CAUTION" };
     const lvLabel = `<div class="ff-lvl ${lvKey}">${MBLANG === "ko" ? `${lvName} <span class="mono">${LVEN[lvKey]}</span>` : `<span class="mono">${LVEN[lvKey]}</span>`}</div>`;
-    const cum20 = ff.roll20 == null ? "" :
-      `<div class="ff-cum mini">${T("현재 20일 누적", "Current 20D cum.")} <b class="mono ${cl(ff.roll20)}">${sgi(ff.roll20)}</b> ${T("계약", "contracts")}</div>`;
+    /* 지표 스택: 기존 렌더에 쓰던 실데이터(roll20·백분위·sum5·cume·판정)를 줄별 라벨+값으로 정돈 */
+    const kv = (lbl, val) => `<div class="ff-ks-r"><span>${lbl}</span><b class="mono">${val}</b></div>`;
+    const cntr = (v) => `<span class="${cl(v)}">${sgi(v)}</span> <small>${T("계약", "cntr")}</small>`;
+    const kvRows = [];
+    if (ff.roll20 != null) kvRows.push(kv(T("20일 누적 순매수", "20D cumulative net"), cntr(ff.roll20)));
+    if (ff.roll20_pct != null) kvRows.push(kv(T("2018년 이후 백분위", "Percentile since 2018"), `${ff.roll20_pct}`));
+    if (ff.sum5 != null) kvRows.push(kv(T("최근 5일 합계", "Last 5 days net"), cntr(ff.sum5)));
+    if (ff.sum5 != null) kvRows.push(kv(T("최근 5일 우위", "5-day bias"), `<span class="${cl(ff.sum5)}">${ff.sum5 > 0 ? T("순매수 우위", "Net buying") : ff.sum5 < 0 ? T("순매도 우위", "Net selling") : T("균형", "Balanced")}</span>`));
+    if (ff.cume != null) kvRows.push(kv(T("분기만기 후 누적", "Since quarterly expiry"), cntr(ff.cume)));
+    kvRows.push(kv(T("판정", "Level"), `<span class="ff-ks-lv ${lvKey}">${lvName}</span>`));
+    const cum20 = `<div class="ff-ks">${kvRows.join("")}</div>`;
     const rule = `<div class="ff-rule mini">${T("판정 기준: 백분위 90 이상이면 강세, 만기 후 누적이 하위 10%면 경계, 최근 5일 순매수 우위면 단기 우호, 그 외 중립.",
       "Level rule: percentile 90+ is bullish, post-expiry cumulative in the bottom 10% is caution, 5-day net buying is short-term favourable, otherwise neutral.")}</div>`;
 
     /* 반원 게이지: 바늘 = roll20 백분위 */
     const pct = ff.roll20_pct == null ? null : Math.max(0, Math.min(100, Number(ff.roll20_pct)));
     const top = pct == null
-      ? `<div class="ff-top nog"><div class="ff-side">${lvLabel}<p class="ff-msg">${lvMsg}</p>${rule}</div></div>`
+      ? `<div class="ff-top nog"><div class="ff-side">${lvLabel}<p class="ff-msg">${lvMsg}</p>${cum20}${rule}</div></div>`
       : (() => {
         const GX = 120, GY = 118, GR = 94, GW = 16;
         const pt = (p, r) => { const a = Math.PI * (1 - p / 100); return [GX + r * Math.cos(a), GY - r * Math.sin(a)]; };
@@ -2454,9 +2533,9 @@
           <div class="ff-side">
             <div class="ff-what mini">${T("바늘 = 외국인 선물 20일 누적 순매수의 2018년 이후 백분위", "Needle = percentile of foreign futures 20-day cumulative net buying since 2018")}</div>
             <p class="ff-msg">${lvMsg}</p>
-            ${cum20}
             ${rule}
           </div>
+          ${cum20}
         </div>`;
       })();
 
@@ -2501,7 +2580,9 @@
           <linearGradient id="ffka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C35A" stop-opacity=".24"/><stop offset="1" stop-color="#E8C35A" stop-opacity="0"/></linearGradient>
         </defs>
         <line x1="${L}" y1="${H1}" x2="${W - R}" y2="${H1}" stroke="var(--line)" stroke-width="1"/>
+        ${[0, 1 / 3, 2 / 3, 1].map((f) => `<line class="ff-grid" x1="${L}" y1="${ky(kmn + ksp * f).toFixed(1)}" x2="${W - R}" y2="${ky(kmn + ksp * f).toFixed(1)}"/>`).join("")}
         ${tx(W - R + 6, ky(kmx) + 4, comma(Math.round(kmx)))}${tx(W - R + 6, ky(kmn) + 2, comma(Math.round(kmn)))}
+        ${[1 / 3, 2 / 3].map((f) => tx(W - R + 6, (ky(kmn + ksp * f) + 3.5).toFixed(1), comma(Math.round(kmn + ksp * f)), "start", "ff-mid")).join("")}
         ${area ? `<path d="${area}" fill="url(#ffka)"/>` : ""}
         <path d="${path}" fill="none" stroke="url(#ffkl)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
         ${lastDot}

@@ -442,3 +442,13 @@ body.ck { background: var(--bg); color: var(--ink); background-image: var(--dotg
   .qd-c { font-size: 11px; padding: 8px 6px; }
   .ck-cmp td:first-child { min-width: 104px; }
 }
+
+/* 2026-12-21 드롭존·버튼 위계 (v8) */
+#ckText { border: 1px dashed var(--line-strong); transition: border-color .15s, background .15s, box-shadow .15s; }
+#ckText:hover { border-color: #4A515C; }
+#ckText:focus { border-style: solid; border-color: var(--acc-line); box-shadow: 0 0 0 3px rgba(232, 195, 90, .12); }
+.ck-drop.drag #ckText { border: 1px dashed var(--acc); background: rgba(232, 195, 90, .06); }
+.ck-dropmsg { border: 2px dashed var(--acc); background: rgba(36, 30, 15, .88); }
+#ckParse { box-shadow: 0 6px 18px -8px rgba(232, 195, 90, .55); padding-left: 26px; padding-right: 26px; }
+#ckImgBtn { color: var(--ink2); font-weight: 600; border-color: var(--line); }
+#ckImgBtn:hover { color: var(--ink); border-color: var(--line-strong); }

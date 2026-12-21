@@ -31,7 +31,7 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&family=IBM+Plex+Mono:wght@600&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -78,6 +78,10 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
         <div class="ch-copy" lang="en">
           <h1>Money moves first.<br>We show you where.</h1>
           <p>MONEYBALL is a free money-flow terminal. Track where capital crowds in by theme and sector, read foreign futures positioning against eight years of history, and get the one headline that actually explains each move. Refreshed through the trading day.</p>
+          <div class="ch-ctas">
+            <a class="ch-cta" href="checkup.html"><span class="lk">내 계좌 무료 진단 받기</span><span class="le">Get my free account checkup</span></a>
+            <a class="ch-cta ghost" href="#flow"><span class="lk">터미널 둘러보기</span><span class="le">Explore the terminal</span></a>
+          </div>
         </div>
       </div>
     </div>
@@ -191,6 +195,9 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
   </section>
 
   <section class="page" id="p-news">
+   <div class="nwgrid">
+    <aside class="nwrail" id="news-rail" hidden></aside>
+    <div class="nwmain">
     <h2>Market Movers</h2>
     <div class="sub"><span class="lk">시장 전체와 관련된 뉴스를 자동 선별합니다. 키워드 가중치 스코어와 유사·동일 토픽 기사 제거를 거치며, 출처는 WSJ·MarketWatch·네이버 증권입니다. 제목을 누르면 원문으로 이동합니다.</span><span class="le">Market-wide news, auto-curated: keyword-weighted scoring with duplicate-topic removal. Sources: WSJ · MarketWatch · Naver Finance. Click a headline for the original article.</span></div>
     <div class="panel" id="news-movers"></div>
@@ -199,6 +206,8 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
     <div id="news-theme"></div>
     <h2>Tech Briefs</h2>
     <div class="panel" id="news-tech"></div>
+    </div>
+   </div>
   </section>
 
   <section class="page" id="p-paper">
@@ -207,11 +216,13 @@ addEventListener('hashchange',function(){gtag('event','page_view',{page_location
     <div class="eqbar">
       <div class="seg" id="eqseg"><button data-r="all" class="on"><span class="lk">전체</span><span class="le">All</span></button><button data-r="1m">1M</button></div>
     </div>
+    <div class="eqgrid">
     <div class="panel eqpanel" id="eqwrap">
       <svg id="eqall" role="img" aria-label="Equity curves"></svg>
       <div class="eqtt" id="eqtt"></div>
     </div>
     <div class="eqlegend" id="eqleg"></div>
+    </div>
     <div class="mini eqfoot"><span class="lk">곡선이나 범례를 누르면 해당 트랙의 상세가 아래에 펼쳐지고, 다시 누르면 접힙니다. 모바일은 곡선을 한 번 탭해 확인하고 한 번 더 탭하면 펼쳐집니다. 원금 규모와 통화가 달라 금액 대신 수익률로 겹쳤고, KR은 한국 종가, US는 미국 종가 기준이라 마지막 날짜가 하루 다를 수 있습니다.</span><span class="le">Click a curve or legend item to expand that track's details below; click again to collapse. On mobile, tap a curve once to preview and again to expand. Tracks differ in capital and currency, so they are overlaid by return rather than amount. KR uses Korean closes and US uses US closes, so the last date can differ by a day.</span></div>
     <div class="pdet" id="pdet" hidden>
       <div class="pdhead">
@@ -425,7 +436,7 @@ if (mNv) {
 if (location.hash.indexOf("#nverr=") === 0) history.replaceState(null, "", location.pathname + location.search);
 </script>
 <script src="data.js"></script>
-<script src="app.js?v=99"></script>
+<script src="app.js?v=100"></script>
 <script type="module" src="coin-hero.js?v=2"></script>
 </body>
 </html>
