@@ -724,6 +724,9 @@
     krh: T("불씨 중 바람이 부는 쪽만 고른다", "Only the embers where the wind blows"), ush: T("불씨 중 바람이 부는 쪽만 고른다", "Only the embers where the wind blows"),
     us2: T("긴 밤의 끝, 동이 트는 순간을 산다", "Buys the moment dawn breaks after a long night"),
     krL: T("돈이 몰리는 곳의 왕관을 따라간다", "Follows the crown where the money crowds"),
+    kq1: T("거인이 숨을 고를 때 올라탄다", "Boards when the giant pauses for breath"),
+    kq2: T("실적이 미는 파도만 골라 탄다", "Rides only the waves pushed by earnings"),
+    kq3: T("순풍이 불 때만 돛을 올린다", "Hoists the sail only with a tailwind"),
   };
   /* 전략 설명 — 지표명·설정치·데이터 출처는 비공개, 개념만 */
   const TRACK_DESC = {
@@ -735,6 +738,9 @@
     krh: T("EMBER와 같은 매집 신호를 보되, 지금 수급이 몰리는 업종·테마에 속한 종목만 고른다. 불씨에 바람까지 부는 자리를 노린다.", "Same accumulation signals as EMBER, but only in sectors and themes where flows are concentrating now. Embers with wind behind them."),
     us2: T("약세장에서 매집 흔적이 보인 종목을 감시 목록에 올려두고, 추세가 실제로 위로 돌아서며 거래가 붙는 것을 확인한 뒤에야 산다. 바닥을 예측하지 않고 전환을 확인하고 진입한다.", "Watchlists names showing bear-market accumulation, then buys only after the trend actually turns up on rising volume. Confirms the turn instead of predicting the bottom."),
     krL: T("자금이 가장 몰리는 테마에서 그 흐름을 이끄는 대장 종목이 신고가 부근에 서면 올라탄다. 하루 흔들림에는 팔지 않고, 추세가 꺾였다는 확인이 이틀 이어질 때까지 들고 간다.", "When the leader of the hottest money-flow theme stands near its highs, gets on. Ignores one-day shakes and holds until the trend break is confirmed two days running."),
+    kq1: T("실적이 받쳐주는 초대형 우량주가 1년 고점을 뚫은 뒤 처음 숨을 고르고 다시 고개를 드는 순간에 들어간다. 하루 흔들림에는 팔지 않고 추세가 이틀 연속 꺾여야 나온다.", "Enters the moment a mega-cap with real earnings, fresh off a yearly high, finishes its first rest and lifts its head again. Exits only after the trend breaks two days running."),
+    kq2: T("돈이 한 번 크게 실린 적 있는 실적 우량주가 두 달여 만의 고점을 다시 뚫으면 올라탄다. 추세가 살아 있는 한 들고 가고, 최근 바닥을 깨면 기계적으로 내린다.", "When a profitable, size-tested stock that once drew a flood of money clears a two-month high again, gets on. Holds while the trend lives, steps off mechanically when the recent floor breaks."),
+    kq3: T("TIDE와 같은 배를 타되, 시장 전체에 순풍이 부는 강세장에서만 새로 돛을 올린다. 과거 검증에서 가장 성적이 좋았던 조합.", "Same boat as TIDE, but hoists new sails only in a bull market with the wind at its back. The best-tested combination in our history."),
   };
   TRACK_DESC.us = TRACK_DESC.kr; TRACK_DESC.uss = TRACK_DESC.krs;
   TRACK_DESC.usp = TRACK_DESC.krp; TRACK_DESC.ush = TRACK_DESC.krh;
@@ -742,7 +748,7 @@
   const PCOL = {
     kr: "#3D8BFF", krs: "#9D5CFF", us: "#1ED6F5", uss: "#F048FF", krc: "#FF7F2A", krd: "#B6F23A",
     krp: "#FF3E8E", usp: "#00E0B8", krh: "#C7B3FF", ush: "#F2F4F8", us2: "#8EA2C0",
-    krL: "#FFDD57",
+    krL: "#FFDD57", kq1: "#8FB8FF", kq2: "#64E0DC", kq3: "#FFB357",
   };
   const PCOL_X = ["#6FA8FF", "#FF8AD8", "#7CF0FF", "#D9A3FF"];
   const pcol = (id) => PCOL[id] || PCOL_X[Math.abs([...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0)) % PCOL_X.length];
@@ -896,10 +902,15 @@
           <td class="mono">${r.vr == null ? "—" : r.vr.toFixed(1) + T("배", "×")}</td></tr>`).join("") + "</table>"
         : "<span class='mini'>—</span>";
     } else if (ctype === "own") {
-      /* 플로우 트랙(krc·krd·krp·krh·usp·ush·krL): 자체 신호라 공통 스크린 미표시 */
-      $("cand-sub").textContent = t.id === "krL"
-        ? T("이 트랙은 자체 신호(자금쏠림 테마의 대장주 신고가)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (flow-theme leaders near highs). New signals appear as queued orders above")
-        : T("이 트랙은 자체 신호(약세장 한정 스캔)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (bear-market-only scan). New signals appear as queued orders above");
+      /* 플로우 트랙(krc·krd·krp·krh·usp·ush·krL·kq1~3): 자체 신호라 공통 스크린 미표시 */
+      const OWN_SUB = {
+        krL: T("이 트랙은 자체 신호(자금쏠림 테마의 대장주 신고가)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (flow-theme leaders near highs). New signals appear as queued orders above"),
+        kq1: T("이 트랙은 자체 신호(실적 우량 초대형주의 신고가 후 첫 복귀)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (mega-cap quality names resuming after a fresh high). New signals appear as queued orders above"),
+        kq2: T("이 트랙은 자체 신호(실적 우량주의 추세 돌파)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (quality-name trend breakouts). New signals appear as queued orders above"),
+        kq3: T("이 트랙은 자체 신호(실적 우량주의 추세 돌파, 강세장에서만 신규 진입)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (quality-name trend breakouts, new entries in bull markets only). New signals appear as queued orders above"),
+      };
+      $("cand-sub").textContent = OWN_SUB[t.id]
+        || T("이 트랙은 자체 신호(약세장 한정 스캔)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (bear-market-only scan). New signals appear as queued orders above");
       $("cands").innerHTML = "<span class='mini'>—</span>";
     } else {
     const cand = t.mkt === "kr" ? (D.kr && D.kr.today || []) : (D.today || []);
