@@ -1099,32 +1099,32 @@
 2026-12-20,NFLX,Netflix,1,1
 2026-12-20,MCD,McDonald,1,4
 2026-12-20,NVO,Novo Nordisk,1,2
-2026-12-21,SPY,SPDR S&P 500 ETF Trust,89,348
-2026-12-21,NVDA,NVIDIA,78,250
+2026-12-21,SPY,SPDR S&P 500 ETF Trust,90,348
+2026-12-21,NVDA,NVIDIA,79,253
 2026-12-21,MU,Micron Technology,45,312
-2026-12-21,QQQ,Invesco QQQ ETF,39,91
-2026-12-21,GOOG,Alphabet (Google),29,91
-2026-12-21,DTE,DTE Energy,27,179
-2026-12-21,GOOGL,Alphabet (Google),24,56
-2026-12-21,TSLA,Tesla,19,32
+2026-12-21,QQQ,Invesco QQQ ETF,39,92
+2026-12-21,GOOG,Alphabet (Google),31,93
+2026-12-21,DTE,DTE Energy,27,178
+2026-12-21,GOOGL,Alphabet (Google),24,55
+2026-12-21,TSLA,Tesla,21,34
 2026-12-21,ES,Eversource Energy,18,43
+2026-12-21,VOO,Vanguard S&P 500 ETF,18,31
 2026-12-21,AGI,Alamos Gold,17,84
-2026-12-21,VOO,Vanguard S&P 500 ETF,17,30
-2026-12-21,VXUS,"Vanguard Group, Inc. - Vanguard Total International Stock ETF",15,22
+2026-12-21,VXUS,"Vanguard Group, Inc. - Vanguard Total International Stock ETF",16,23
 2026-12-21,SNDK,Sandisk,14,32
 2026-12-21,AMZN,Amazon,13,30
 2026-12-21,ET,Energy Transfer Partners,12,26
 2026-12-21,SPCX,SpaceX,12,25
-2026-12-21,RDDT,Reddit,12,31
+2026-12-21,RDDT,Reddit,12,32
 2026-12-21,IT,Gartner,11,272
 2026-12-21,NBIS,Nebius Group,11,239
 2026-12-21,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,10,42
-2026-12-21,API,Agora.io,10,9
+2026-12-21,API,Agora.io,10,11
 2026-12-21,IBKR,Interactive Brokers,9,21
 2026-12-21,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,9,12
+2026-12-21,MSFT,Microsoft,8,17
 2026-12-21,ASTS,AST SpaceMobile,8,13
-2026-12-21,PR,Permian Resources,8,20
-2026-12-21,MSFT,Microsoft,7,16
+2026-12-21,PR,Permian Resources,8,18
 2026-12-21,AAPL,Apple,7,21
 2026-12-21,AMD,AMD,7,26
 2026-12-21,PLTR,Palantir,7,12
@@ -1133,7 +1133,7 @@
 2026-12-21,VTI,Vanguard Total Stock Market ETF,6,10
 2026-12-21,YOU,CLEAR Secure,6,12
 2026-12-21,META,Meta Platforms (Facebook),6,25
-2026-12-21,ALL,Allstate,5,2
+2026-12-21,ALL,Allstate,5,4
 2026-12-21,JPM,JPMorgan Chase,5,19
 2026-12-21,VC,Visteon,5,12
 2026-12-21,BE,Bloom Energy,5,91
@@ -1148,7 +1148,7 @@
 2026-12-21,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",4,7
 2026-12-21,TQQQ,ProShares Trust - ProShares UltraPro QQQ,4,5
 2026-12-21,FFR,First Trust Exchange-Traded Fund II - First Trust FTSE EPRA/NAREIT Dev,4,4
-2026-12-21,OPEN,Opendoor,4,34
+2026-12-21,OPEN,Opendoor,4,33
 2026-12-21,CD,Chindata,4,5
 2026-12-21,FA,First Advantage,4,5
 2026-12-21,TMC,TMC the metals company,4,216
@@ -1156,10 +1156,10 @@
 2026-12-21,AVGO,Broadcom,3,11
 2026-12-21,CME,CME Group,3,10
 2026-12-21,NOW,ServiceNow,3,7
-2026-12-21,SO,Southern Company,3,1017
-2026-12-21,MANU,Manchester United,3,9
+2026-12-21,SO,Southern Company,3,1024
+2026-12-21,MANU,Manchester United,3,8
 2026-12-21,TS,Tenaris,3,19
-2026-12-21,CRWD,CrowdStrike,3,6
+2026-12-21,CRWD,CrowdStrike,3,7
 2026-12-21,RTX,Raytheon Technologies,3,3
 2026-12-21,PANW,Palo Alto Networks,3,7
 2026-12-21,OR,Osisko Gold Royalties,3,7
@@ -1170,8 +1170,8 @@
 2026-12-21,EOSE,Eos Energy Enterprises,3,21
 2026-12-21,DC,Dakota Gold,3,3
 2026-12-21,RR,Richtech Robotics,3,7
-2026-12-21,LOT,Lotus Technology,3,12
-2026-12-21,SMA,SmartStop Self Storage REIT,3,12
+2026-12-21,LOT,Lotus Technology,3,13
+2026-12-21,SMA,SmartStop Self Storage REIT,3,13
 2026-12-21,TP,Ticketplus,3,6
 2026-12-21,MA,Mastercard,2,4
 2026-12-21,DIS,Walt Disney,2,5
@@ -1199,3 +1199,103 @@
 2026-12-21,JNJ,Johnson & Johnson,1,1
 2026-12-21,WMT,Walmart,1,1
 2026-12-21,PG,Procter & Gamble,1,1
+2026-12-22,SPY,SPDR S&P 500 ETF Trust,291,807
+2026-12-22,NVDA,NVIDIA,253,614
+2026-12-22,ASTS,AST SpaceMobile,132,1673
+2026-12-22,MU,Micron Technology,131,271
+2026-12-22,QQQ,Invesco QQQ ETF,99,193
+2026-12-22,DTE,DTE Energy,66,260
+2026-12-22,GOOG,Alphabet (Google),62,217
+2026-12-22,GOOGL,Alphabet (Google),56,167
+2026-12-22,SPCX,SpaceX,47,101
+2026-12-22,ET,Energy Transfer Partners,38,64
+2026-12-22,MSTR,MicroStrategy,34,63
+2026-12-22,AMD,AMD,32,65
+2026-12-22,AGI,Alamos Gold,30,371
+2026-12-22,SNDK,Sandisk,30,65
+2026-12-22,AM,Antero Midstream,29,53
+2026-12-22,TSLA,Tesla,28,49
+2026-12-22,VOO,Vanguard S&P 500 ETF,22,46
+2026-12-22,MSFT,Microsoft,20,28
+2026-12-22,IT,Gartner,20,519
+2026-12-22,PLTR,Palantir,18,37
+2026-12-22,RDDT,Reddit,17,35
+2026-12-22,AMZN,Amazon,16,25
+2026-12-22,YOU,CLEAR Secure,16,153
+2026-12-22,PR,Permian Resources,16,90
+2026-12-22,NBIS,Nebius Group,16,38
+2026-12-22,XRX,Xerox,15,39
+2026-12-22,ONDS,Ondas Holdings,15,37
+2026-12-22,VXUS,"Vanguard Group, Inc. - Vanguard Total International Stock ETF",14,30
+2026-12-22,ES,Eversource Energy,13,14
+2026-12-22,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,13,27
+2026-12-22,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",13,66
+2026-12-22,ASML,ASML,12,20
+2026-12-22,NOW,ServiceNow,11,28
+2026-12-22,RKLB,Rocket Lab USA,11,36
+2026-12-22,META,Meta Platforms (Facebook),11,31
+2026-12-22,AAPL,Apple,10,18
+2026-12-22,AVGO,Broadcom,10,15
+2026-12-22,IBKR,Interactive Brokers,9,16
+2026-12-22,PUMP,ProPetro,9,27
+2026-12-22,API,Agora.io,9,10
+2026-12-22,SMA,SmartStop Self Storage REIT,9,27
+2026-12-22,PANW,Palo Alto Networks,8,17
+2026-12-22,ATR,AptarGroup,8,14
+2026-12-22,RIVN,Rivian,8,13
+2026-12-22,EU,enCore Energy,8,61
+2026-12-22,INTC,Intel,7,8
+2026-12-22,IQ,iQIYI,7,37
+2026-12-22,ALL,Allstate,6,11
+2026-12-22,NKE,Nike,6,12
+2026-12-22,BYND,Beyond Meat,6,7
+2026-12-22,NET,Cloudflare,6,7
+2026-12-22,SOXX,BlackRock Institutional Trust Company N.A. - BTC iShares PHLX Semicond,6,6
+2026-12-22,VTI,Vanguard Total Stock Market ETF,6,14
+2026-12-22,CRWV,CoreWeave,6,12
+2026-12-22,ORCL,Oracle,5,7
+2026-12-22,SO,Southern Company,5,20
+2026-12-22,VC,Visteon,5,31
+2026-12-22,GO,Grocery Outlet,5,11
+2026-12-22,OR,Osisko Gold Royalties,5,20
+2026-12-22,BB,BlackBerry,5,5
+2026-12-22,TQQQ,ProShares Trust - ProShares UltraPro QQQ,5,6
+2026-12-22,SPMO,Invesco Capital Management LLC - Invesco S&P 500 Momentum ETF,5,10
+2026-12-22,DNA,Ginkgo Bioworks,5,21
+2026-12-22,MA,Mastercard,4,5
+2026-12-22,GM,General Motors,4,7
+2026-12-22,EDIT,Editas Medicine,4,317
+2026-12-22,CRWD,CrowdStrike,4,8
+2026-12-22,RTX,Raytheon Technologies,4,12
+2026-12-22,BE,Bloom Energy,4,12
+2026-12-22,TLT,BlackRock Institutional Trust Company N.A. - BTC iShares 20+ Year Trea,4,56
+2026-12-22,BOOM,Dynamic Materials Corporation,4,10
+2026-12-22,OPEN,Opendoor,4,8
+2026-12-22,CAN,Canaan,4,10
+2026-12-22,IREN,Iris Energy,4,8
+2026-12-22,RR,Richtech Robotics,4,6
+2026-12-22,LOT,Lotus Technology,4,17
+2026-12-22,TE,T1 Energy,4,8
+2026-12-22,TP,Ticketplus,4,9
+2026-12-22,NFLX,Netflix,3,4
+2026-12-22,AMAT,Applied Materials,3,7
+2026-12-22,ADSK,Autodesk,3,5
+2026-12-22,CME,CME Group,3,10
+2026-12-22,JPM,JPMorgan Chase,3,12
+2026-12-22,CC,Chemours,3,6
+2026-12-22,JUST,Goldman Sachs ETF Trust - Goldman Sachs Just Us Large Cap Equity ETF,3,-4
+2026-12-22,SMH,VanEck Vectors ETF Trust - VanEck Vectors Semiconductor ETF,3,4
+2026-12-22,VGT,"Vanguard Group, Inc. - Vanguard Information Technology ETF",3,6
+2026-12-22,WFH,Direxion Funds - Direxion Work From Home ETF,3,6
+2026-12-22,AMC,AMC Entertainment,3,9
+2026-12-22,HOOD,Robinhood,3,5
+2026-12-22,FOR,Forestar Group,3,9
+2026-12-22,ALAB,Astera Labs,3,8
+2026-12-22,OKLO,Oklo,3,7
+2026-12-22,WAY,Waystar,3,7
+2026-12-22,SMC,Summit Midstream,3,8
+2026-12-22,CBRS,Cerebras Systems,3,6
+2026-12-22,DIS,Walt Disney,2,4
+2026-12-22,GD,General Dynamics,2,5
+2026-12-22,GL,Globe Life,2,3
+2026-12-22,KLAC,KLA,2,0
