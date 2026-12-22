@@ -727,6 +727,8 @@
     kq1: T("거인이 숨을 고를 때 올라탄다", "Boards when the giant pauses for breath"),
     kq2: T("실적이 미는 파도만 골라 탄다", "Rides only the waves pushed by earnings"),
     kq3: T("순풍이 불 때만 돛을 올린다", "Hoists the sail only with a tailwind"),
+    kq4: T("아무도 안 볼 때 담 넘는 돌파를 노린다", "Hunts the breakout nobody is watching"),
+    kq5: T("커지기 전의 회사가 조용히 담을 넘는 순간", "Catches rising names slipping over the wall"),
   };
   /* 전략 설명 — 지표명·설정치·데이터 출처는 비공개, 개념만 */
   const TRACK_DESC = {
@@ -741,6 +743,8 @@
     kq1: T("실적이 받쳐주는 초대형 우량주가 1년 고점을 뚫은 뒤 처음 숨을 고르고 다시 고개를 드는 순간에 들어간다. 하루 흔들림에는 팔지 않고 추세가 이틀 연속 꺾여야 나온다.", "Enters the moment a mega-cap with real earnings, fresh off a yearly high, finishes its first rest and lifts its head again. Exits only after the trend breaks two days running."),
     kq2: T("돈이 한 번 크게 실린 적 있는 실적 우량주가 두 달여 만의 고점을 다시 뚫으면 올라탄다. 추세가 살아 있는 한 들고 가고, 최근 바닥을 깨면 기계적으로 내린다.", "When a profitable, size-tested stock that once drew a flood of money clears a two-month high again, gets on. Holds while the trend lives, steps off mechanically when the recent floor breaks."),
     kq3: T("TIDE와 같은 배를 타되, 시장 전체에 순풍이 부는 강세장에서만 새로 돛을 올린다. 과거 검증에서 가장 성적이 좋았던 조합.", "Same boat as TIDE, but hoists new sails only in a bull market with the wind at its back. The best-tested combination in our history."),
+    kq4: T("실적이 받쳐주는 우량주가 두 달여 만의 고점을 조용히, 아무 소란 없이 넘어서는 순간을 노린다. 시끄러운 돌파는 이미 모두가 아는 돌파라서 오히려 피한다. 최근 바닥을 깨면 기계적으로 내린다.", "Targets the moment a profitable quality name clears a two-month high quietly, with no fanfare. Loud breakouts are the ones everyone already knows, so it avoids them. Steps off mechanically when the recent floor breaks."),
+    kq5: T("STEALTH와 같은 눈을 가졌지만, 아직 몸집이 작아 레이더에 덜 잡히는 신흥 종목만 본다. 검증 데이터가 얇은 구간이라 관찰 성격이 강한 실험 트랙.", "Same eyes as STEALTH, but watches only smaller rising names still under the radar. An observational, experimental track where the historical evidence is thinner."),
   };
   TRACK_DESC.us = TRACK_DESC.kr; TRACK_DESC.uss = TRACK_DESC.krs;
   TRACK_DESC.usp = TRACK_DESC.krp; TRACK_DESC.ush = TRACK_DESC.krh;
@@ -748,7 +752,7 @@
   const PCOL = {
     kr: "#3D8BFF", krs: "#9D5CFF", us: "#1ED6F5", uss: "#F048FF", krc: "#FF7F2A", krd: "#B6F23A",
     krp: "#FF3E8E", usp: "#00E0B8", krh: "#C7B3FF", ush: "#F2F4F8", us2: "#8EA2C0",
-    krL: "#FFDD57", kq1: "#8FB8FF", kq2: "#64E0DC", kq3: "#FFB357",
+    krL: "#FFDD57", kq1: "#8FB8FF", kq2: "#64E0DC", kq3: "#FFB357", kq4: "#7CFFC4", kq5: "#FF9EDB",
   };
   const PCOL_X = ["#6FA8FF", "#FF8AD8", "#7CF0FF", "#D9A3FF"];
   const pcol = (id) => PCOL[id] || PCOL_X[Math.abs([...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0)) % PCOL_X.length];
@@ -908,6 +912,8 @@
         kq1: T("이 트랙은 자체 신호(실적 우량 초대형주의 신고가 후 첫 복귀)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (mega-cap quality names resuming after a fresh high). New signals appear as queued orders above"),
         kq2: T("이 트랙은 자체 신호(실적 우량주의 추세 돌파)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (quality-name trend breakouts). New signals appear as queued orders above"),
         kq3: T("이 트랙은 자체 신호(실적 우량주의 추세 돌파, 강세장에서만 신규 진입)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (quality-name trend breakouts, new entries in bull markets only). New signals appear as queued orders above"),
+        kq4: T("이 트랙은 자체 신호(실적 우량주의 조용한 추세 돌파)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (quiet trend breakouts in quality names). New signals appear as queued orders above"),
+        kq5: T("이 트랙은 자체 신호(신흥 소형 우량주의 조용한 추세 돌파)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (quiet breakouts in smaller rising quality names). New signals appear as queued orders above"),
       };
       $("cand-sub").textContent = OWN_SUB[t.id]
         || T("이 트랙은 자체 신호(약세장 한정 스캔)로 진입합니다. 신호가 뜨면 위 예약 주문에 표시", "This track enters on its own signals (bear-market-only scan). New signals appear as queued orders above");
