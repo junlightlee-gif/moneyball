@@ -171,12 +171,12 @@
                    : `${m}:${String(ss).padStart(2, "0")}`;
     };
     const wkend = wd === "Sat" || wd === "Sun";
-    if (!wkend && cur >= op && cur < cl) return { open: true, txt: "CLOSE -" + fmt(cl - cur) };
+    if (!wkend && cur >= op && cur < cl) return { open: true, txt: "CLOSE IN " + fmt(cl - cur) };
     let days = 0;
     if (wd === "Fri" && cur >= cl) days = 3;
     else if (wd === "Sat") days = 2;
     else if (wd === "Sun" || cur >= cl) days = 1;
-    return { open: false, txt: "OPEN -" + fmt(days * 86400 + op - cur) };
+    return { open: false, txt: "OPEN IN " + fmt(days * 86400 + op - cur) };
   }
   function drawLamps() {
     const el = $("lamps");
@@ -343,7 +343,9 @@
     const drv = mkt === "kr" ? drvMap[r.name] : null;   // 주도주 헤드라인은 테마 축 전용
     if (mkt === "kri") mkt = "kr";                       // 업종 축은 표시·링크를 KR로
     const hot = r.heat != null && r.heat >= 1;
-    const heat = r.heat == null ? "—" : r.heat.toFixed(1) + "×";
+    const heat = r.heat == null ? "—" : T(`거래대금 평소의 ${r.heat.toFixed(1)}배`, `value ${r.heat.toFixed(1)}× usual`);
+    const heatTip = T("당일 거래대금 ÷ 직전 20일 평균 거래대금", "Today's trading value ÷ 20-day average");
+    const chgTip = T("테마 당일 등락률", "Theme's daily change");
     const lead = (r.mem || []).find((m) => m.lead);
     let drvHtml = "";
     if (drv && drv.length) {
@@ -358,13 +360,13 @@
     return `<div class="frow" data-i="${i}">
       <div class="fhead">
         <span class="rank">${String(i + 1).padStart(2, "0")}</span>
-        <span class="fname">${esc(r.name)} <span class="heat ${hot ? "" : "cool"}">${heat}</span>
-          <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
-          ${lead ? `<span class="crown">👑 ${esc(lead.n)} <span class="mono ${pctCls(lead.chg / 100)}">${pct(lead.chg / 100)}</span></span>` : ""}</span>
+        <span class="fname">${esc(r.name)} <span class="heat ${hot ? "" : "cool"}" title="${heatTip}">${heat}</span>
+          <span class="mini" title="${chgTip}">${T("등락", "chg")}</span><span class="mono ${pctCls(r.chg / 100)}" title="${chgTip}">${pct(r.chg / 100)}</span>
+          ${lead ? `<span class="crown" title="${T("당일 주도주 · 테마 거래대금 1위 종목", "Today's leader · top stock by value in theme")}">👑 ${esc(lead.n)} <span class="mono ${pctCls(lead.chg / 100)}">${pct(lead.chg / 100)}</span></span>` : ""}</span>
         <span class="fspark ${pctCls(r.chg / 100)}">${spark(r.spark, 110, 36)}</span>
         <span class="fcaret">▼</span>
-        <span class="fstats"><span>VAL <b>${fmtVal(mkt, r.value)}</b></span>
-          <span>SHR ${r.share}%</span><span class="pos">▲${r.rise}</span><span class="neg">▼${r.fall}</span></span>
+        <span class="fstats"><span title="${T("당일 거래대금", "Today's trading value")}">VAL <b>${fmtVal(mkt, r.value)}</b></span>
+          <span title="${T("시장 전체 거래대금 중 비중", "Share of total market value")}">SHR ${r.share}%</span><span class="pos" title="${T("상승 종목 수", "Advancing stocks")}">▲${r.rise}</span><span class="neg" title="${T("하락 종목 수", "Declining stocks")}">▼${r.fall}</span></span>
       </div>
       <div class="fdet">${drvHtml}${memberTable(r.mem, mkt, r.name)}
         ${!r.mem || !r.mem.length ? `<span class='mini'>${T("구성종목 상세 없음", "No member detail")}</span>` : ""}</div>
@@ -432,7 +434,7 @@
       ? lvRows.slice(0, 8).map((r, i) =>
           `<div class="frow"><div class="fhead" style="cursor:pointer">
            <span class="mini mono" style="width:18px">${i + 1}</span><span class="fname">${esc(r.name)}</span>
-           <span class="heat">${r.mult.toFixed(1)}×<span class="mini">${T("(추정)", "(est.)")}</span></span>
+           <span class="heat" title="${T("장중 누적 거래대금 ÷ 직전 20일 평균(같은 시각 환산)", "Intraday value ÷ 20-day average (time-adjusted)")}">${T(`거래대금 평소의 ${r.mult.toFixed(1)}배`, `value ${r.mult.toFixed(1)}× usual`)}<span class="mini">${T("(추정)", "(est.)")}</span></span>
            <span class="mono ${pctCls(r.chg / 100)}">${pct(r.chg / 100)}</span>
            <span class="mini mono" style="width:76px;text-align:right">${Number(r.val).toLocaleString()}억</span>
            <span class="fcaret">▼</span></div>
@@ -1339,7 +1341,7 @@
     const th = N.theme || [];
     $("news-theme").innerHTML = th.length ? th.map((x) => {
       const nw = x.news || {};
-      const heat = x.heat == null ? "" : `<span class="heat">${x.heat.toFixed(1)}×</span>`;
+      const heat = x.heat == null ? "" : `<span class="heat" title="${T("당일 거래대금 ÷ 직전 20일 평균 거래대금", "Today's trading value ÷ 20-day average")}">${T(`거래대금 평소의 ${x.heat.toFixed(1)}배`, `value ${x.heat.toFixed(1)}× usual`)}</span>`;
       const themes = (x.themes || []).map(esc).join(" · ");
       const body = nw.t
         ? (nw.u ? `<a class="nrow" style="padding:6px 0 0" href="${esc(nw.u)}" target="_blank" rel="noopener">
@@ -1350,7 +1352,7 @@
       return `<div class="panel">
         <div class="fname"><span class="chip ${esc(x.mkt)}">${esc(x.mkt.toUpperCase())}</span>
           ${themes} ${heat}
-          <span class="mono ${pctCls((x.chg || 0) / 100)}">${pct((x.chg || 0) / 100)}</span></div>
+          <span class="mini" title="${T("테마 당일 등락률", "Theme's daily change")}">${T("등락", "chg")}</span><span class="mono ${pctCls((x.chg || 0) / 100)}" title="${T("테마 당일 등락률", "Theme's daily change")}">${pct((x.chg || 0) / 100)}</span></div>
         <div class="mini" style="margin-top:3px">${T("주도주", "Leader")} <b style="color:var(--ink)">${x.t ? stkSpan(x.mkt || "kr", x.t, x.stock, T(`${(x.themes || []).join(" · ")} 주도주${x.share ? ` · 테마 내 ${x.share}%` : ""}`, `${(x.themes || []).join(" · ")} leader${x.share ? ` · ${x.share}% of theme` : ""}`), x.schg) : esc(x.stock)}</b>
           <span class="mono ${pctCls((x.schg || 0) / 100)}">${pct((x.schg || 0) / 100)}</span>
           ${x.share ? T(`· 테마 내 ${x.share}%`, `· ${x.share}% of theme`) : ""}${(x.themes || []).length >= 3 ? ` · <span style="color:var(--warn)">${T(`⚠ 테마 ${x.themes.length}곳 자석`, `⚠ magnet in ${x.themes.length} themes`)}</span>` : ""}</div>
