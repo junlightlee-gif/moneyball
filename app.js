@@ -1868,7 +1868,7 @@
       ? `<div class="sktd-none"><b>${T("오늘은 레퍼런스와 충분히 닮은 차트가 없었어요.", "No chart today looked close enough to the reference.")}</b>
           <p>${T(`기준(유사도 ${cut}%)을 낮추지 않고 정직하게 비워 둘게요. 레퍼런스 ${j.tried}개와 ${comma(j.scanned)}종목을 비교했어요.`, `We keep the bar at ${cut}% instead of lowering it, so this stays empty. Checked ${j.tried} references against ${comma(j.scanned)} stocks.`)}</p>
           <button type="button" class="sktd-try" id="sktd-draw">${T("직접 그려서 스캔해보기", "Draw your own and scan")}</button></div>`
-      : `<div class="sktd-rh">${T(`지금 이 흐름과 닮은 종목 (유사도 ${cut}% 이상만, KR·US ${comma(j.scanned)}종목 비교)`, `Look-alikes right now (${cut}%+ only, vs ${comma(j.scanned)} KR/US stocks)`)}</div>
+      : `<div class="sktd-rh">${T(`지금 이 흐름과 닮은 종목 (유사도 ${cut}% 이상만 · KR·US 전 종목 중 거래대금 기준 통과 ${comma(j.scanned)}종목 비교)`, `Look-alikes right now (${cut}%+ only, vs ${comma(j.scanned)} KR/US stocks passing the liquidity filter)`)}</div>
          <div class="sktd-lg"><span class="sktd-lg-r">${T(`${esc(nm)} 급등 직전`, `${esc(nm)} pre-run`)}</span><span class="sktd-lg-c">${T("종목 최근 48일", "Stock, last 48 days")}</span></div>
          ${rows}`;
     box.innerHTML = `<div class="sktd">
