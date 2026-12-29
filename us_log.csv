@@ -253,7 +253,7 @@
 2026-12-28,EPR,Epr Properties,0,0,0,0,0,,60.76,-0.03,-0.0406
 2026-12-28,ETON,Eton Pharmaceuticals Inc,1,1,0,1,0,,66.83,-3.54,-0.0971
 2026-12-28,EXPD,Expeditors International of Washington Inc,0,0,0,0,0,,203.71,0.39,-0.0203
-2026-12-28,FAST,Fastenal Company,0,0,0,0,0,-0.382,52.52,0.17,-0.0545
+2026-12-28,FAST,Fastenal Company,0,0,0,0,0,,52.52,0.17,-0.0545
 2026-12-28,FLYW,Flywire Corporation,1,1,0,1,0,,22.44,0.99,-0.0743
 2026-12-28,FRHC,Freedom Holding Corp,0,0,0,0,0,,186.37,-3.37,-0.0524
 2026-12-28,FROG,JFrog Ltd.,0,0,0,0,0,,116.29,-1.0,-0.0373
@@ -275,15 +275,15 @@
 2026-12-28,KNSA,Kiniksa Pharmaceuticals International  PLC,0,0,0,0,0,,103.92,-1.39,-0.0629
 2026-12-28,LAMR,Lamar Advertising Co,0,0,0,0,0,,153.56,-0.12,-0.0473
 2026-12-28,LIVN,LivaNova PLC,0,0,0,0,0,,96.16,0.12,-0.0379
-2026-12-28,LMT,Lockheed Martin Corp,8,8,0,4,4,,623.61,-0.19,-0.0667
+2026-12-28,LMT,Lockheed Martin Corp,6,6,0,4,2,,623.61,-0.19,-0.0667
 2026-12-28,LYV,Live Nation Entertainment  Inc.,0,0,0,0,0,,195.33,-1.1,-0.011
-2026-12-28,MA,Mastercard Incorporated,5,5,0,2,3,,682.01,-0.51,-0.0051
+2026-12-28,MA,Mastercard Incorporated,9,9,0,2,7,,682.01,-0.51,-0.0051
 2026-12-28,MCK,McKesson Corp,0,0,0,0,0,,1098.5,0.52,-0.0059
 2026-12-28,MEDP,Medpace Holdings  Inc.,0,0,0,0,0,,646.18,-0.73,-0.0671
 2026-12-28,MGRC,McGrath RentCorp,0,0,0,0,0,,124.99,0.79,-0.0597
 2026-12-28,MLAB,Mesa Laboratories  Inc.,0,0,0,0,0,,151.37,0.45,-0.0199
 2026-12-28,MMM,3M Company,1,1,0,0,1,,189.33,1.25,-0.0197
-2026-12-28,MO,Altria Group Inc,5,3,2,2,1,,77.56,0.18,-0.0217
+2026-12-28,MO,Altria Group Inc,5,3,2,2,1,,77.56,1.64,-0.0075
 2026-12-28,MSCI,MSCI Inc.,1,1,0,0,1,,652.29,-0.27,-0.0296
 2026-12-28,MTD,Mettler-Toledo International Inc.,0,0,0,0,0,,1686.86,-0.33,-0.0428
 2026-12-28,ONC,BeOne Medicines AG ADR,0,0,0,0,0,,446.82,-1.26,-0.0128
@@ -300,21 +300,20 @@
 2026-12-28,RSG,Republic Services Inc,0,0,0,0,0,,250.81,0.95,-0.0186
 2026-12-28,RXO,RXO Inc,0,0,0,0,0,,29.8,0.24,0.0
 2026-12-28,SKWD,Skyward Specialty Insurance Group Inc,0,0,0,0,0,,64.15,0.08,-0.0226
-2026-12-28,SMA,SmartStop Self Storage REIT Inc,5,5,0,0,5,,39.33,-0.63,-0.0421
+2026-12-28,SMA,SmartStop Self Storage REIT Inc,4,4,0,0,4,,39.33,-0.63,-0.0421
 2026-12-28,SN,SharkNinja  Inc.,0,0,0,0,0,,248.53,1.06,-0.0594
-2026-12-28,SO,Southern Co,2,2,0,0,2,,94.43,0.05,-0.0314
+2026-12-28,SO,Southern Co,3,3,0,0,3,,94.43,0.05,-0.0314
 2026-12-28,STAG,STAG Industrial  Inc.,0,0,0,0,0,,37.95,0.11,-0.0877
-2026-12-28,SWBI,Smith & Wesson Brands Inc,2,2,0,1,1,,16.41,-1.62,-0.0617
+2026-12-28,SWBI,Smith & Wesson Brands Inc,1,1,0,0,1,,16.41,-1.62,-0.0617
 2026-12-28,TDY,Teledyne Technologies Inc,0,0,0,0,0,,666.7,-0.08,-0.0356
-2026-12-28,TEL,TE Connectivity PLC,0,0,0,0,0,-0.599,221.27,0.41,-0.0963
+2026-12-28,TEL,TE Connectivity PLC,0,0,0,0,0,,221.27,0.41,-0.0963
 2026-12-28,TOST,Toast  Inc.,0,0,0,0,0,,34.05,-0.93,-0.079
 2026-12-28,TW,Tradeweb Markets Inc,1,0,1,0,0,,126.11,-0.1,-0.0499
 2026-12-28,TYL,Tyler Technologies  Inc.,0,0,0,0,0,,412.16,0.71,-0.0881
 2026-12-28,VCEL,Vericel Corporation,0,0,0,0,0,,62.43,-1.2,-0.012
 2026-12-28,VLTO,Veralto Corp,0,0,0,0,0,,117.88,0.2,-0.0204
-2026-12-28,VNO,Vornado Realty Trust,0,0,0,0,0,,37.81,-0.74,-0.0758
 2026-12-28,WEC,WEC Energy Group  Inc.,0,0,0,0,0,,117.9,0.03,-0.012
 2026-12-28,WM,Waste Management Inc,0,0,0,0,0,,242.98,0.6,-0.0174
-2026-12-28,YOU,CLEAR Secure  Inc.,9,9,0,2,7,,58.12,6.54,-0.0621
+2026-12-28,YOU,CLEAR Secure  Inc.,7,7,0,2,5,,58.12,6.54,-0.0621
 2026-12-28,YUMC,Yum China Holdings Inc,0,0,0,0,0,,53.17,0.57,-0.0655
 2026-12-28,ZETA,Zeta Global Holdings Corp.,0,0,0,0,0,,36.55,-1.88,-0.0609
