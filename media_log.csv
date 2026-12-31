@@ -2172,10 +2172,10 @@
 2026-12-30,SEG,Seaport Entertainment Group Inc,1
 2026-12-30,KF,Korea Closed Fund,1
 2026-12-30,JBK,Lehman 3.50% Adjustable Corporate Backed Trust Certificates Goldman Sachs,1
+2026-12-31,CUBI,Customers Bancorp  Inc.,7
 2026-12-31,PBAM,Private Bancorp of America Inc,5
 2026-12-31,FGL,Founder Group Ltd,4
 2026-12-31,ELS,Equity LifeStyle Properties Inc,4
-2026-12-31,CUBI,Customers Bancorp  Inc.,4
 2026-12-31,EQBK,Equity Bancshares Inc,4
 2026-12-31,TTD,Trade Desk Inc,3
 2026-12-31,EWCZ,European Wax Center Inc,3
@@ -2185,18 +2185,18 @@
 2026-12-31,MSFT,Microsoft Corporation,2
 2026-12-31,TSLA,Tesla Inc,2
 2026-12-31,SKHY,SK hynix Inc. ADR,2
-2026-12-31,SBUX,Starbucks Corp,2
 2026-12-31,SIMO,Silicon Motion Technology Corporation ADR,2
 2026-12-31,SLAB,Silicon Laboratories Inc.,2
-2026-12-31,LNW,Light & Wonder Inc,2
 2026-12-31,WRLD,World Acceptance Corp,2
 2026-12-31,GEMI,Gemini Space Station Inc,2
 2026-12-31,IMPP,Imperial Petroleum Inc,2
 2026-12-31,IMPPP,Imperial Petroleum 8.75 Cumulative Redeemable Perpetual Pref Shs Series A,2
+2026-12-31,CHGA,Change Agents Corp,2
 2026-12-31,LAWR,Robot Consulting Co Ltd ADR,2
 2026-12-31,PC,Premium Catering Holdings Ltd,2
 2026-12-31,JPM,JPMorgan Chase & Co.,2
 2026-12-31,AXP,American Express Company,2
+2026-12-31,SMFG,Sumitomo Mitsui Financial Group  Inc. ADR,2
 2026-12-31,MO,Altria Group Inc,2
 2026-12-31,TNL,Travel + Leisure Co,2
 2026-12-31,WKC,World Kinect Corporation,2
@@ -2205,12 +2205,13 @@
 2026-12-31,FOA,Finance of America Companies Inc,2
 2026-12-31,AAPL,Apple Inc.,1
 2026-12-31,PLTR,Palantir Technologies Inc.,1
+2026-12-31,SBUX,Starbucks Corp,1
 2026-12-31,NDAQ,Nasdaq Inc,1
-2026-12-31,COIN,Coinbase Global Inc,1
 2026-12-31,ECHO,EchoStar Corporation,1
 2026-12-31,TW,Tradeweb Markets Inc,1
 2026-12-31,GMAB,Genmab A/S ADR,1
 2026-12-31,CHTR,Charter Communications  Inc.,1
+2026-12-31,LNW,Light & Wonder Inc,1
 2026-12-31,DUOL,Duolingo  Inc.,1
 2026-12-31,VLY,Valley National Bancorp,1
 2026-12-31,CACC,Credit Acceptance Corp,1
@@ -2218,14 +2219,16 @@
 2026-12-31,WING,Wingstop Inc.,1
 2026-12-31,SLDE,Slide Insurance Holdings  Inc.,1
 2026-12-31,ARCB,ArcBest Corporation,1
+2026-12-31,BANR,Banner Corp,1
 2026-12-31,TOP,TOP Financial Group Ltd,1
 2026-12-31,FORTY,Formula Systems 1985 Ltd ADR,1
+2026-12-31,QUBT,Quantum Computing Inc.,1
 2026-12-31,SAFT,Safety Insurance Group Inc,1
 2026-12-31,JBLU,JetBlue Airways Corporation,1
+2026-12-31,QMCO,Quantum Corp,1
 2026-12-31,BRUN,Boost Run Inc,1
 2026-12-31,SPTX,Seaport Therapeutics Inc,1
-2026-12-31,CLYM,Climb Bio Inc,1
-2026-12-31,CLMB,Climb Global Solutions Inc,1
+2026-12-31,CCSI,Consensus Cloud Solutions Inc,1
 2026-12-31,FWDI,Forward Industries Inc,1
 2026-12-31,FWRD,Forward Air Corp (Delaware),1
 2026-12-31,CHTRP,Charter Communications Cumulative Redeemable Prf Shs Series A,1
@@ -2235,26 +2238,26 @@
 2026-12-31,HCAT,Health Catalyst  Inc.,1
 2026-12-31,BYND,Beyond Meat  Inc.,1
 2026-12-31,VLYPP,Valley National 6 25 Fixed to Floating Rate Non Cumulative Perpetual Pref Shs,1
+2026-12-31,QUCY,Quantum Cyber NV,1
 2026-12-31,GSIW,Garden Stage Ltd,1
 2026-12-31,VLYPO,Valley National 5.50% Fixed to Floating Rate Non Cum Perp Pref Shs Series B,1
+2026-12-31,QXL,Quantum X Labs Inc,1
 2026-12-31,HIT,Health In Tech Inc,1
+2026-12-31,QNTM,Quantum Biopharma Ltd,1
 2026-12-31,COOT,Australian Oilseeds Holdings Ltd,1
 2026-12-31,NHTC,Natural Health Trends Corp,1
 2026-12-31,NAII,Natural Alternatives International Inc,1
 2026-12-31,SEGG,Sports Entertainment Gaming Global Corp,1
-2026-12-31,CHGA,Change Agents Corp,1
 2026-12-31,XAIR,Beyond Air Inc,1
 2026-12-31,ABBV,AbbVie Inc.,1
 2026-12-31,BAC,Bank of America Corporation,1
 2026-12-31,SHEL,Shell plc ADR,1
 2026-12-31,NVS,Novartis AG ADR,1
 2026-12-31,BABA,Alibaba Group Holding Limited ADR,1
-2026-12-31,SMFG,Sumitomo Mitsui Financial Group  Inc. ADR,1
 2026-12-31,BA,Boeing Co,1
 2026-12-31,BCS,Barclays PLC ADR,1
 2026-12-31,GM,General Motors Co,1
 2026-12-31,APO,Apollo Global Management  Inc.,1
-2026-12-31,VG,Venture Global  Inc.,1
 2026-12-31,NRG,NRG Energy Inc,1
 2026-12-31,DRI,Darden Restaurants Inc,1
 2026-12-31,APLE,Apple Hospitality REIT Inc,1
@@ -2265,7 +2268,6 @@
 2026-12-31,ARI,Apollo Commercial Real Estate Finance Inc,1
 2026-12-31,NGVC,Natural Grocers by Vitamin Cottage Inc,1
 2026-12-31,NGS,Natural Gas Services Group  Inc.,1
-2026-12-31,GOOS,Canada Goose Holdings Inc.,1
 2026-12-31,MXF,Mexico Closed Fund,1
 2026-12-31,SEG,Seaport Entertainment Group Inc,1
 2026-12-31,MXE,Mexico Equity and Income Closed Fund,1
