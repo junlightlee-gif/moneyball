@@ -2299,92 +2299,90 @@
 2027-01-01,VT,"Vanguard Group, Inc. - Vanguard Total World Stock ETF",3,4
 2027-01-01,AMC,AMC Entertainment,3,4
 2027-01-01,CAN,Canaan,3,5
-2027-01-02,SPY,SPDR S&P 500 ETF Trust,109,255
-2027-01-02,QQQ,Invesco QQQ ETF,37,109
-2027-01-02,NVDA,NVIDIA,34,127
-2027-01-02,DTE,DTE Energy,17,94
-2027-01-02,EU,enCore Energy,17,94
-2027-01-02,USO,United States Commodity Funds LLC - United States Oil Fund,15,1013
-2027-01-02,MU,Micron Technology,14,72
-2027-01-02,JD,Jingdong Mall,13,126
-2027-01-02,VOO,Vanguard S&P 500 ETF,13,23
-2027-01-02,TSM,TSMC,12,33
-2027-01-02,AMD,AMD,10,28
-2027-01-02,COF,Capital One,8,53
-2027-01-02,IQ,iQIYI,8,31
-2027-01-02,NYT,New York Times,8,120
-2027-01-02,WTI,W&T Offshore,8,7
-2027-01-02,PLTR,Palantir,8,30
-2027-01-02,SPCX,SpaceX,8,67
-2027-01-02,INTC,Intel,6,272
-2027-01-02,NFLX,Netflix,6,42
+2027-01-02,SPY,SPDR S&P 500 ETF Trust,149,301
+2027-01-02,QQQ,Invesco QQQ ETF,37,121
+2027-01-02,NVDA,NVIDIA,33,127
+2027-01-02,DTE,DTE Energy,17,99
+2027-01-02,MU,Micron Technology,17,74
+2027-01-02,USO,United States Commodity Funds LLC - United States Oil Fund,16,1020
+2027-01-02,JD,Jingdong Mall,15,128
+2027-01-02,EU,enCore Energy,14,49
+2027-01-02,TSM,TSMC,12,31
+2027-01-02,VOO,Vanguard S&P 500 ETF,12,22
+2027-01-02,WTI,W&T Offshore,11,16
+2027-01-02,AMD,AMD,10,27
+2027-01-02,COF,Capital One,9,60
+2027-01-02,IQ,iQIYI,8,29
+2027-01-02,NYT,New York Times,8,123
+2027-01-02,PLTR,Palantir,8,29
+2027-01-02,NFLX,Netflix,7,47
+2027-01-02,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,7,26
+2027-01-02,MAGA,ETF Series Solutions Trust - Point Bridge GOP Stock Tracker ETF,7,45
 2027-01-02,UAE,BlackRock Institutional Trust Company N.A. - iShares MSCI UAE ETF,6,14
-2027-01-02,SOXL,Direxion Shares ETF Trust - Direxion Daily Semiconductor Bull 3X Share,6,23
-2027-01-02,MAGA,ETF Series Solutions Trust - Point Bridge GOP Stock Tracker ETF,6,41
+2027-01-02,SPCX,SpaceX,6,65
+2027-01-02,CIA,Citizens Inc,6,181
 2027-01-02,TP,Ticketplus,6,16
 2027-01-02,GOOG,Alphabet (Google),5,71
-2027-01-02,IP,International Paper,5,19
-2027-01-02,IT,Gartner,5,11
-2027-01-02,BYD,Boyd Gaming,5,13
+2027-01-02,INTC,Intel,5,13
+2027-01-02,IP,International Paper,5,20
+2027-01-02,IT,Gartner,5,12
+2027-01-02,BYD,Boyd Gaming,5,12
 2027-01-02,BE,Bloom Energy,5,11
-2027-01-02,JUST,Goldman Sachs ETF Trust - Goldman Sachs Just Us Large Cap Equity ETF,5,30
-2027-01-02,SCHD,Schwab Strategic Trust - CSIM Schwab US Dividend Equity ETF,5,7
-2027-01-02,CIA,Citizens Inc,5,157
+2027-01-02,GOOGL,Alphabet (Google),5,73
 2027-01-02,AMZN,Amazon,4,62
-2027-01-02,ICE,Intercontinental Exchange,4,10
+2027-01-02,ICE,Intercontinental Exchange,4,11
+2027-01-02,ON,ON Semiconductor,4,36
+2027-01-02,OR,Osisko Gold Royalties,4,59
+2027-01-02,BB,BlackBerry,4,67
 2027-01-02,AM,Antero Midstream,4,9
-2027-01-02,VXUS,"Vanguard Group, Inc. - Vanguard Total International Stock ETF",4,5
+2027-01-02,JUST,Goldman Sachs ETF Trust - Goldman Sachs Just Us Large Cap Equity ETF,4,25
+2027-01-02,SCHD,Schwab Strategic Trust - CSIM Schwab US Dividend Equity ETF,4,7
 2027-01-02,TLT,BlackRock Institutional Trust Company N.A. - BTC iShares 20+ Year Trea,4,10
-2027-01-02,BOOM,Dynamic Materials Corporation,4,8
+2027-01-02,BOOM,Dynamic Materials Corporation,4,6
 2027-01-02,YOU,CLEAR Secure,4,10
-2027-01-02,GOOGL,Alphabet (Google),4,72
 2027-01-02,RR,Richtech Robotics,4,6
 2027-01-02,AVGO,Broadcom,3,5
 2027-01-02,ALL,Allstate,3,14
-2027-01-02,GM,General Motors,3,27
-2027-01-02,NKE,Nike,3,8
-2027-01-02,MS,Morgan Stanley,3,89
-2027-01-02,ON,ON Semiconductor,3,37
+2027-01-02,CME,CME Group,3,5
+2027-01-02,GM,General Motors,3,29
+2027-01-02,NKE,Nike,3,6
+2027-01-02,XOM,Exxon Mobil,3,6
+2027-01-02,CVX,Chevron,3,8
+2027-01-02,MS,Morgan Stanley,3,97
 2027-01-02,SA,Seabridge Gold,3,13
-2027-01-02,OR,Osisko Gold Royalties,3,55
-2027-01-02,ET,Energy Transfer Partners,3,10
-2027-01-02,BB,BlackBerry,3,66
+2027-01-02,ET,Energy Transfer Partners,3,11
 2027-01-02,SMH,VanEck Vectors ETF Trust - VanEck Vectors Semiconductor ETF,3,5
+2027-01-02,VXUS,"Vanguard Group, Inc. - Vanguard Total International Stock ETF",3,4
 2027-01-02,SGOV,iShares Trust - iShares 0-3 Month Treasury Bond ETF,3,4
-2027-01-02,MSTR,MicroStrategy,3,10
-2027-01-02,CD,Chindata,3,10
+2027-01-02,CD,Chindata,3,11
 2027-01-02,META,Meta Platforms (Facebook),3,5
 2027-01-02,DC,Dakota Gold,3,7
-2027-01-02,RDDT,Reddit,3,95
-2027-01-02,MSFT,Microsoft,2,12
+2027-01-02,MSFT,Microsoft,2,13
 2027-01-02,TSLA,Tesla,2,1
-2027-01-02,CME,CME Group,2,4
-2027-01-02,NOW,ServiceNow,2,-39
-2027-01-02,CVX,Chevron,2,6
+2027-01-02,LMT,Lockheed Martin,2,2
+2027-01-02,ES,Eversource Energy,2,10
+2027-01-02,NOW,ServiceNow,2,-40
 2027-01-02,REAL,The RealReal,2,5
-2027-01-02,ST,Sensata Technologies,2,27
-2027-01-02,OC,Owens Corning,2,3
-2027-01-02,ATR,AptarGroup,2,9
-2027-01-02,XLE,SSgA Active Trust - SSgA Energy Select Sector SPDR,2,43
+2027-01-02,ST,Sensata Technologies,2,39
+2027-01-02,XLE,SSgA Active Trust - SSgA Energy Select Sector SPDR,2,47
 2027-01-02,GLD,SSgA SPDR Gold Shares,2,7
 2027-01-02,VTI,Vanguard Total Stock Market ETF,2,4
-2027-01-02,TQQQ,ProShares Trust - ProShares UltraPro QQQ,2,42
+2027-01-02,TQQQ,ProShares Trust - ProShares UltraPro QQQ,2,46
+2027-01-02,MSTR,MicroStrategy,2,9
 2027-01-02,DARE,Dare Bioscience,2,7
 2027-01-02,AMC,AMC Entertainment,2,3
 2027-01-02,ASTS,AST SpaceMobile,2,9
-2027-01-02,UP,Wheels Up,2,6
+2027-01-02,UP,Wheels Up,2,5
 2027-01-02,NEXT,NextDecade Corp,2,3
-2027-01-02,BATL,Battalion Oil,2,2
+2027-01-02,BATL,Battalion Oil,2,0
+2027-01-02,RDDT,Reddit,2,90
 2027-01-02,LOT,Lotus Technology,2,4
 2027-01-02,NBIS,Nebius Group,2,59
 2027-01-02,CRWV,CoreWeave,2,4
-2027-01-02,SMA,SmartStop Self Storage REIT,2,7
+2027-01-02,SMA,SmartStop Self Storage REIT,2,8
 2027-01-02,AAPL,Apple,1,1
 2027-01-02,WMT,Walmart,1,2
 2027-01-02,MA,Mastercard,1,6
-2027-01-02,PG,Procter & Gamble,1,1
-2027-01-02,T,AT&T,1,1
-2027-01-02,HD,Home Depot,1,-2
 2027-01-02,KO,Coca-Cola,1,3
 2027-01-02,DIS,Walt Disney,1,1
 2027-01-02,PFE,Pfizer,1,0
@@ -2396,6 +2394,8 @@
 2027-01-02,COST,Costco,1,2
 2027-01-02,ABBV,AbbVie,1,0
 2027-01-02,LLY,Eli Lilly,1,0
-2027-01-02,IBM,IBM,1,7
-2027-01-02,LMT,Lockheed Martin,1,1
+2027-01-02,IBM,IBM,1,6
 2027-01-02,BP,BP,1,1
+2027-01-02,CHTR,Charter Communications,1,1
+2027-01-02,AIR,AAR,1,2
+2027-01-02,AMT,American Tower,1,1
